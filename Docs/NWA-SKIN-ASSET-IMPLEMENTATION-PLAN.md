@@ -91,5 +91,5 @@ Do not mark any outfit as game-ready until all of these are satisfied:
 - FungleAPI `AssetLoader.cs`: https://github.com/OBit508/FungleAPI/blob/master/Assets/AssetLoader.cs
 - FungleAPI `IFungleBasePlugin.cs`: https://github.com/OBit508/FungleAPI/blob/master/PluginLoading/IFungleBasePlugin.cs
 - Public `SkinViewData` definition inspected for field names: https://github.com/AU-Avengers/TownOfUs-Mira-Unity/blob/93b5a7f3f858840a21d7cb203f93aae4e2dc897c/Assets/Among%20Us/Scripts/Assembly-CSharp/SkinViewData.cs
-- Example of loading a custom skin sprite and reusing vanilla animation references: https://github.com/D1GQ/TheBetterRoles/blob/d152c60aa6e2b25613e668dfbf8b8b6a1/src/Managers/CustomHatManager.cs
+- Example of loading a custom skin sprite and reusing vanilla animation references: https://github.com/D1GQ/TheBetterRoles/blob/d152c60aa6e2b25613e668dfbf8bbf78d5b8b6a1/src/Managers/CustomHatManager.cs
 - Innersloth mod policy: https://www.innersloth.com/among-us-mod-policy/
