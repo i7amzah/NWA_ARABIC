@@ -23,6 +23,11 @@ on:
       - "Artwork/asset-manifest.json"
       - "Tools/validate_localization.py"
       - "Tools/validate_artwork.py"
+      - "Tools/validate_fungleapi_templates.py"
+      - "Tools/validate_string_mapping.py"
+      - "Tools/build_languageadder_translation.py"
+      - "Localization/mappings/**"
+      - "Examples/FungleAPI/**"
       - ".github/workflows/validate-localization.yml"
 
 permissions:
