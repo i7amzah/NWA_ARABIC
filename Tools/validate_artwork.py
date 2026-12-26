@@ -205,6 +205,12 @@ def validate_outfit_catalog(catalog_path: Path | None = None, manifest_path: Pat
     if set(catalog_ids) != expected_ids:
         errors.append("outfit catalog: IDs must match Artwork/asset-manifest.json")
 
+    folders = [item.get("folder") for item in catalog_outfits]
+    if any(not isinstance(folder, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9]*", folder) for folder in folders):
+        errors.append("outfit catalog: folder names must be nonempty alphanumeric identifiers")
+    elif len({folder.casefold() for folder in folders}) != len(folders):
+        errors.append("outfit catalog: folder names must be unique, ignoring case")
+
     manifest_by_id = {item.get("id"): item for item in manifest_outfits}
     for outfit in catalog_outfits:
         asset_id = outfit.get("id")
