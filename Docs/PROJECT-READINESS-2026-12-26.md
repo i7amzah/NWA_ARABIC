@@ -1,0 +1,62 @@
+# NWA Arabic — Project Readiness
+
+**Recorded:** 2026-12-26  
+**Target:** Among Us Steam App ID `945360`, Build ID `26576233`  
+**Repository:** `i7amzah/NWA_ARABIC`
+
+## Current verified progress
+
+| Area | Result | Evidence / boundary |
+|---|---|---|
+| Localization and artwork automated validation | Passed | [Workflow 51998193620](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51998193620). Source/catalog/manifest/fixture checks only. |
+| Pinned FungleAPI source build | Passed | [Workflow 51998193625](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51998193625). Upstream source restored and built. |
+| NWA FungleAPI registration/API contract | Passed | Same source-contract workflow. Compile-only contract; it is not loaded by Among Us. |
+| Steam package and metadata probe | Passed | [Workflow 51986223638](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51986223638). Metadata/package evidence only. |
+| Outfit/effect visual masters | Present | Four outfit masters and five effect concepts in SVG. They are not game-ready sprites. |
+| Localization source catalog | Present | 86 bilingual keys; mapping statuses remain split into verified, candidate, and unverified. |
+| RTL source/fixture validation | Passed | Automated adapter and fixture tests; actual in-game Arabic shaping/layout remains unverified. |
+
+## Work that can proceed only with new evidence or a target game environment
+
+### Arabic runtime integration
+- Obtain the unmodified English LanguageAdder `Translation.json` dump generated from the target build.
+- Record the LanguageAdder version and the actual installed Steam Build ID.
+- Review each candidate mapping against the exact English string and its UI call site.
+- Implement and test an opt-in Arabic text overlay only after the relevant target-build methods and text-rendering path are verified.
+- Verify Arabic shaping, bidirectional text, punctuation, numbers, placeholders, clipping, and refresh behavior inside the game.
+
+The current FungleAPI snapshot and inspected target package do not expose a built-in Arabic language enum member. Adding `"ar"` to a JSON file alone will not activate Arabic. Do not invent enum values or cast arbitrary integers.
+
+### Outfit runtime integration
+- Obtain a legally acquired, version-matched working cosmetic example or a target-build test environment.
+- Verify the complete custom-skin asset contract: expected source images, dimensions, pivot, pixels-per-unit, animation frames, resource names, and load lifecycle.
+- Export the four original NWA designs as transparent PNGs using measured, verified settings.
+- Compile the actual runtime plugin and test all four outfits in a private game session.
+- Confirm each outfit looks the same for every role and is visible to other clients.
+
+The source contract proves that the current API references compile against the pinned FungleAPI source snapshot. It does not prove runtime loading or rendering. The export manifest correctly remains `not_exported`.
+
+### Five visual effects
+- Identify a documented, version-matched, role-neutral cosmetic event/renderer API.
+- Prototype one effect with safe cleanup and confirm multiplayer behavior.
+- Only then implement the remaining effects.
+
+The reviewed FungleAPI source does not currently establish a general custom VFX registration API. Keep all five effects as concepts; do not repurpose role-animation patches.
+
+### Release and installer
+- Build the actual plugin against the verified target environment.
+- Run install, launch, disconnect/reconnect, host/client, and multiplayer visibility tests.
+- Package only original NWA assets and project-owned code; do not redistribute proprietary game files or third-party binaries.
+- Produce an installer/archive and user instructions only after the runtime tests pass.
+
+## Required user-provided input
+
+The one file that cannot be safely recreated from the repository is the original English LanguageAdder dump:
+
+`Translation.json`
+
+Follow [Docs/LANGUAGEADDER-ENGLISH-DUMP-HANDOFF.md](LANGUAGEADDER-ENGLISH-DUMP-HANDOFF.md). Keep the dump unmodified. A build ID supplied as text is not independent proof of its origin.
+
+## Release decision
+
+**Not ready for public installation.** Automated validation and the compile-only FungleAPI source contract pass, but runtime plugin loading, in-game Arabic rendering, game-ready outfit exports, custom effects, and multiplayer behavior have not been verified. Do not label the project as a finished mod until these gates pass.
