@@ -95,6 +95,24 @@ Pinned sources:
 - [LateSprite.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Assets/Late/LateSprite.cs)
 - [LateAsset.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Assets/Late/LateAsset.cs)
 
+## 1D. Deferred asset queue and main-menu startup order
+
+The pinned source exposes the exact consumer of the deferred asset queue:
+
+1. `MainMenuManager.Start` starts FungleAPI's `RunStartUp` coroutine.
+2. `RunStartUp` iterates `ModPluginManager.AllPlugins` and yields each plugin's `CoLoadAssets` coroutine before yielding the game's own `mainMenuManager.RunStartUp()`.
+3. FungleAPI's `CoLoadAssets` starts its nested loader coroutine after the ship-prefab loading step. That coroutine invokes each queued `Func<object>`, yields once between entries, and then sets `AssetLoader.LateAssets = null`.
+4. A `LateAsset<T>` constructed before the queue is cleared adds its getter to the list. A `LateAsset<T>` constructed after the queue has been cleared sees a null list and is not enqueued, because the constructor uses null-conditional `?.Add`. Its `Asset` getter can still attempt lazy loading later when accessed and `Helpers.GameIsRunning` is true.
+
+Important limitation: the queue coroutine catches and suppresses exceptions around each queued getter. The separate `LateSprite.LoadAsset()` path logs its own load exception and returns null. Therefore, the absence of a startup exception is not proof that every sprite loaded successfully; a future NWA implementation should explicitly validate non-null sprite results and log missing embedded resources.
+
+This adds a concrete timing rule to the template: create `LateSprite` instances during the normal plugin/cosmetic registration path before main-menu asset loading, and still treat `.Asset` as nullable. Do not create runtime sprites or choose a PPU based on this lifecycle alone.
+
+Pinned source permalinks:
+- [MainMenuManager.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/GlobalPatches/MainMenuManager.cs)
+- [FungleApiPlugin.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Api/FungleApiPlugin.cs)
+- [AssetLoader.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Assets/AssetLoader.cs)
+- [LateAsset.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Assets/Late/LateAsset.cs)
 ## 2. Confirmed image-loading behavior
 
 The inspected `Assets/AssetLoader.cs` contains:
