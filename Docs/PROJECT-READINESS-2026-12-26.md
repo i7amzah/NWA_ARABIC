@@ -1,6 +1,6 @@
 # NWA Arabic — Project Readiness
 
-**Recorded:** 2026-12-27 (refreshed after workflow 52024503736)  
+**Recorded:** 2026-12-27 (refreshed after workflow 52024910742)  
 **Target:** Among Us Steam App ID `945360`, Build ID `26576233`  
 **Repository:** `i7amzah/NWA_ARABIC`
 
@@ -12,7 +12,7 @@ The current project decision is to keep the game in **English** for this phase. 
 
 | Area | Result | Evidence / boundary |
 |---|---|---|
-| Localization, artwork, and FungleAPI template validation | Passed | [Workflow 52024503736](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52024503736). Includes the FungleAPI template safety validator; repository/source checks only. |
+| Localization, artwork, and FungleAPI template validation | Passed | [Workflow 52024910742](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52024910742). Includes the stable `RegisteredSkins` identity guard and FungleAPI template safety validator; repository/source checks only. |
 | Pinned FungleAPI source build | Passed | [Workflow 51998193625](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51998193625). Upstream source restored and built. |
 | NWA FungleAPI registration/API contract | Passed | [Run 52022197285](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52022197285), commit `4a6d0b4570503dcfdb413ed08b5fb8e3ce338a4e`. Compile-only contract; it is not loaded by Among Us. The pinned source registration lifecycle is traced in `Docs/FUNGLEAPI-CUSTOM-SKIN-REFERENCE-AUDIT.md`. |
 | Steam package and metadata probe | Passed | [Workflow 51986223638](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51986223638). Metadata/package evidence only. |
@@ -40,7 +40,7 @@ The current FungleAPI snapshot and inspected target package do not expose a buil
 - Compile the actual runtime plugin and test all four outfits in a private game session.
 - Confirm each outfit looks the same for every role and is visible to other clients.
 
-The source contract proves that the current API references compile against the pinned FungleAPI source snapshot. It does not prove runtime loading or rendering. The export manifest correctly remains `not_exported`.
+The source contract proves that the current API references compile against the pinned FungleAPI source snapshot. The template now caches one `RegisteredSkins` array so the pinned manager's `AllSkins` and `AllCosmetics` lists receive the same `CustomSkin` instances. This is statically guarded in workflow 52024910742; it does not prove runtime loading or rendering. The export manifest correctly remains `not_exported`.
 
 ### Five visual effects
 - Identify a documented, version-matched, role-neutral cosmetic event/renderer API.
