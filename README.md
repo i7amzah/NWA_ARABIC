@@ -33,6 +33,7 @@ This mod is not affiliated with Among Us or Innersloth LLC, and the content cont
 - تم إعداد أربعة تصاميم أطقم وخمسة تصاميم مؤثرات بصيغة SVG قابلة للتعديل.
 - تمت إضافة سجل موحد للأصول وفحص تلقائي لها ضمن GitHub Actions.
 - تمت إضافة دليل تصدير وتسليم تقني في `Docs/ASSET-EXPORT-HANDOFF.md`.
+- تمت كتابة خطة تنفيذ أصول الأطقم اعتماداً على حقول `SkinViewData` ومسار `CustomSkin` في `Docs/NWA-SKIN-ASSET-IMPLEMENTATION-PLAN.md`.
 - فحص كود FungleAPI كشف عن مسار مبدئي للأطقم الكاملة عبر `CustomSkin`؛ التقييم موثق في `Docs/FUNGLEAPI-PIPELINE-ASSESSMENT.md`، ولم يُعتمد الإطار نهائياً بعد.
 - الأصول الحالية رسومات مصدرية/مفاهيمية وليست ملفات تركيب جاهزة للعبة.
 - توافق إطار المود مع Steam Build ID `26576233` لم يتم التحقق منه بعد؛ لذلك لا توجد حزمة تثبيت نهائية.
