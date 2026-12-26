@@ -42,6 +42,14 @@ The complete Git tree for pinned FungleAPI commit `95402669e0d7068b195b8e6c882bc
 
 This narrows the search result: the pinned upstream repository itself supplies the framework code, but not a ready-made implementation sample. It does not prove that no third-party project exists elsewhere.
 
+## 1.3. Stable cosmetic object identity required by the pinned manager
+
+The pinned `CosmeticManager.Add(ModCosmetics)` implementation reads `modCosmetics.Skins` separately for its null check, `AllSkins.AddRange(...)`, and `AllCosmetics.AddRange(...)`. A property getter that constructs a new array and new `CustomSkin` objects on each access therefore supplies different instances to the two manager lists. The first-scene initialization loop operates on `AllCosmetics`, while `AllSkins` may retain different, uninitialized instances.
+
+The NWA template previously used `get => new[] { new CustomSkin(...), ... }`, which had exactly this unstable-identity pattern. It has now been changed to a single static `RegisteredSkins` array returned unchanged by the getter. This keeps the same four `CustomSkin` instances in both manager lists, without assigning any unverified `SkinViewData` fields or changing the existing compile-time `#error`.
+
+This is a source-backed structural correction to the registration container. It is not a runtime compatibility or in-game behavior claim.
+
 ## 2. External implementation located: TheBetterRoles
 
 A source search located a concrete custom-skin implementation in [TheBetterRoles `CustomHatManager.cs`](https://github.com/D1GQ/TheBetterRoles/blob/d152c60aa6e2b25613e668dfbf8bbf78d5b8b6a1/src/Managers/CustomHatManager.cs), with related data and image-loading code:
