@@ -155,6 +155,16 @@ def main() -> int:
             "Reference audit must state that the upstream tree listing was complete.")
     require("there is no separate example/sample project" in reference_audit,
             "Reference audit must preserve the bounded upstream no-sample finding.")
+    for token in (
+        "Additional FungleAPI ecosystem examples checked",
+        "TheOldUs",
+        "CustomColor",
+        "FungleAPI-Example",
+        "does not configure `CustomSkin`",
+        "truncated: false",
+    ):
+        require(token in reference_audit,
+                f"Reference audit missing bounded ecosystem-example evidence: {token}")
     require("Arabic in-game integration: not implemented" in guide,
             "Template guide must preserve the Arabic integration warning.")
 
