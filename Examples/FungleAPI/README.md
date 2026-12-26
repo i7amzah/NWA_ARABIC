@@ -19,7 +19,7 @@ These are source templates only. They are not a compiled plugin and cannot be in
 
 ## Arabic localization finding
 
-The inspected FungleAPI `TranslationManager.LanguageCodes` map contains language codes such as `en`, `fr`, `de`, `ja` and `zh-cn`, but does not contain `ar`. Therefore the project's existing Arabic JSON cannot currently be assumed to load through FungleAPI's built-in `Translator` pipeline. A separate Arabic localization integration or a verified framework update is required; do not mark Arabic-in-game support complete based only on the JSON files.
+The inspected FungleAPI `TranslationManager.LanguageCodes` map does not contain `ar`. Also, `TranslateFromJsonFolder` expects `language` and translator identifiers at the JSON root, while NWA's canonical catalog stores entries inside a nested `strings` object. The catalog therefore needs an adapter even if an Arabic language enum is confirmed. The target game's `SupportedLangs` enum has not yet been verified for Arabic. See `Docs/ARABIC-LOCALIZATION-INTEGRATION.md`; do not claim in-game Arabic support yet.
 
 ## Multiplayer and release
 
