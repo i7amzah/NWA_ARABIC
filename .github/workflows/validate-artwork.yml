@@ -16,6 +16,9 @@ on:
       - "Artwork/**"
       - "Cosmetics/Outfits/outfits.json"
       - "Tools/validate_artwork.py"
+      - "Tools/validate_artwork_preview.py"
+      - "Tools/validate_cosmetic_exports.py"
+      - "Tests/test_cosmetic_export_validation.py"
       - ".github/workflows/validate-artwork.yml"
   workflow_dispatch:
 
