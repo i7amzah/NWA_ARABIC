@@ -31,6 +31,7 @@ internal static class LocalizationApiCompileProbe
     internal static void RefreshTranslatedText(global::TextTranslatorTMP translatedText)
         => translatedText.ResetText();
 
+    // Keep the IL2CPP collection type: it is not a System.Collections.Generic.IEnumerable.
     internal static Il2CppSystem.Collections.Generic.List<global::ITranslatedText> ReadActiveTexts(
         global::TranslationController controller)
         => controller.ActiveTexts;
