@@ -13,6 +13,8 @@ This does **not** yet prove that FungleAPI works with Steam Build 26576233, that
 
 ## Source evidence reviewed
 
+The source-level observations below refer to the pinned commit above, not a moving `master` branch. The snapshot is a research reference only; it does not establish compatibility with Steam Build ID `26576233`.
+
 | Source file | What the source shows | NWA relevance |
 |---|---|---|
 | `Cosmetics/CustomSkin.cs` | Creates `SkinData` and `SkinViewData`, accepts a callback to configure the skin view data, and registers the view data through the cosmetic manager. | Direct evidence of a custom skin implementation. |
@@ -60,10 +62,10 @@ The FungleAPI repository includes a GNU GPL-3.0 license. Before selecting it as 
 ## References
 
 - FungleAPI repository: https://github.com/OBit508/FungleAPI
-- `CustomSkin.cs`: https://github.com/OBit508/FungleAPI/blob/master/Cosmetics/CustomSkin.cs
-- `ModCosmetics.cs`: https://github.com/OBit508/FungleAPI/blob/master/Cosmetics/ModCosmetics.cs
-- `CosmeticManager.cs`: https://github.com/OBit508/FungleAPI/blob/master/Cosmetics/CosmeticManager.cs
-- `HatManagerPatch.cs`: https://github.com/OBit508/FungleAPI/blob/master/Cosmetics/Patches/HatManagerPatch.cs
-- `RoleEffectAnimationPatch.cs`: https://github.com/OBit508/FungleAPI/blob/master/Cosmetics/Patches/RoleEffectAnimationPatch.cs
-- `FungleAPI.csproj`: https://github.com/OBit508/FungleAPI/blob/master/FungleAPI.csproj
+- `CustomSkin.cs`: https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/CustomSkin.cs
+- `ModCosmetics.cs`: https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/ModCosmetics.cs
+- `CosmeticManager.cs`: https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/CosmeticManager.cs
+- `HatManagerPatch.cs`: https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/Patches/HatManagerPatch.cs
+- `RoleEffectAnimationPatch.cs`: https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/Patches/RoleEffectAnimationPatch.cs
+- `FungleAPI.csproj`: https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/FungleAPI.csproj
 - Innersloth mod policy: https://www.innersloth.com/among-us-mod-policy/
