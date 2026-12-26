@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">NWA Gray Smoke — Visual Master</title>
+<desc id="desc">Friendly stylized gray cloud puff on transparent background; not a concealment or gameplay effect.</desc>
+<g fill="#929ba5" stroke="#d0d6dd" stroke-width="9" stroke-linejoin="round">
+<circle cx="145" cy="278" r="67"/><circle cx="220" cy="211" r="91"/><circle cx="310" cy="238" r="82"/><circle cx="372" cy="294" r="57"/>
+<path d="M91 294Q239 365 425 294L408 354Q251 412 111 354Z"/>
+</g>
+<path d="M170 266Q205 286 239 267M286 273Q321 290 349 270" fill="none" stroke="#eef1f4" stroke-width="9" stroke-linecap="round" opacity=".7"/>
+</svg>
