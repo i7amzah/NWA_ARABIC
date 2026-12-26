@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 AR = ROOT / "Localization/ar/strings.json"
 EN = ROOT / "Localization/en/strings.json"
 MAPPING = ROOT / "Localization/mappings/semantic-to-game-strings.json"
+INVENTORY = ROOT / "Docs/STRINGNAMES-INVENTORY-BUILD-26576233.json"
 
 
 def load(path):
@@ -22,6 +23,7 @@ def main():
         ar = load(AR)["strings"]
         en = load(EN)["strings"]
         data = load(MAPPING)
+        inventory = load(INVENTORY)
     except (OSError, json.JSONDecodeError, KeyError, TypeError) as exc:
         print(f"ERROR: {exc}")
         return 1
@@ -35,6 +37,12 @@ def main():
     if not isinstance(entries, dict) or set(entries) != set(ar) or set(ar) != set(en):
         print("ERROR: mapping, Arabic, and English key sets must match exactly.")
         return 1
+
+    inventory_names = inventory.get("enum_fields") if isinstance(inventory, dict) else None
+    if not isinstance(inventory_names, list) or not all(isinstance(name, str) for name in inventory_names):
+        print("ERROR: target-build StringNames inventory is missing or malformed.")
+        return 1
+    inventory_set = set(inventory_names)
 
     used = {}
     verified = 0
@@ -55,6 +63,9 @@ def main():
             return 1
         if status not in {"verified", "candidate"}:
             print(f"ERROR: {key}: populated mapping must be marked verified or candidate.")
+            return 1
+        if value not in inventory_set:
+            print(f"ERROR: {key}: {value} is absent from the target-build inventory.")
             return 1
         if value in used:
             print(f"ERROR: duplicate game identifier {value}: {used[value]} and {key}")
