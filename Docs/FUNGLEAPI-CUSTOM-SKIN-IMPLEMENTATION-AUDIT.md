@@ -68,6 +68,33 @@ This confirms that `MatchPlayerColor` and `IdleFrame` are members consumed by th
 
 This is a narrower and more accurate result than saying that the FungleAPI source does not name any fields: the source clearly consumes two members, while the target-build contract remains unverified. Keep the NWA callback empty until exact target-build evidence is available.
 
+## 1C. Plugin callback timing and lazy sprite loading
+
+The pinned framework source distinguishes three initialization moments:
+
+- **`AlmostLoaded()`:** `FungleApiPlugin.Load()` calls this as soon as a dependent plugin implementing `IFungleBasePlugin` is registered. FungleAPI's README warns that its systems may not yet be fully initialized at this point.
+- **Type registration and `FullyLoaded()`:** when BepInEx finishes loading plugins, FungleAPI runs `ModPluginManager.RegisterTypes()`. It processes the plugin's types, discovers its `ModCosmetics` subclass, and calls `FullyLoaded()` at the end of registration. The FungleAPI README explicitly recommends putting initialization that depends on API systems in `FullyLoaded()`.
+- **First-scene cosmetic initialization:** the cosmetic objects already collected by `CosmeticManager.Add` are initialized on `FirstSceneLoadEvent`. This is when each `CustomSkin.Initialize()` creates its game data and invokes its view-data callback.
+
+The NWA entry-point template already implements `FullyLoaded()` and keeps `Load()` minimal. Preserve that arrangement; do not move cosmetic registration into `Load()` or `AlmostLoaded()`.
+
+The lazy image path is also now source-confirmed:
+
+1. Constructing a `LateSprite` stores the resource name, assembly and caller-supplied PPU. Its base `LateAsset` constructor queues a deferred asset getter in `AssetLoader.LateAssets`.
+2. Reading `LateSprite.Asset` before `Helpers.GameIsRunning` becomes true returns the default value (null for `Sprite`) without loading.
+3. Once the game is running, the getter loads the sprite on first access and caches the result. `LateSprite.LoadAsset()` delegates to `AssetLoader.LoadSprite`; exceptions are logged and the result may still be null.
+4. FungleAPI's asset-loading coroutine iterates the deferred asset queue and clears it after processing.
+
+This confirms the lazy-loading lifecycle, but it does not select an NWA PPU, image size, crop, pivot or target-build-compatible sprite field. A future callback must handle a null sprite and must not turn the placeholder PPU into a runtime value.
+
+Pinned sources:
+- [FungleAPI README](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/README.md)
+- [FungleApiPlugin.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Api/FungleApiPlugin.cs)
+- [IFungleBasePlugin.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/PluginLoading/IFungleBasePlugin.cs)
+- [ModPluginManager.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/PluginLoading/ModPluginManager.cs)
+- [LateSprite.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Assets/Late/LateSprite.cs)
+- [LateAsset.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Assets/Late/LateAsset.cs)
+
 ## 2. Confirmed image-loading behavior
 
 The inspected `Assets/AssetLoader.cs` contains:
