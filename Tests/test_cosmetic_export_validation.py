@@ -2,6 +2,7 @@ import importlib.util
 import struct
 import tempfile
 import unittest
+import zlib
 from pathlib import Path
 
 MODULE_PATH = Path(__file__).resolve().parents[1] / "Tools" / "validate_cosmetic_exports.py"
@@ -11,14 +12,24 @@ assert SPEC.loader is not None
 SPEC.loader.exec_module(VALIDATOR)
 
 
-def png_header(width: int, height: int, color_type: int) -> bytes:
-    # The validator intentionally reads only the PNG signature and IHDR fields.
-    return (
-        VALIDATOR.PNG_SIGNATURE
-        + struct.pack(">I", 13)
-        + b"IHDR"
-        + struct.pack(">IIBBBBB", width, height, 8, color_type, 0, 0, 0)
-    )
+def png_chunk(kind: bytes, payload: bytes) -> bytes:
+    checksum = zlib.crc32(kind + payload) & 0xFFFFFFFF
+    return struct.pack(">I", len(payload)) + kind + payload + struct.pack(">I", checksum)
+
+
+def make_png(width: int, height: int, color_type: int, *, palette_alpha: bytes | None = None) -> bytes:
+    channels = {2: 3, 3: 1, 6: 4}[color_type]
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, color_type, 0, 0, 0)
+    chunks = [png_chunk(b"IHDR", ihdr)]
+    if color_type == 3:
+        chunks.append(png_chunk(b"PLTE", b"\x00\x00\x00"))
+        if palette_alpha is not None:
+            chunks.append(png_chunk(b"tRNS", palette_alpha))
+    pixel = bytes(channels)
+    raw = (b"\x00" + pixel * width) * height
+    chunks.append(png_chunk(b"IDAT", zlib.compress(raw)))
+    chunks.append(png_chunk(b"IEND", b""))
+    return VALIDATOR.PNG_SIGNATURE + b"".join(chunks)
 
 
 class CosmeticExportValidationTests(unittest.TestCase):
@@ -39,17 +50,47 @@ class CosmeticExportValidationTests(unittest.TestCase):
         self.assertEqual(len(source_paths), len(set(source_paths)))
         self.assertEqual(len(export_paths), len(set(export_paths)))
 
-    def test_rgba_png_dimensions_and_alpha_are_detected(self):
+    def test_complete_rgba_png_dimensions_and_alpha_are_detected(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "rgba.png"
-            path.write_bytes(png_header(128, 256, 6))
-            self.assertEqual(VALIDATOR.png_info(path), (128, 256, 1))
+            path.write_bytes(make_png(8, 6, 6))
+            self.assertEqual(VALIDATOR.png_info(path), (8, 6, 1))
 
     def test_rgb_png_is_detected_as_without_alpha(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "rgb.png"
-            path.write_bytes(png_header(64, 96, 2))
-            self.assertEqual(VALIDATOR.png_info(path), (64, 96, 0))
+            path.write_bytes(make_png(4, 3, 2))
+            self.assertEqual(VALIDATOR.png_info(path), (4, 3, 0))
+
+    def test_palette_png_with_transparency_is_detected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "palette.png"
+            path.write_bytes(make_png(2, 2, 3, palette_alpha=b"\xff\x80"))
+            self.assertEqual(VALIDATOR.png_info(path), (2, 2, 1))
+
+    def test_truncated_header_and_missing_iend_are_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "truncated.png"
+            path.write_bytes(VALIDATOR.PNG_SIGNATURE + png_chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0)))
+            with self.assertRaises(ValueError):
+                VALIDATOR.png_info(path)
+
+    def test_corrupt_chunk_crc_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bad-crc.png"
+            content = bytearray(make_png(1, 1, 6))
+            content[29] ^= 0x01
+            path.write_bytes(content)
+            with self.assertRaisesRegex(ValueError, "CRC mismatch"):
+                VALIDATOR.png_info(path)
+
+    def test_invalid_bit_depth_and_color_type_are_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bad-depth.png"
+            ihdr = struct.pack(">IIBBBBB", 1, 1, 3, 6, 0, 0, 0)
+            path.write_bytes(VALIDATOR.PNG_SIGNATURE + png_chunk(b"IHDR", ihdr))
+            with self.assertRaisesRegex(ValueError, "bit depth"):
+                VALIDATOR.png_info(path)
 
     def test_invalid_png_signature_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
