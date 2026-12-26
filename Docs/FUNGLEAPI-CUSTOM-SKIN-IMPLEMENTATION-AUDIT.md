@@ -45,6 +45,7 @@ Pinned sources:
 - [FungleApiPlugin.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Api/FungleApiPlugin.cs)
 - [ModPluginManager.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/PluginLoading/ModPluginManager.cs)
 - [HatManagerPatch.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/Patches/HatManagerPatch.cs)
+- [ExileControllerPatch.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/GlobalPatches/ExileControllerPatch.cs)
 - [Translator.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Translation/Translator.cs)
 
 ## 1B. SkinViewData members consumed by the pinned FungleAPI source
@@ -57,13 +58,15 @@ In `CustomSkin.Initialize()`, the pinned FungleAPI source:
 - reads `viewData.IdleFrame` and passes it to `SetPreview()`;
 - registers the view data and stores the returned reference in `SkinData.ViewDataRef`.
 
-This confirms that `MatchPlayerColor` and `IdleFrame` are members consumed by this FungleAPI source baseline. It does **not** establish their declarations, semantics, or valid values in Steam Build ID `26576233`. In particular, it does not prove that setting only these two members is sufficient for a valid static skin. `EjectFrame` is not assigned by the inspected `CustomSkin.Initialize()` path; do not infer a required value or copy another mod's value.
+A second consumer exists in `GlobalPatches/ExileControllerPatch.cs`: the exile sequence reads `SkinViewData.IdleFrame` when the exile controller uses its idle animation, and reads `SkinViewData.EjectFrame` when it uses the ejection animation. Therefore `EjectFrame` is consumed by the pinned FungleAPI runtime path even though `CustomSkin.Initialize()` does not assign it. A skin intended to support the normal ejection animation must not assume that `EjectFrame` can be omitted.
+
+This confirms that `MatchPlayerColor`, `IdleFrame`, and `EjectFrame` are members consumed by this FungleAPI source baseline. It does **not** establish their declarations, semantics, nullability, animation compatibility, or valid values in Steam Build ID `26576233`. Nor does it prove that setting only these members is sufficient for a valid static skin. Do not copy values from another mod or populate the NWA callback until the exact target-build contract and a matching sample are verified.
 
 | Member | Pinned FungleAPI source fact | NWA target decision |
 |---|---|---|
 | `MatchPlayerColor` | Read after the callback to set preview color behavior | Source-consumed; target semantics/value unverified; do not assign |
 | `IdleFrame` | Read after the callback and passed to preview setup | Source-consumed; target declaration/asset setup unverified; do not assign |
-| `EjectFrame` | Not assigned in the inspected CustomSkin initialization path | Not established as required; do not assign |
+| `EjectFrame` | Read by the pinned exile-controller patch for the ejection animation; not assigned by `CustomSkin.Initialize()` | Runtime-consumed in this source snapshot; target declaration/value and asset convention remain unverified; do not assign yet |
 | `ViewDataRef` | Set by FungleAPI after registering the created view data | Framework-managed in this path; do not assign in the NWA callback |
 
 This is a narrower and more accurate result than saying that the FungleAPI source does not name any fields: the source clearly consumes two members, while the target-build contract remains unverified. Keep the NWA callback empty until exact target-build evidence is available.
