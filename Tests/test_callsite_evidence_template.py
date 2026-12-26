@@ -34,6 +34,18 @@ class CallsiteEvidenceTemplateTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("contains no fabricated evidence", result.stdout)
 
+    def test_rejects_unverified_provenance(self):
+        self.data["provenance"]["english_dump_sha256"] = "a" * 64
+        result = self.run_tool()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("unverified provenance", result.stdout)
+
+    def test_rejects_changed_capture_method(self):
+        self.data["provenance"]["capture_method"] = "guessed"
+        result = self.run_tool()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("capture method must remain illustrative", result.stdout)
+
     def test_rejects_wrong_target_build(self):
         self.data["target"]["steam_build_id"] = "different"
         result = self.run_tool()
