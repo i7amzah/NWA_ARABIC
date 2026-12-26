@@ -22,6 +22,8 @@ Use these as temporary test labels, not as final game translations:
 | Small UI | حفظ / رجوع / إغلاق | Small buttons remain readable |
 | Font fallback | عربي + English + 123 | Every glyph has a visible supported glyph |
 
+The reusable test strings are stored in `Tests/rtl-visual-test-cases.json`. Run `python Tools/validate_rtl_fixtures.py` to confirm that the manual test set remains complete. This command validates fixture structure only; it does not inspect rendered pixels or prove RTL behavior.
+
 ## Required visual checks
 
 - Arabic font asset contains the required Arabic glyph ranges and presentation forms.
