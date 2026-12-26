@@ -1,6 +1,6 @@
 # NWA Arabic — Build Probe Results
 
-**Recorded:** 2026-12-26  
+**Recorded:** 2026-12-27  
 **Target:** Steam App ID `945360`, Build ID `26576233`  
 **Repository:** `i7amzah/NWA_ARABIC`
 
@@ -30,7 +30,7 @@ This contract is intentionally isolated from the runtime plugin. It checks the s
 
 Latest workflow result:
 
-- Workflow run: https://github.com/i7amzah/NWA_ARABIC/actions/runs/51998193625
+- Workflow run: https://github.com/i7amzah/NWA_ARABIC/actions/runs/52021682861
 - Job: `source-contract`
 - Restore pinned FungleAPI source: passed
 - Build pinned FungleAPI source: passed
@@ -56,8 +56,7 @@ Do not remove the compile guard from `Examples/FungleAPI/NWACosmetics.cs.templat
 ## Next gates
 
 1. Obtain a legally acquired, version-matched working skin example or target-build environment.
-2. Verify the exact `SkinViewData` declarations and asset conventions.
-3. Obtain a legally acquired, version-matched working skin example or target-build environment to establish image dimensions, pivots, frame layout, and resource conventions.
+2. Verify the exact `SkinViewData` declarations, image dimensions, pivots, frame layout, and resource conventions.
 4. Export original transparent NWA art and record measured metadata only after those conventions are confirmed.
 5. Compile and test the actual plugin in the target game, then verify role-neutral appearance and multiplayer visibility.
 
