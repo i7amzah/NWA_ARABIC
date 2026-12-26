@@ -136,8 +136,48 @@ def validate_manifest() -> list[str]:
 
     return errors
 
+
+def validate_outfit_catalog() -> list[str]:
+    """Keep the public outfit catalog aligned with the artwork manifest."""
+    catalog_path = ROOT / "Cosmetics" / "Outfits" / "outfits.json"
+    manifest_path = ROOT / "Artwork" / "asset-manifest.json"
+    try:
+        catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return [f"outfit catalog: invalid or unreadable JSON ({exc})"]
+
+    errors = []
+    catalog_outfits = catalog.get("outfits", [])
+    manifest_outfits = manifest.get("outfits", [])
+    expected_ids = {item.get("id") for item in manifest_outfits}
+    catalog_ids = [item.get("id") for item in catalog_outfits]
+
+    if len(catalog_outfits) != 4:
+        errors.append(f"outfit catalog: expected exactly 4 outfits, found {len(catalog_outfits)}")
+    if len(catalog_ids) != len(set(catalog_ids)):
+        errors.append("outfit catalog: outfit IDs must be unique")
+    if set(catalog_ids) != expected_ids:
+        errors.append("outfit catalog: IDs must match Artwork/asset-manifest.json")
+
+    manifest_by_id = {item.get("id"): item for item in manifest_outfits}
+    for outfit in catalog_outfits:
+        asset_id = outfit.get("id")
+        source = manifest_by_id.get(asset_id)
+        if source is None:
+            continue
+        if outfit.get("name") != source.get("name"):
+            errors.append(f"outfit catalog: {asset_id} name differs from artwork manifest")
+        if outfit.get("status") != "concept_only":
+            errors.append(f"outfit catalog: {asset_id} must remain concept_only until runtime export is verified")
+
+    if catalog.get("role_visibility_rule") != "All outfits are available to all roles; no role-specific visual distinction.":
+        errors.append("outfit catalog: all outfits must remain role-neutral")
+    return errors
+
+
 def main() -> int:
-    errors = validate_manifest()
+    errors = validate_manifest() + validate_outfit_catalog()
     checked = 0
     for folder, expected in EXPECTED.items():
         actual = {p.name for p in folder.glob("*.svg")}
