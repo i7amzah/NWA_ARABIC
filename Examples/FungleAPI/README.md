@@ -13,6 +13,11 @@ The plugin template intentionally keeps `Load()` minimal and uses `FullyLoaded()
 
 `LateSprite` is deferred: it is queued when constructed, returns null before the game is marked running, and attempts to load/cache the embedded sprite on access afterward. A failed load can still return null. This lifecycle does not establish the NWA sprite dimensions, PPU or `SkinViewData` field setup.
 
+### Deferred sprite queue timing
+
+FungleAPI's main-menu startup coroutine runs each registered plugin's `CoLoadAssets` before the game's own main-menu startup. The framework processes the `LateAsset` getter queue during that phase and then clears the queue. The four `LateSprite` declarations in `NWACosmetics` are static fields, so keep their creation in the normal cosmetic type-registration path rather than constructing new wrappers later. A wrapper created after the queue is cleared will not be queued, although accessing its `.Asset` later can still trigger lazy loading once the game is running.
+
+The queue suppresses exceptions from individual queued getters, and `LateSprite` can return null after a load failure. A future runtime implementation must explicitly check every loaded sprite for null and report missing embedded resources; a clean startup alone does not prove all four assets loaded.
 ## Before turning templates into a build
 
 1. Confirm that the selected FungleAPI release supports the exact target game build (Steam App ID 945360 / Build ID 26576233). This is not verified yet.
