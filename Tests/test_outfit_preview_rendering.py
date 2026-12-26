@@ -64,5 +64,5 @@ class OutfitPreviewRenderingTests(unittest.TestCase):
             self.assertFalse((Path(tmp) / "Artwork" / "Exports").exists())
 
 
-if __ (name__ == "__main__"):
+if __name__ == "__main__":
     unittest.main()
