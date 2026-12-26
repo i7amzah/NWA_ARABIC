@@ -3,31 +3,31 @@
     {
       "id": "NWA_FX_METALLIC",
       "name": "Silver Flash",
-      "description": "وميض فضي قصير وغير مزعج",
+      "description": "A brief, subtle silver flash.",
       "status": "concept_only"
     },
     {
       "id": "NWA_FX_ENERGY",
       "name": "Light Pulse",
-      "description": "نبضة ضوئية ناعمة باللون الفضي والرمادي",
+      "description": "A soft silver-and-gray light pulse.",
       "status": "concept_only"
     },
     {
       "id": "NWA_FX_SMOKE",
       "name": "Gray Smoke",
-      "description": "سحابة رمادية كرتونية خفيفة",
+      "description": "A light, cartoon-style gray cloud.",
       "status": "concept_only"
     },
     {
       "id": "NWA_FX_DIGITAL",
       "name": "Digital Dissolve",
-      "description": "تلاشي رقمي قصير بمربعات رمادية",
+      "description": "A brief digital dissolve made of gray squares.",
       "status": "concept_only"
     },
     {
       "id": "NWA_FX_CROWN",
       "name": "NWA Crown",
-      "description": "ظهور شعار تاج NWA لفترة وجيزة",
+      "description": "A brief appearance of the NWA crown logo.",
       "status": "concept_only"
     }
   ],
