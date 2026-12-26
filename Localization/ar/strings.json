@@ -1,0 +1,20 @@
+{
+  "language_name": "العربية",
+  "language_code": "ar",
+  "direction": "rtl",
+  "project_name": "NWA Arabic",
+  "strings": {
+    "menu.play": "العب",
+    "menu.settings": "الإعدادات",
+    "menu.customize": "تخصيص",
+    "menu.leave": "مغادرة",
+    "common.confirm": "تأكيد",
+    "common.cancel": "إلغاء",
+    "common.back": "رجوع",
+    "meeting.title": "اجتماع طارئ",
+    "meeting.vote": "تصويت",
+    "meeting.skip": "تخطي التصويت",
+    "result.victory": "فوز",
+    "result.defeat": "خسارة"
+  }
+}
