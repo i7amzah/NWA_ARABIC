@@ -10,17 +10,17 @@ https://github.com/AU-Avengers/TownOfUs-Mira-Unity/blob/93b5a7f3f858840a21d7cb20
 
 It exposes sprite, color-matching, related cosmetic, and animation data. This declaration is useful for identifying candidate fields, but it is not a guarantee that the same field layout exists in Steam Build ID `26576233`.
 
-## 2. NWA configuration allowlist
+## 2. Candidate fields — not an approved configuration
 
-The first NWA implementation should deliberately configure only the following visual fields:
+The separate source declaration exposes several candidate fields, but none is approved for use in NWA until the exact Steam Build ID `26576233` declarations and a matching working skin example are inspected.
 
-| Field | NWA use | Current status |
+| Field | Possible relevance | Current decision |
 |---|---|---|
-| `IdleFrame` | Main outfit sprite | Candidate field; target build unverified |
-| `EjectFrame` | Reuse the same outfit sprite for the non-interactive presentation frame | Candidate field; target build unverified |
-| `MatchPlayerColor` | Keep the designed black/gray colors from being automatically tinted | Candidate field; verify behavior in target build |
+| `IdleFrame` | Possible default outfit/preview sprite | Candidate only; do not assign yet |
+| `EjectFrame` | Possible alternate presentation sprite | Candidate only; do not assign or duplicate `IdleFrame` |
+| `MatchPlayerColor` | Possible player-color tint behavior | Candidate only; do not force true or false |
 
-All other `SkinViewData` members remain untouched until the exact target-build requirements are established. In particular, NWA will not add role-dependent presentation, gameplay behavior, or attack/kill animation customization.
+No `SkinViewData` field is currently on an approved NWA configuration allowlist. Keep every candidate field untouched in templates until target-build evidence confirms its existence, semantics, and minimum required setup. NWA remains role-neutral and cosmetic-only.
 
 ## 3. Asset and registration decisions
 
@@ -44,4 +44,4 @@ Before changing the template into buildable plugin code:
 
 ## 5. Current outcome
 
-No runtime code was added in this step. The existing C# file remains a template, not an installable plugin. The purpose of this review is to prevent guessed fields and unverified animation data from being committed as if they were confirmed.
+No runtime code was added in this step. The existing C# file remains a template, not an installable plugin. The purpose of this review is to prevent candidate fields from being mistaken for a target-build contract or an approved configuration.
