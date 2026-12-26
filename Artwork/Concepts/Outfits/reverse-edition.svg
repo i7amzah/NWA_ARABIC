@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">NWA Reverse Edition</title><desc id="desc">Silver gray cap and backpack with black uniform and restrained gray accents.</desc>
+<defs>
+ <linearGradient id="visor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5f7fa"/><stop offset=".45" stop-color="#9da7b2"/><stop offset="1" stop-color="#343b45"/></linearGradient>
+ <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d9dee4"/><stop offset="1" stop-color="#777f89"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="9"/></filter>
+</defs>
+<ellipse cx="254" cy="455" rx="120" ry="19" fill="#000" opacity=".32" filter="url(#shadow)"/>
+
+<!-- original stylized sci-fi crew mascot; concept art, not game atlas -->
+<path d="M355 235 Q414 222 423 276 L416 371 Q411 397 382 399 L350 396Z" fill="#9ca4ad" stroke="#090b0e" stroke-width="12"/>
+<path d="M140 242 Q118 210 124 173 Q130 112 193 98 Q254 84 316 104 Q372 122 375 181 L369 293 Q365 338 332 365 L315 421 Q307 442 282 442 L205 442 Q179 442 172 419 L158 365 Q129 338 128 298Z" fill="#20252c" stroke="#080a0d" stroke-width="15" stroke-linejoin="round"/>
+<path d="M154 174 Q161 113 232 111 L298 115 Q352 122 355 174 L350 227 Q345 250 321 253 L187 253 Q157 248 154 221Z" fill="url(#visor)" stroke="#11151a" stroke-width="13"/>
+<path d="M177 151 Q204 123 251 129" fill="none" stroke="#fff" stroke-width="9" opacity=".38" stroke-linecap="round"/>
+<path d="M167 353 L181 411 Q185 425 203 425 L225 425 L220 358Z" fill="#12161b" stroke="#080a0d" stroke-width="12"/>
+<path d="M286 358 L281 425 L304 425 Q323 424 327 406 L341 352Z" fill="#12161b" stroke="#080a0d" stroke-width="12"/>
+<path d="M195 275 L317 275 L324 346 Q258 367 190 346Z" fill="#12161b" opacity=".8"/>
+<path d="M215 290 L294 290" stroke="#dce1e6" stroke-width="8" stroke-linecap="round"/>
+<path d="M235 309 L276 309" stroke="#dce1e6" stroke-width="5" stroke-linecap="round"/>
+<path d="M244 323 L268 323" stroke="#dce1e6" stroke-width="5" stroke-linecap="round"/>
+<path d="M170 98 Q174 65 210 57 L294 57 Q331 64 337 100 L314 111 L190 111Z" fill="#aeb5bd" stroke="#090b0e" stroke-width="11"/>
+<path d="M186 95 L321 95" stroke="#dce1e6" stroke-width="7" stroke-linecap="round"/>
+<path d="M214 67 L256 41 L298 67" fill="none" stroke="#dce1e6" stroke-width="8" stroke-linejoin="round"/>
+<path d="M256 41 L256 77" stroke="#dce1e6" stroke-width="6"/>
+<path d="M183 280 L183 337" stroke="#b9c0c8" stroke-width="8"/><path d="M328 280 L328 337" stroke="#b9c0c8" stroke-width="8"/>
+
+<text x="256" y="493" fill="#c8cdd3" font-family="Arial,sans-serif" font-size="17" letter-spacing="4" text-anchor="middle">NWA • ARABIC</text>
+</svg>
