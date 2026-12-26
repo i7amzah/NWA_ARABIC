@@ -7,6 +7,12 @@ These are source templates only. They are not a compiled plugin and cannot be in
 - `NWAArabicPlugin.cs.template`: BepInEx entry point implementing `IFungleBasePlugin` and declaring a dependency on FungleAPI.
 - `NWACosmetics.cs.template`: one `ModCosmetics` implementation registering the four NWA outfit concepts as `CustomSkin` entries.
 
+## Verified FungleAPI lifecycle
+
+The plugin template intentionally keeps `Load()` minimal and uses `FullyLoaded()` for work that depends on FungleAPI. The pinned framework calls `AlmostLoaded()` when it first registers a dependent plugin, then discovers `ModCosmetics` during `RegisterTypes()`, and calls `FullyLoaded()` after type registration completes. The cosmetic data objects are initialized later on the first-scene event. Keep this order; do not move registration into BepInEx `Load()` or FungleAPI `AlmostLoaded()`.
+
+`LateSprite` is deferred: it is queued when constructed, returns null before the game is marked running, and attempts to load/cache the embedded sprite on access afterward. A failed load can still return null. This lifecycle does not establish the NWA sprite dimensions, PPU or `SkinViewData` field setup.
+
 ## Before turning templates into a build
 
 1. Confirm that the selected FungleAPI release supports the exact target game build (Steam App ID 945360 / Build ID 26576233). This is not verified yet.
