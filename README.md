@@ -34,7 +34,8 @@ This mod is not affiliated with Among Us or Innersloth LLC, and the content cont
 - تمت إضافة سجل موحد للأصول وفحص تلقائي لها ضمن GitHub Actions.
 - تمت إضافة دليل تصدير وتسليم تقني في `Docs/ASSET-EXPORT-HANDOFF.md`.
 - تمت كتابة خطة تنفيذ أصول الأطقم اعتماداً على حقول `SkinViewData` ومسار `CustomSkin` في `Docs/NWA-SKIN-ASSET-IMPLEMENTATION-PLAN.md`.
-- تمت إضافة قالب أولي لتسجيل الأطقم عبر FungleAPI في `Examples/FungleAPI/NWACosmetics.cs.template`؛ القالب غير مدمج في مشروع بناء وغير جاهز للتشغيل.
+- تمت إضافة قالب نقطة دخول للمود وقالب تسجيل الأطقم في `Examples/FungleAPI/`؛ كلاهما مسودة مصدرية غير مبنية.
+- أضيفت ملاحظات تشغيل القوالب، ومتطلبات الصور، وفجوة دعم العربية في `Examples/FungleAPI/README.md`.
 - فحص كود FungleAPI كشف عن مسار مبدئي للأطقم الكاملة عبر `CustomSkin`؛ التقييم موثق في `Docs/FUNGLEAPI-PIPELINE-ASSESSMENT.md`، ولم يُعتمد الإطار نهائياً بعد.
 - الأصول الحالية رسومات مصدرية/مفاهيمية وليست ملفات تركيب جاهزة للعبة.
 - توافق إطار المود مع Steam Build ID `26576233` لم يتم التحقق منه بعد؛ لذلك لا توجد حزمة تثبيت نهائية.
