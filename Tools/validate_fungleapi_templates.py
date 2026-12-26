@@ -80,10 +80,12 @@ def main() -> int:
     require(len(resource_names) == len(set(resource_names)),
             "Embedded skin resource names must be unique.")
 
-    require("private static readonly CustomSkin[] RegisteredSkins" in cosmetics,
-            "CustomSkin instances must be cached in one stable registration array.")
+    require("private CustomSkin[] RegisteredSkins" in cosmetics,
+            "CustomSkin instances must be cached in one stable instance-owned registration array.")
     require("get => RegisteredSkins;" in cosmetics,
             "Skins getter must return the same cached array on every read.")
+    require("protected set => RegisteredSkins = value;" in cosmetics,
+            "Skins setter must update the same array returned by the getter.")
     require("get => new[]" not in cosmetics,
             "Skins getter must not allocate a fresh array on each access.")
 
