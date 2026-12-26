@@ -32,7 +32,7 @@ The crown-shaped cap/hood detail remains part of the shared NWA visual identity.
 - The character drawing stays within the canvas with visible internal margin; this is a source-art observation, not proof of in-game sprite framing.
 - The background remains transparent because no background rectangle or raster backdrop is included.
 - The SVG masters remain editable and are not yet PNG exports, atlas entries, or installable game assets.
-- The wordmark uses SVG text with a sans-serif font fallback. Before raster export, verify that the chosen SVG renderer resolves the font consistently; convert text to vector paths if a renderer-independent result is required.
+- The NWA chest wordmark has now been converted from SVG text to native vector paths, so it no longer depends on the renderer's installed fonts.
 
 ## Acceptance checklist
 
@@ -40,6 +40,7 @@ The crown-shaped cap/hood detail remains part of the shared NWA visual identity.
 - [x] The four palette variants remain distinguishable.
 - [x] Original concept SVGs are preserved.
 - [x] Role-neutral appearance remains the design rule.
+- [x] Remove font dependency by converting the NWA wordmark to vector paths.
 - [ ] Confirm the wordmark rendering in the final approved export renderer.
 - [ ] Verify the exact framework/game-build sprite requirements.
 - [ ] Export PNGs and record their actual dimensions, alpha status, and checksums.
