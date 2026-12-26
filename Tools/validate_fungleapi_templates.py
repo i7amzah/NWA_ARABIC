@@ -19,6 +19,13 @@ OUTFITS = (
     "GrayEdition",
 )
 
+EXPECTED_RESOURCES = {
+    "BlackEdition": "NWAArabic.Assets.Skins.black-edition.idle.png",
+    "ReverseEdition": "NWAArabic.Assets.Skins.reverse-edition.idle.png",
+    "ShadowEdition": "NWAArabic.Assets.Skins.shadow-edition.idle.png",
+    "GrayEdition": "NWAArabic.Assets.Skins.gray-edition.idle.png",
+}
+
 def require(condition: bool, message: str) -> None:
     if not condition:
         raise AssertionError(message)
@@ -55,11 +62,19 @@ def main() -> int:
     require("PixelsPerUnitToConfirm = 100f" not in cosmetics,
             "Do not reintroduce an unverified PPU value.")
 
+    resource_names = []
     for outfit in OUTFITS:
         require(f"{outfit}Sprite" in cosmetics,
                 f"Missing sprite binding for {outfit}.")
         require(f"{outfit}Name" in cosmetics,
                 f"Missing display name for {outfit}.")
+        resource_name = EXPECTED_RESOURCES[outfit]
+        require(f'new LateSprite("{resource_name}", PixelsPerUnitToConfirm)' in cosmetics,
+                f"{outfit} must use its exact documented embedded-resource name.")
+        resource_names.append(resource_name)
+
+    require(len(resource_names) == len(set(resource_names)),
+            "Embedded skin resource names must be unique.")
 
     require("private static void ConfigureSkin(SkinViewData view, LateSprite source)" in cosmetics,
             "Cosmetics template must retain the configuration callback seam.")
