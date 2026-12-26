@@ -1,0 +1,36 @@
+name: Validate NWA artwork
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Artwork/**"
+      - "Cosmetics/Outfits/outfits.json"
+      - "Tools/validate_artwork.py"
+      - ".github/workflows/validate-artwork.yml"
+  pull_request:
+    paths:
+      - "Artwork/**"
+      - "Cosmetics/Outfits/outfits.json"
+      - "Tools/validate_artwork.py"
+      - ".github/workflows/validate-artwork.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-artwork:
+    name: Validate SVG concepts and visual masters
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate artwork manifest, SVGs, and role-neutral catalog
+        run: python Tools/validate_artwork.py
