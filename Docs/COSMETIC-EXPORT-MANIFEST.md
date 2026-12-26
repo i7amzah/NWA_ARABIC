@@ -14,6 +14,7 @@ The export validator checks more than the PNG signature and IHDR dimensions. For
 - Chunk CRC values, legal color-type/bit-depth combinations, and valid IHDR method values.
 - Palette structure and palette transparency bounds where indexed PNG is used; duplicate transparency chunks and out-of-range transparency samples are rejected.
 - Chunk identifiers must use valid ASCII letters and the reserved bit must be clear.
+- Alpha support is distinguished from actual transparency: the validator reconstructs filtered scanlines and confirms that at least one used pixel is transparent (including indexed palette and tRNS transparency).
 - Consecutive IDAT chunks and a complete zlib-compressed image-data stream.
 - Decoded scanline byte count against the declared dimensions, including Adam7 pass sizing.
 - Valid PNG row filter values and an actual alpha channel (including palette transparency).
