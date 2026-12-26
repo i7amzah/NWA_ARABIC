@@ -3,16 +3,28 @@
 **Review date:** 2026-12-26  
 **Steam App ID:** 945360  
 **Public Build ID:** 26576233  
-**Build date:** 2026-12-02  
+**SteamDB build record:** built 2026-11-10; public branch updated to this build 2026-12-02  
 **Project:** NWA Arabic
 
 ## Result
 
 **Compatibility remains unverified. Do not label this project install-ready.**
 
-The public Steam build changed the Among Us content depot on 2026-12-02. SteamDB lists the build as 26576233 and reports changes to the Windows content depot, including Unity asset bundles. Its changed-file listing includes `GameAssembly.dll`, `Among Us_Data/il2cpp_data/Metadata/global-metadata.dat`, Unity asset bundles, and game data files. This is consistent with the IL2CPP build layout described in Among Us modding references, but it does not reveal the exact Unity version, TextMeshPro package/API version, or the UI component used by each screen. A Steam Build ID alone does not identify the game's managed API surface or prove that a particular mod loader/plugin works with it.
+SteamDB distinguishes the manifest timestamp from the public-branch update: manifest `689509847792777216` is dated 2026-11-10, while the public branch was updated to Build ID `26576233` on 2026-12-02. The December 2 update changed the Windows content depot, including Unity asset bundles. Do not describe November 10 as the public-branch release date or December 2 as the manifest creation date. Its changed-file listing includes `GameAssembly.dll`, `Among Us_Data/il2cpp_data/Metadata/global-metadata.dat`, Unity asset bundles, and game data files. This is consistent with the IL2CPP build layout described in Among Us modding references, but it does not reveal the exact Unity version, TextMeshPro package/API version, or the UI component used by each screen. A Steam Build ID alone does not identify the game's managed API surface or prove that a particular mod loader/plugin works with it.
 
 SteamDB identifies the Windows content depot as `945361` and lists manifest `689509847792777216` for this public build. Its file listing names `Among Us.exe`, `GameAssembly.dll`, and `Among Us_Data/il2cpp_data/Metadata/global-metadata.dat`; SteamDB notes that file hashes require Steam sign-in. The public listing therefore helps identify the exact depot/manifest to inspect, but it does **not** provide the actual target DLL/metadata bytes or their hashes to this project. The exact `SkinData`/`SkinViewData` declarations for this manifest are still unavailable, so the cosmetic callback must remain unconfigured.
+
+### Build/manifest date distinction
+
+The dates refer to different Steam records:
+
+| Record | Date | Meaning |
+|---|---|---|
+| Manifest `689509847792777216` | 2026-11-10 21:14:49 UTC | Timestamp shown for the depot manifest. |
+| Public branch Build ID `26576233` | 2026-12-02 17:57 UTC | Time the public branch was moved to this build. |
+| Depot 945361 last public update | 2026-12-02 17:58 UTC | SteamDB's last-update timestamp for the Windows content depot. |
+
+This distinction matters when comparing third-party package versions with the target: a package date or version string is not a substitute for matching the exact public-branch build and its API metadata.
 
 ### What the public build evidence does and does not tell us
 
