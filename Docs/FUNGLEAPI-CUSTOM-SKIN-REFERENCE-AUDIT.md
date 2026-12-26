@@ -42,6 +42,15 @@ The complete Git tree for pinned FungleAPI commit `95402669e0d7068b195b8e6c882bc
 
 This narrows the search result: the pinned upstream repository itself supplies the framework code, but not a ready-made implementation sample. It does not prove that no third-party project exists elsewhere.
 
+## 1.2.1. Additional FungleAPI ecosystem examples checked
+
+Two projects from the FungleAPI author's GitHub account were checked at fixed revisions:
+
+- [TheOldUs `TouCosmetics.cs`](https://github.com/OBit508/TheOldUs/blob/3c6e3cdcd4a4320c8982be25945e3060c01a2ec7/Cosmetics/TouCosmetics.cs) derives from `ModCosmetics` and overrides `Colors` with a list of `CustomColor` objects. Its complete repository tree at that revision (`truncated: false`) exposes no separate skin-registration source file; the inspected `TouCosmetics.cs` does not override `Skins` or construct `CustomSkin` instances.
+- [FungleAPI-Example plugin](https://github.com/OBit508/FungleAPI-Example/blob/f41a4bc0d643cef1fd39a0703e27c54e5ca4f2e2/FungleAPI_Example_Plugin.cs) demonstrates a basic `IFungleBasePlugin` plugin and asset loading. Its complete repository tree at that revision (`truncated: false`) contains no cosmetics or skin implementation path.
+
+These are useful confirmation that the author's ecosystem has plugin and color-registration examples, but neither is a configured `CustomSkin` example. They do not fill the NWA sprite/animation gap. This finding is bounded to the inspected commits and repository trees; it is not a claim that no such example exists elsewhere.
+
 ## 1.3. Stable cosmetic object identity required by the pinned manager
 
 The pinned `CosmeticManager.Add(ModCosmetics)` implementation reads `modCosmetics.Skins` separately for its null check, `AllSkins.AddRange(...)`, and `AllCosmetics.AddRange(...)`. A property getter that constructs a new array and new `CustomSkin` objects on each access therefore supplies different instances to the two manager lists. The first-scene initialization loop operates on `AllCosmetics`, while `AllSkins` may retain different, uninitialized instances.
