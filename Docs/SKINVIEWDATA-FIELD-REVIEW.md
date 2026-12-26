@@ -12,14 +12,14 @@ It exposes sprite, color-matching, related cosmetic, and animation data. This de
 
 ## 2. Source-consumed members versus target-approved configuration
 
-The pinned FungleAPI source snapshot `95402669e0d7068b195b8e6c882bc39100d7289f` directly reads `SkinViewData.MatchPlayerColor` and `SkinViewData.IdleFrame` inside `CustomSkin.Initialize()`. It also assigns the registered view-data reference to `SkinData.ViewDataRef` itself. These are facts about the FungleAPI source baseline, not proof that its dependency matches Steam Build ID `26576233`.
+The pinned FungleAPI source snapshot `95402669e0d7068b195b8e6c882bc39100d7289f` directly reads `SkinViewData.MatchPlayerColor` and `SkinViewData.IdleFrame` inside `CustomSkin.Initialize()`. It also assigns the registered view-data reference to `SkinData.ViewDataRef` itself. Separately, `GlobalPatches/ExileControllerPatch.cs` reads `SkinViewData.EjectFrame` when the exile controller uses its ejection animation, and reads `IdleFrame` when it uses its idle animation. These are facts about the FungleAPI source baseline, not proof that its dependency matches Steam Build ID `26576233`.
 
 The separate public game-source declaration still provides only a candidate field inventory for this target. No field is approved for assignment in NWA until exact target-build declarations and a matching working skin example are available.
 
 | Field | Possible relevance | Current decision |
 |---|---|---|
 | `IdleFrame` | Read by pinned FungleAPI and passed to preview setup | Source-consumed in FungleAPI baseline; target declaration/semantics unverified; do not assign |
-| `EjectFrame` | Possible alternate presentation sprite in a separate source snapshot | Not used by the inspected `CustomSkin.Initialize()` path; target requirement unverified; do not assign |
+| `EjectFrame` | Read by the pinned FungleAPI exile-controller patch for the ejection-animation branch | Source-consumed in FungleAPI baseline; exact target declaration, valid sprite and animation convention unverified; do not assign yet |
 | `MatchPlayerColor` | Read by pinned FungleAPI and copied to `PreviewCrewmateColor` | Source-consumed in FungleAPI baseline; target semantics/value unverified; do not assign |
 | `ViewDataRef` | Set by FungleAPI after registering `SkinViewData` | Framework-managed in the inspected path; do not assign from NWA callback |
 
@@ -29,7 +29,7 @@ No `SkinViewData` field is currently on an approved NWA configuration allowlist.
 
 - Keep one complete player-skin image per outfit.
 - Keep the four outfit identities and artwork separate.
-- Keep preview handling through the existing FungleAPI `CustomSkin` preview path; confirm the preview crop using a matching working skin before finalizing it.
+- Keep preview handling through the existing FungleAPI `CustomSkin` preview path; confirm the preview crop using a matching working skin before finalizing it. Also verify both idle and ejection presentation paths, because the pinned framework reads `IdleFrame` and `EjectFrame` in different exile-controller branches.
 - Keep dimensions, PPU, and final pivot approval unset. FungleAPI's inspected `LoadSprite` helper uses a center pivot, but this does not prove the correct visual alignment for the target build.
 - Do not copy animation references from an unrelated game build or framework.
 - Do not add gameplay advantages or role-revealing differences.
@@ -40,7 +40,7 @@ Before changing the template into buildable plugin code:
 
 1. Confirm the FungleAPI commit/release and dependency versions against the target Steam build.
 2. Confirm the `SkinViewData` layout against matching target-build declarations.
-3. Confirm that the three allowlisted fields above are sufficient for a static outfit on that build.
+3. Confirm the exact target-build declarations and required values for `IdleFrame`, `EjectFrame`, and `MatchPlayerColor`, and determine whether any additional fields are needed for a static outfit.
 4. Inspect a legally distributable, version-matched sample skin to establish dimensions, PPU, preview handling, and alignment.
 5. Run source-level checks and a build in a compatible CI environment.
 6. Keep runtime and multiplayer compatibility marked unverified until there is legitimate validation evidence.
