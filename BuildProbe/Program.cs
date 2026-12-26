@@ -22,6 +22,10 @@ if (!Directory.Exists(cacheRoot))
 }
 
 var targets = new HashSet<string>(StringComparer.Ordinal) { "SkinViewData", "SkinData", "SupportedLangs" };
+var deepTargets = new HashSet<string>(StringComparer.Ordinal)
+{
+    "LanguageUnit", "TranslationController", "TranslatedImageSet", "ITranslatedText", "TextTranslatorTMP"
+};
 var found = new HashSet<string>(StringComparer.Ordinal);
 var provider = new TypeNameProvider();
 
@@ -41,7 +45,7 @@ foreach (var assemblyPath in Directory.EnumerateFiles(cacheRoot, "*.dll", Search
             name.Contains("Language", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("Translation", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("TextTranslator", StringComparison.OrdinalIgnoreCase);
-        if (!targets.Contains(name) && !isLocalizationCandidate)
+        if (!targets.Contains(name) && !isLocalizationCandidate && !deepTargets.Contains(name))
             continue;
 
         if (targets.Contains(name))
@@ -50,8 +54,19 @@ foreach (var assemblyPath in Directory.EnumerateFiles(cacheRoot, "*.dll", Search
         var fullTypeName = string.IsNullOrEmpty(ns) ? name : ns + "." + name;
         global::System.Console.WriteLine($"{(isLocalizationCandidate ? "CANDIDATE_TYPE" : "TYPE")} {Path.GetFileName(assemblyPath)}::{fullTypeName}");
 
-        if (isLocalizationCandidate)
+        if (isLocalizationCandidate || deepTargets.Contains(name))
         {
+            if (deepTargets.Contains(name))
+            {
+                foreach (var fieldHandle in type.GetFields())
+                {
+                    var field = reader.GetFieldDefinition(fieldHandle);
+                    var signatureReader = reader.GetBlobReader(field.Signature);
+                    var decoder = new SignatureDecoder<string, object?>(provider, reader, genericContext: null);
+                    var fieldType = decoder.DecodeFieldSignature(ref signatureReader);
+                    global::System.Console.WriteLine($"DETAIL_FIELD {fullTypeName}::{reader.GetString(field.Name)} : {fieldType}");
+                }
+            }
             foreach (var propertyHandle in type.GetProperties())
             {
                 var property = reader.GetPropertyDefinition(propertyHandle);
