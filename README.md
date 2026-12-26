@@ -26,6 +26,9 @@ This mod is not affiliated with Among Us or Innersloth LLC, and the content cont
 - `Artwork/Concepts/`: تسعة رسومات SVG أصلية للأطقم والمؤثرات.
 - `Artwork/asset-manifest.json`: سجل الأصول ومعرّفاتها ومساراتها.
 - `Tools/validate_artwork.py`: فحص سلامة الرسومات وملف الأصول.
+- `Localization/mappings/`: ربط مفاتيح NWA بمعرّفات نصوص اللعبة بعد التحقق منها.
+- `Tools/validate_string_mapping.py`: يمنع المعرّفات المخمّنة أو المكررة.
+- `Tools/build_languageadder_translation.py`: يولّد ملف ترجمة فقط من معرّفات مؤكدة وموجودة في جرد النسخة المستهدفة.
 - `Installer/`: تصميم حزمة التثبيت والإزالة بعد تحديد صيغة اللعبة.
 - `Docs/`: التوافق والاختبارات وسجل التغييرات.
 
@@ -38,4 +41,6 @@ This mod is not affiliated with Among Us or Innersloth LLC, and the content cont
 - أضيفت ملاحظات تشغيل القوالب ومتطلبات الصور، ووثيقة `Docs/ARABIC-LOCALIZATION-INTEGRATION.md` التي توضح فجوة رمز اللغة `ar` واختلاف بنية JSON عن محمّل FungleAPI.
 - فحص كود FungleAPI كشف عن مسار مبدئي للأطقم الكاملة عبر `CustomSkin`؛ التقييم موثق في `Docs/FUNGLEAPI-PIPELINE-ASSESSMENT.md`، ولم يُعتمد الإطار نهائياً بعد.
 - الأصول الحالية رسومات مصدرية/مفاهيمية وليست ملفات تركيب جاهزة للعبة.
+- أضيف تقييم لمسار لغة مخصصة عبر LanguageAdder في `Docs/CUSTOM-ARABIC-LANGUAGE-BACKEND.md`؛ لم يثبت تشكيل العربية أو RTL بعد.
+- أضيف قالب ربط لجميع مفاتيح المصدر الـ78، لكن أسماء `StringNames` بقيت فارغة عمداً حتى استخراج جرد مطابق للنسخة المستهدفة.
 - توافق إطار المود مع Steam Build ID `26576233` لم يتم التحقق منه بعد؛ لذلك لا توجد حزمة تثبيت نهائية.
