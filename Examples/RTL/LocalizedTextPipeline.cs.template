@@ -33,10 +33,19 @@ namespace NWA.Arabic.Rtl
             if (rtlProcessor == null)
                 return logicalText;
 
-            string displayText = rtlProcessor.PrepareForDisplay(logicalText);
+            try
+            {
+                string displayText = rtlProcessor.PrepareForDisplay(logicalText);
 
-            // A broken adapter must not erase a valid source translation.
-            return displayText ?? logicalText;
+                // A broken adapter must not erase a valid source translation.
+                return displayText ?? logicalText;
+            }
+            catch (Exception)
+            {
+                // Adapter failures must not break the game's text assignment path.
+                // A production adapter should report the exception through its logger.
+                return logicalText;
+            }
         }
     }
 }
