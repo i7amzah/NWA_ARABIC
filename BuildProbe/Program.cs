@@ -17,7 +17,7 @@ var cacheRoot = Path.Combine(
 
 if (!Directory.Exists(cacheRoot))
 {
-    Console.Error.WriteLine($"Interop cache directory was not found: {cacheRoot}");
+    global::System.Console.Error.WriteLine($"Interop cache directory was not found: {cacheRoot}");
     return 2;
 }
 
@@ -46,7 +46,7 @@ foreach (var assemblyPath in Directory.EnumerateFiles(cacheRoot, "*.dll", Search
 
         found.Add(name);
         var ns = reader.GetString(type.Namespace);
-        Console.WriteLine($"TYPE {Path.GetFileName(assemblyPath)}::{(string.IsNullOrEmpty(ns) ? name : ns + "." + name)}");
+        global::System.Console.WriteLine($"TYPE {Path.GetFileName(assemblyPath)}::{(string.IsNullOrEmpty(ns) ? name : ns + "." + name)}");
 
         foreach (var fieldHandle in type.GetFields())
         {
@@ -54,16 +54,16 @@ foreach (var assemblyPath in Directory.EnumerateFiles(cacheRoot, "*.dll", Search
             var signatureReader = reader.GetBlobReader(field.Signature);
             var decoder = new SignatureDecoder<string, object?>(provider, reader, genericContext: null);
             var fieldType = decoder.DecodeFieldSignature(ref signatureReader);
-            Console.WriteLine($"FIELD {fieldType} {reader.GetString(field.Name)}");
+            global::System.Console.WriteLine($"FIELD {fieldType} {reader.GetString(field.Name)}");
         }
     }
 }
 
 foreach (var missing in targets.Except(found))
-    Console.WriteLine($"NOT_FOUND {missing}");
+    global::System.Console.WriteLine($"NOT_FOUND {missing}");
 
-Console.WriteLine($"INSPECTED_ASSEMBLIES {Directory.EnumerateFiles(cacheRoot, "*.dll").Count()}");
-Console.WriteLine("METADATA_ONLY_OUTPUT; no game binaries or generated assemblies are exported.");
+global::System.Console.WriteLine($"INSPECTED_ASSEMBLIES {Directory.EnumerateFiles(cacheRoot, "*.dll").Count()}");
+global::System.Console.WriteLine("METADATA_ONLY_OUTPUT; no game binaries or generated assemblies are exported.");
 return 0;
 
 sealed class TypeNameProvider : ISignatureTypeProvider<string, object?>
