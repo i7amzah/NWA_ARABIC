@@ -10,6 +10,8 @@ on:
       - "Tools/validate_artwork_preview.py"
       - "Tools/validate_cosmetic_exports.py"
       - "Tests/test_cosmetic_export_validation.py"
+      - "Tests/test_master_transparency.py"
+      - "Tests/test_artwork_catalog_validation.py"
       - ".github/workflows/validate-artwork.yml"
   pull_request:
     paths:
@@ -49,3 +51,9 @@ jobs:
 
       - name: Test PNG export validation and manifest safeguards
         run: python -m unittest discover -s Tests -p "test_cosmetic_export_validation.py" -v
+
+      - name: Test vector master transparency safeguards
+        run: python -m unittest discover -s Tests -p "test_master_transparency.py" -v
+
+      - name: Test outfit catalog consistency and role-neutral rules
+        run: python -m unittest discover -s Tests -p "test_artwork_catalog_validation.py" -v
