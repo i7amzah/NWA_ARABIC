@@ -169,7 +169,7 @@ def main() -> int:
             errors.append(f"{path.relative_to(ROOT)}: presentation caption must be removed")
         if source.count('id="nwa-chest-wordmark"') != 1:
             errors.append(f"{path.relative_to(ROOT)}: expected one vector NWA chest wordmark")
-        if re.search(r"<text\\b", source):
+        if re.search(r"<text\b", source):
             errors.append(f"{path.relative_to(ROOT)}: clean visual masters must not depend on external font rendering")
         if re.search(r'<text[^>]*>NWA • ARABIC</text>', source):
             errors.append(f"{path.relative_to(ROOT)}: presentation caption must not be used as the chest mark")
