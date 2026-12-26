@@ -31,6 +31,7 @@ on:
       - "Artwork/**"
       - "Tools/validate_localization.py"
       - "Tools/validate_artwork.py"
+      - "Tools/render_outfit_previews.py"
       - "Tools/validate_cosmetic_exports.py"
       - "Tools/validate_fungleapi_templates.py"
       - "Tools/validate_string_mapping.py"
