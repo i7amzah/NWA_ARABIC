@@ -1,0 +1,95 @@
+# NWA Outfit Skin Asset Implementation Plan
+
+**Review date:** 2026-12-26  
+**Candidate framework:** FungleAPI (research candidate only)  
+**Target:** Steam App ID 945360 / Build ID 26576233  
+**Status:** Technical asset plan; not an installable mod.
+
+## 1. What is now confirmed
+
+FungleAPI's public source provides a `CustomSkin` type. It creates a `SkinData` object and a `SkinViewData` object, then registers that view data with its cosmetic manager.
+
+The inspected `SkinViewData` definition exposes these relevant members:
+
+- `IdleFrame`: the ordinary player skin sprite.
+- `EjectFrame`: the sprite used for the ejection presentation.
+- `MatchPlayerColor`: whether the skin sprite should be color-matched to the player's selected color.
+- Animation references for idle, left-idle, run, left-run, vent entry/exit, climbing, spawning and several existing kill presentations.
+
+FungleAPI's `CustomSkin` callback configures `SkinViewData`; the framework uses `IdleFrame` as the preview image by default. A separate preview callback can override the preview presentation.
+
+A public Among Us mod implementation reviewed for comparison sets `IdleFrame` and `EjectFrame`, then copies the animation references from an existing vanilla skin. This is useful evidence for the likely integration shape, but it is not a FungleAPI-specific sample and must not be treated as a tested NWA implementation.
+
+## 2. Proposed NWA outfit asset layout
+
+Each outfit should be exported as a single complete player-skin image, not as separately equipped shirt, trousers and backpack layers.
+
+| Outfit ID | Display name | Proposed source files |
+|---|---|---|
+| `nwa_black_edition` | NWA Black Edition | `black-edition/idle.png`, `black-edition/preview.png` |
+| `nwa_reverse_edition` | NWA Reverse Edition | `reverse-edition/idle.png`, `reverse-edition/preview.png` |
+| `nwa_shadow_edition` | NWA Shadow Edition | `shadow-edition/idle.png`, `shadow-edition/preview.png` |
+| `nwa_gray_edition` | NWA Gray Edition | `gray-edition/idle.png`, `gray-edition/preview.png` |
+
+These are planned filenames only. No PNG export has been created, and no texture dimensions, pixels-per-unit value, pivot, or crop have been guessed.
+
+## 3. Expected runtime mapping
+
+For each outfit, the eventual FungleAPI adapter is expected to:
+
+1. Create one `CustomSkin` with a stable NWA display name.
+2. Load the outfit's main PNG as a Unity `Sprite` from an embedded plugin resource.
+3. Assign that sprite to `SkinViewData.IdleFrame`.
+4. Assign the same sprite to `SkinViewData.EjectFrame` unless a separately designed ejection image is later approved.
+5. Set `SkinViewData.MatchPlayerColor` deliberately. For the NWA black/gray artwork, the likely setting is `false` so the game does not tint the designed colors; this must be verified in-game before finalizing.
+6. Reuse compatible vanilla animation references rather than inventing custom movement or role animations.
+7. Supply a distinct preview sprite where needed.
+8. Register all four skins through one `ModCosmetics` implementation.
+
+FungleAPI's `AssetLoader.LoadSprite` reads an embedded image resource and creates a Unity sprite. Its API accepts a pixels-per-unit value, but the correct value and source-image dimensions for the target build still need to be established from a matching working skin asset.
+
+## 4. Role-neutral visual requirements
+
+- All four outfits must be selectable and rendered identically for every player role.
+- No outfit may reveal, imply, or change a player's role.
+- Do not add role-specific colors, symbols, masks, animation variants, or visibility rules.
+- Keep the five NWA visual effects separate from outfit registration.
+- Do not change kill behavior or add gameplay advantages as part of the outfit implementation.
+
+## 5. Animation policy
+
+The current NWA requirement is cosmetic outfit replacement only. The safest initial implementation should reuse the matching vanilla skin's animation references, including existing movement and presentation clips. Do not author or substitute custom kill animations as part of this outfit task.
+
+If the chosen vanilla reference skin has missing or incompatible clips on the target build, stop and document the mismatch rather than silently assigning arbitrary animation data.
+
+## 6. Build and distribution constraints
+
+- FungleAPI's project file references .NET 6, BepInEx IL2CPP 6.0.0-be.735 and `AmongUs.GameLibs.Steam` 2026.9.29. This is useful metadata but does not prove support for Steam Build ID 26576233.
+- FungleAPI's plugin interface defaults `RequiredOnAllClients` to `true`. Until its runtime behavior is validated, plan conservatively for every player who needs to see the custom cosmetics to use the same compatible mod and asset set.
+- The framework's source contains a `CustomSkin` API, but the reviewed public repository does not provide a complete NWA-ready skin example with source artwork, exact image settings and multiplayer verification.
+- Do not package the base game or proprietary game assets.
+- Any public release must retain the project's Innersloth disclaimer and required in-game mod stamp.
+
+## 7. Release gates
+
+Do not mark any outfit as game-ready until all of these are satisfied:
+
+- [ ] Exact target-build compatibility is demonstrated.
+- [ ] A version-matched working custom skin establishes the image dimensions, pixels-per-unit, pivot, alpha and preview conventions.
+- [ ] Four original PNG skin images and previews are exported from the approved NWA artwork.
+- [ ] All four skins register without errors.
+- [ ] Idle, movement, vent, ejection and preview rendering are checked in the target build.
+- [ ] Every outfit remains identical across all roles.
+- [ ] Multiplayer visibility and required-client behavior are verified with the intended setup.
+- [ ] No gameplay or role-identification behavior has been introduced.
+
+## 8. References inspected
+
+- FungleAPI `CustomSkin.cs`: https://github.com/OBit508/FungleAPI/blob/master/Cosmetics/CustomSkin.cs
+- FungleAPI `ModCosmetics.cs`: https://github.com/OBit508/FungleAPI/blob/master/Cosmetics/ModCosmetics.cs
+- FungleAPI `CosmeticManager.cs`: https://github.com/OBit508/FungleAPI/blob/master/Cosmetics/CosmeticManager.cs
+- FungleAPI `AssetLoader.cs`: https://github.com/OBit508/FungleAPI/blob/master/Assets/AssetLoader.cs
+- FungleAPI `IFungleBasePlugin.cs`: https://github.com/OBit508/FungleAPI/blob/master/PluginLoading/IFungleBasePlugin.cs
+- Public `SkinViewData` definition inspected for field names: https://github.com/AU-Avengers/TownOfUs-Mira-Unity/blob/93b5a7f3f858840a21d7cb203f93aae4e2dc897c/Assets/Among%20Us/Scripts/Assembly-CSharp/SkinViewData.cs
+- Example of loading a custom skin sprite and reusing vanilla animation references: https://github.com/D1GQ/TheBetterRoles/blob/d152c60aa6e2b25613e668dfbf8b8b6a1/src/Managers/CustomHatManager.cs
+- Innersloth mod policy: https://www.innersloth.com/among-us-mod-policy/
