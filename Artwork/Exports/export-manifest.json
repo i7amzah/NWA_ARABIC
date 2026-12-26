@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "project": "NWA Arabic",
+  "purpose": "Track original cosmetic PNG exports without assuming unverified game-specific dimensions or atlas rules.",
+  "target": {
+    "steam_app_id": 945360,
+    "steam_build_id": 26576233,
+    "framework": "FungleAPI",
+    "compatibility_verified": false
+  },
+  "verified_export_rules": {
+    "format": "PNG",
+    "alpha_required": true,
+    "width": null,
+    "height": null,
+    "pixels_per_unit": null,
+    "pivot": null,
+    "animation_layout": null
+  },
+  "outfits": [
+    {
+      "id": "NWA_OUTFIT_001",
+      "name": "Black Edition",
+      "file": null,
+      "status": "not_exported",
+      "width": null,
+      "height": null,
+      "sha256": null
+    },
+    {
+      "id": "NWA_OUTFIT_002",
+      "name": "Reverse Edition",
+      "file": null,
+      "status": "not_exported",
+      "width": null,
+      "height": null,
+      "sha256": null
+    },
+    {
+      "id": "NWA_OUTFIT_003",
+      "name": "Shadow Edition",
+      "file": null,
+      "status": "not_exported",
+      "width": null,
+      "height": null,
+      "sha256": null
+    },
+    {
+      "id": "NWA_OUTFIT_004",
+      "name": "Gray Edition",
+      "file": null,
+      "status": "not_exported",
+      "width": null,
+      "height": null,
+      "sha256": null
+    }
+  ],
+  "policy": [
+    "Do not copy or redistribute proprietary Among Us artwork or game files.",
+    "Do not mark an export ready until its format, dimensions, alpha, pivot, animation layout, and target framework requirements are verified.",
+    "All four outfits must remain role-neutral and visually identical across roles.",
+    "A source SVG visual master is not a runtime PNG export."
+  ]
+}
