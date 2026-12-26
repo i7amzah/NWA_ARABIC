@@ -8,7 +8,7 @@ This plan separates work that can be completed in repository automation from wor
 
 Latest pinned FungleAPI source-contract check: [run 52022197285](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52022197285), commit `4a6d0b4570503dcfdb413ed08b5fb8e3ce338a4e` — **success**. This is a compile/source-contract check only, not an in-game load test.
 
-Latest completed repository validation: [run 52025437785](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52025437785) — **success**, including the instance-owned cached skin-array guard, getter/setter consistency check, bounded FungleAPI ecosystem-example audit, FungleAPI template safety validator, RTL adapter compile/test contract, cosmetic PNG export manifest, and Python unit tests. Package-only metadata inspection was previously verified in [run 51986223638](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51986223638), with 121 assemblies scanned and metadata-only output.
+Latest completed repository validation: [run 52027117738](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52027117738) — **success**. The expanded artwork workflow completed all nine steps, including SVG/master validation, preview references, export-manifest validation, PNG export tests, vector-master transparency tests, and outfit-catalog/role-neutral tests. Earlier repository/source checks remain recorded in [run 52025437785](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52025437785). Package-only metadata inspection was previously verified in [run 51986223638](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51986223638), with 121 assemblies scanned and metadata-only output.
 
 ## 1. Repository validation
 
