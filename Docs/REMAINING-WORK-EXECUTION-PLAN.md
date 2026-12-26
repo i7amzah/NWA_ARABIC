@@ -8,7 +8,7 @@ This plan separates work that can be completed in repository automation from wor
 
 Latest pinned FungleAPI source-contract check: [run 52022197285](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52022197285), commit `4a6d0b4570503dcfdb413ed08b5fb8e3ce338a4e` — **success**. This is a compile/source-contract check only, not an in-game load test.
 
-Latest repository validation: [run 52023037231](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52023037231) — **success**, including the RTL adapter compile/test contract. Package-only metadata inspection was previously verified in [run 51986223638](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51986223638), with 121 assemblies scanned and metadata-only output.
+Latest repository validation: [run 52023231360](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52023231360) — **success**, including the RTL adapter compile/test contract. Package-only metadata inspection was previously verified in [run 51986223638](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51986223638), with 121 assemblies scanned and metadata-only output.
 
 ## 1. Repository validation
 
@@ -22,7 +22,7 @@ Status: **automated checks passing**
 - FungleAPI template safety checks.
 - Python unit tests.
 
-Latest confirmed validation run: GitHub Actions run [52023037231](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52023037231), conclusion **success**. The preview-rendering tests validate the generated PNG signature and exact 1024 × 1024 output dimensions in addition to checking that outputs stay in the requested output directory.
+Latest confirmed validation run: GitHub Actions run [52023231360](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52023231360), conclusion **success**. The preview-rendering tests validate the generated PNG signature and exact 1024 × 1024 output dimensions in addition to checking that outputs stay in the requested output directory.
 
 ## 2. Translation mapping (deferred)
 
