@@ -108,10 +108,15 @@ The scan also printed the exact integer constants associated with these names. T
 
 ### Compile-only localization API contract probe
 
-The first recorded attempt for the compile-only API contract workflow failed on an IL2CPP collection return-type mismatch (`List<ITranslatedText>` versus the managed `IEnumerable<ITranslatedText>` expectation): https://github.com/i7amzah/NWA_ARABIC/actions/runs/51983812854
+The exact target-package localization API contract now compiles successfully:
 
-The probe source was corrected to preserve the exact `Il2CppSystem.Collections.Generic.List<ITranslatedText>` return type. The successful metadata workflow above does not compile this separate localization API probe, so its corrected revision still needs its own green build before it can be treated as compile-verified. Even a green compile proves signatures only, not runtime patch behavior or Arabic shaping/RTL.
+- Workflow: https://github.com/i7amzah/NWA_ARABIC/actions/runs/51985812411
+- Commit: `6ce72686f777edd37e14af95c822e649625fa2b8`
+- Result: package restore, compile of the Steam package probe (including `LocalizationApiCompileProbe.cs`), and metadata inspection all succeeded.
 
+The compile-only probe checks the exact signatures for the three `TranslationController.GetString` / `GetStringWithDefault` overloads, `LanguageUnit.GetString`, `TextTranslatorTMP.ResetText()`, and the IL2CPP `List<ITranslatedText>` return type of `TranslationController.ActiveTexts`.
+
+This is compile-time compatibility evidence only. The workflow explicitly does not test game runtime compatibility; it does not apply Harmony patches, verify that every screen uses these methods, or validate Arabic glyph shaping and RTL layout.
 
 ### Initial Arabic mapping data
 
