@@ -226,5 +226,38 @@ class CosmeticExportValidationTests(unittest.TestCase):
                 VALIDATOR.png_info(path)
 
 
+    def test_malformed_manifest_shapes_return_errors_instead_of_crashing(self):
+        import copy
+        import json
+        from unittest.mock import patch
+
+        manifest_path = Path(__file__).resolve().parents[1] / "Artwork" / "Exports" / "export-manifest.json"
+        baseline = json.loads(manifest_path.read_text(encoding="utf-8"))
+        malformed_payloads = [
+            [],
+            {**baseline, "target": []},
+            {**baseline, "verified_export_rules": []},
+            {**baseline, "outfits": {}},
+            {**baseline, "outfits": [None]},
+        ]
+
+        bad_entry_types = copy.deepcopy(baseline)
+        bad_entry_types["outfits"][0]["id"] = []
+        bad_entry_types["outfits"][1]["source_svg"] = ["not", "a", "path"]
+        bad_entry_types["outfits"][2]["status"] = "exported_pending_review"
+        bad_entry_types["outfits"][2]["file"] = ["not", "a", "path"]
+        malformed_payloads.append(bad_entry_types)
+
+        with tempfile.TemporaryDirectory() as directory:
+            temporary_manifest = Path(directory) / "export-manifest.json"
+            for payload in malformed_payloads:
+                with self.subTest(payload=payload):
+                    temporary_manifest.write_text(json.dumps(payload), encoding="utf-8")
+                    with patch.object(VALIDATOR, "MANIFEST", temporary_manifest):
+                        errors = VALIDATOR.validate()
+                    self.assertTrue(errors, "malformed manifest should fail validation")
+                    self.assertTrue(all(isinstance(error, str) for error in errors))
+
+
 if __name__ == "__main__":
     unittest.main()
