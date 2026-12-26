@@ -22,7 +22,8 @@ def make_png(width: int, height: int, color_type: int, *, palette_alpha: bytes |
     ihdr = struct.pack(">IIBBBBB", width, height, 8, color_type, 0, 0, 0)
     chunks = [png_chunk(b"IHDR", ihdr)]
     if color_type == 3:
-        chunks.append(png_chunk(b"PLTE", b"\x00\x00\x00"))
+        palette_entries = max(1, len(palette_alpha or b""))
+        chunks.append(png_chunk(b"PLTE", b"\x00\x00\x00" * palette_entries))
         if palette_alpha is not None:
             chunks.append(png_chunk(b"tRNS", palette_alpha))
     pixel = b"\x00\x00\x00" + bytes([alpha]) if color_type == 6 else bytes(channels)
@@ -113,7 +114,7 @@ class CosmeticExportValidationTests(unittest.TestCase):
     def test_palette_transparency_table_must_be_used_by_a_pixel(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "unused-palette-alpha.png"
-            path.write_bytes(make_png(2, 2, 3, palette_alpha=b"\xff"))
+            path.write_bytes(make_png(2, 2, 3, palette_alpha=b"\xff\x80"))
             self.assertEqual(VALIDATOR.png_info(path), (2, 2, 1, 0))
 
     def test_truncated_header_and_missing_iend_are_rejected(self):
