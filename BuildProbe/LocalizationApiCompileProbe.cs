@@ -1,5 +1,6 @@
 // Compile-only API contract for the target build's existing localization pipeline.
 // This does not load the game, patch methods, alter language IDs, or claim RTL support.
+// Keep this file in the Steam package probe so each target-package update compile-checks these signatures.
 internal static class LocalizationApiCompileProbe
 {
     internal static string ReadNamedString(
