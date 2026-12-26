@@ -1,6 +1,6 @@
 # SkinData / SkinViewData Metadata Probe — Build 26576233 Track
 
-Date: 2026-12-26
+Date: 2026-12-27
 
 ## Result
 
@@ -80,6 +80,10 @@ For all listed properties, the probe observed matching `get_*` and `set_*` metho
 4. It does not justify adding custom kill animations or role-specific presentation. NWA outfit cosmetics remain role-neutral.
 5. It does not authorize exporting or redistributing game binaries or generated interop assemblies.
 
-## Next safe engineering step
+## Follow-up compile-only API check
 
-Add a compile-only probe that references the generated public types and checks the observed property/accessor signatures without registering cosmetics, assigning unverified asset values, or running game code. Keep the production `NWACosmetics.cs.template` callback unconfigured until asset-loading and registration behavior are separately established.
+The next safe engineering step has been implemented in `BuildProbe/SkinApiCompileProbe.cs`. It references the generated public types and checks the observed property/accessor signatures without registering cosmetics, assigning unverified asset values, or running game code. The package-only workflow builds this probe alongside the metadata inspector.
+
+The separate FungleAPI source-contract workflow also compiles the pinned framework source and NWA registration/API contract. Latest successful source-contract run: [52022197285](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52022197285).
+
+These checks still use package-generated references for `AmongUs.GameLibs.Steam 2026.9.29`; they do not prove byte-for-byte identity with the target Steam depot, runtime loading, in-game rendering, or multiplayer visibility. Keep the production `NWACosmetics.cs.template` callback unconfigured until a matching working sample and target runtime evidence establish the full asset-loading and registration behavior.
