@@ -53,6 +53,30 @@ def validate_file(path: Path) -> list[str]:
 
 
 
+
+def validate_master_transparency(path: Path) -> list[str]:
+    """Reject rasterized or opaque full-canvas backgrounds in clean outfit masters."""
+    errors = []
+    try:
+        root = ET.parse(path).getroot()
+    except (ET.ParseError, OSError) as exc:
+        return [f"{path.relative_to(ROOT)}: invalid SVG ({exc})"]
+
+    for node in root.iter():
+        if node.tag == SVG_NS + "image":
+            errors.append(f"{path.relative_to(ROOT)}: clean visual masters must remain vector-only")
+        if node.tag == SVG_NS + "rect":
+            x = float(node.get("x", "0"))
+            y = float(node.get("y", "0"))
+            width = float(node.get("width", "0"))
+            height = float(node.get("height", "0"))
+            fill = node.get("fill", "#000000").strip().lower()
+            if x <= 0 and y <= 0 and width >= 512 and height >= 512 and fill not in {"none", "transparent"}:
+                errors.append(f"{path.relative_to(ROOT)}: opaque full-canvas background prevents transparent export")
+                break
+    return errors
+
+
 def validate_manifest() -> list[str]:
     manifest_path = ROOT / "Artwork" / "asset-manifest.json"
     try:
@@ -202,6 +226,7 @@ def main() -> int:
         path = MASTERS / name
         checked += 1
         errors.extend(validate_file(path))
+        errors.extend(validate_master_transparency(path))
         source = path.read_text(encoding="utf-8")
         if "<ellipse" in source or "<filter" in source:
             errors.append(f"{path.relative_to(ROOT)}: presentation ground/shadow elements must be removed")
