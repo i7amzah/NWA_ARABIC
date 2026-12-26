@@ -21,7 +21,7 @@ The public Steam build changed the Among Us content depot on 2026-12-02. SteamDB
 | Hydra | Its v2.1.0 announcement says it added support for Among Us v19.0; later v2.3.0 release notes mention 64-bit Steam/Itch builds. | Useful ecosystem evidence, but it is not a cosmetic SDK and does not prove support for this exact Steam Build ID. |
 | AllTheRoles | Its repository README lists Among Us 19.0.0 and custom cosmetics including hats, visors and nameplates. | Evidence that some 19.0.0 mods handle those cosmetic categories; it does not establish a reusable public asset pipeline for NWA or support for full-body outfits/effects. |
 | CorsacCosmetics fork | Its README describes a client-side loader for hats, visors and nameplates, optional cosmetic bundles, and a 270×428 player-cosmetic template. | A useful candidate to inspect for asset conventions. The README's explicit supported-type list does not establish full-body outfit or effect support, and it does not confirm compatibility with Build 26576233. Do not apply its dimensions to NWA exports until the actual loader/version and target build are verified. |
-| FungleAPI | Its README advertises a broad Among Us modding API with custom cosmetics among its features. | A lead for further code-level review only; the public summary does not specify supported cosmetic slots, asset formats or Build 26576233 compatibility. |
+| FungleAPI | Code-level review found a `CustomSkin` class, a `Skins` collection, and a patch that inserts custom `SkinData` into the game's skin list. Its project file references `AmongUs.GameLibs.Steam` 2026.9.29. | Leading candidate for prototyping the four outfits as complete skins. Exact Build 26576233 support, multiplayer visibility, asset-export requirements and custom VFX support remain unverified. See [FUNGLEAPI-PIPELINE-ASSESSMENT.md](FUNGLEAPI-PIPELINE-ASSESSMENT.md). |
 
 ## Required evidence before implementation/export
 
@@ -53,7 +53,7 @@ Innersloth's mod policy says mods are not officially supported, game updates may
 - AllTheRoles (19.0.0 release/cosmetic categories): https://github.com/Zeo666/AllTheRoles
 - CorsacCosmetics fork (supported categories and asset notes): https://github.com/quark365/CorsacCosmetics
 - NWA assessment of Corsac's fit: [CORSAC-PIPELINE-ASSESSMENT.md](CORSAC-PIPELINE-ASSESSMENT.md)
-- FungleAPI: https://github.com/OBit508/FungleAPI
+- FungleAPI source review: [FUNGLEAPI-PIPELINE-ASSESSMENT.md](FUNGLEAPI-PIPELINE-ASSESSMENT.md) (source repository: https://github.com/OBit508/FungleAPI)
 - Hydra releases: https://github.com/MrDiamond64/Hydra/releases
 - Hydra v2.1.0 announcement: https://github.com/MrDiamond64/Hydra/discussions/228
 - Innersloth Mod Policy: https://www.innersloth.com/among-us-mod-policy/
