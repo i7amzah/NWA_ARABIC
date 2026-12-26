@@ -24,6 +24,13 @@ Evidence:
 - https://github.com/OBit508/FungleAPI/releases
 - https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/FungleAPI.csproj
 
+### Published package metadata is a separate version track
+
+The public NuGet listing also exposes a package named `FungleAPI`, version `1.0.1.7`, targeting .NET 6. The listing reports that package version as last updated on 27 August 2026. This package version is not the same identifier as the GitHub release label `v0.3.6-3`, and the public listing does not establish that package `1.0.1.7` was built from the pinned source commit `95402669e0d7068b195b8e6c882bc39100d7289f` or against Steam Build ID `26576233`.
+
+Do not mix the package version, GitHub release tag, source commit, and AmongUs.GameLibs dependency version as though they were interchangeable. Before selecting a dependency, record the exact package artifact or source commit, verify its contents/dependency graph, and connect that exact artifact to a game-build-matched compile/test result.
+
+Evidence: [FungleAPI on NuGet](https://www.nuget.org/packages/FungleAPI/1.0.1.7).
 ## 3. Compatibility conclusion
 
 The public source and release metadata do not establish that FungleAPI `v0.3.6-3` or the pinned source snapshot `95402669e0d7068b195b8e6c882bc39100d7289f` was built and tested against Steam Build ID `26576233`.
