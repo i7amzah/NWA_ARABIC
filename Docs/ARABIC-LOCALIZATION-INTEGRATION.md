@@ -120,11 +120,11 @@ This is compile-time compatibility evidence only. The workflow explicitly does n
 
 ### Initial Arabic mapping data
 
-The canonical Arabic catalog has been extended with labels needed by the first confirmed UI identifier subset. A separate data file now maps exact target enum names to semantic catalog keys:
+The canonical Arabic catalog has been extended with labels needed by the first confirmed UI identifier subset. The canonical semantic mapping file now connects source catalog keys to exact target enum names:
 
 - Catalog: `Localization/ar/strings.json`
-- Identifier map: `Localization/ar/stringnames-map.json`
-- Map commit: `08c73c3dffa49ab6285e150c920304dd6e0b498b`
+- Identifier map: `Localization/mappings/semantic-to-game-strings.json`
+- The canonical semantic mapping now contains the verified identifier subset; all remaining source keys stay explicitly unverified.
 
 The initial map covers confirmed menu/lobby controls, settings labels, player customization labels, basic game-settings headings, role names, and return/leave controls. It deliberately excludes dynamic labels whose placeholder order and formatting have not been inspected (for example map names, player counts, and timer values). This is a mapping-data milestone only: no Harmony patch, runtime loader, or in-game Arabic rendering is implemented yet. The map must be checked against the exact source English strings and formatting contracts before it is used by an overlay.
 
