@@ -1,0 +1,71 @@
+# Arabic RTL Runtime Options and Integration Decision
+
+**Review date:** 26 December 2026  
+**Target:** Among Us Steam App ID 945360 / Build ID 26576233  
+**Status:** Technical assessment only. No RTL engine has been integrated or tested in Among Us.
+
+## Why this is a separate integration problem
+
+The Arabic JSON catalog can be valid while still rendering incorrectly. Correct Arabic UI requires more than setting text direction: contextual letter shaping, Unicode bidirectional ordering, punctuation handling, mixed Arabic/Latin text, wrapping, font glyph coverage, and correct behavior for rich-text tags and runtime placeholders.
+
+The existing FungleAPI review establishes a candidate skin-registration path, but does not establish which text component the target game's menus use or provide a verified RTL text pipeline. Therefore, do not add an RTL package to the mod until the actual text component and target-build references are inspected.
+
+## Candidate approaches
+
+### 1. RTLTMPro (open-source candidate)
+
+The upstream RTLTMPro project describes Arabic, Farsi, and Hebrew support on top of TextMeshPro, including contextual Arabic shaping, bidirectional text, rich text, multiline text, input fields, dropdowns, and tashkeel. Its repository identifies an MIT license.
+
+- Upstream: https://github.com/pnarimani/RTLTMPro
+- License: https://github.com/pnarimani/RTLTMPro/blob/master/LICENSE
+
+**Potential fit:** If the target UI uses a compatible TextMeshPro version and the package can be adapted to the game's runtime, it is a plausible prototype candidate.
+
+**Unverified:** The target build's TextMeshPro version, API compatibility, Unity assembly references, IL2CPP behavior, input/dropdown patch points, and multiplayer/client behavior. The project must not bundle or compile it based on the README alone.
+
+### 2. Unity Advanced Text Generator
+
+Unity's current documentation describes advanced RTL support in newer text systems. A Unity 6.7 TextMeshPro announcement describes an Advanced Text Generator based on HarfBuzz, ICU, and FreeType, but identifies the TextMeshPro feature as experimental.
+
+- Unity language direction documentation: https://docs.unity.com/en-us/engine/6000.3/manual/uitoolkits/uielements/uie-work-with-text/language-direction
+- Unity TextMeshPro Advanced Text Generator announcement: https://discussions.unity.com/t/advanced-text-generator-in-textmesh-pro/1744544
+
+**Potential fit:** A future Unity-based text stack may provide shaping and bidi at the engine level.
+
+**Unverified:** The Among Us target build's Unity version and whether this experimental feature exists in its shipped runtime. It must not be assumed available to this mod.
+
+### 3. Pre-shaped/reordered strings
+
+Transforming Arabic strings before assigning them to a plain text component may appear simpler, but it can break mixed-direction content, punctuation, placeholders, rich-text tags, line wrapping, selection, and dynamically formatted strings. It also risks storing visual-order text in the source catalog.
+
+**Decision:** Do not use manual string reversal or store pre-reversed Arabic as the canonical translation. Keep the catalog in normal logical Unicode order.
+
+## Required discovery before choosing a runtime implementation
+
+1. Identify the actual text components used by the target build's menu, lobby, meeting, results, and input-field UI.
+2. Confirm the exact TextMeshPro and Unity assemblies and versions present in the target build, if any.
+3. Inspect the game's localization and text assignment call sites to find a reversible patch point.
+4. Verify whether the selected RTL engine can be loaded under the mod loader and target IL2CPP environment.
+5. Verify font licensing and glyph coverage for Arabic letters, presentation behavior, punctuation, Arabic/Western digits, and required symbols.
+6. Test input fields and dropdowns separately; static labels do not prove interactive text works.
+7. Test dynamic placeholders and rich-text markup without mutating the canonical source strings.
+8. Verify fallback behavior and ensure non-Arabic languages pass through unchanged.
+
+## Prototype acceptance gates
+
+A prototype is acceptable only when it passes the cases in [ARABIC-RTL-ACCEPTANCE-CHECKLIST.md](ARABIC-RTL-ACCEPTANCE-CHECKLIST.md) on the exact target build:
+
+- Arabic letters join contextually and remain readable.
+- Arabic and Latin segments keep correct logical order.
+- Numbers, punctuation, parentheses, and placeholders remain paired and legible.
+- Text wraps and aligns correctly without clipping at supported UI scales.
+- Buttons, dropdowns, and input fields accept and display text correctly.
+- Rich-text tags do not leak into the displayed text or corrupt the order.
+- English and other existing languages remain unchanged.
+- No repeated conversion occurs when a label is refreshed or reloaded.
+
+## Decision for NWA Arabic
+
+**Do not select or bundle an RTL dependency yet.** First identify the exact text component and version used by Build ID 26576233. If it is compatible TextMeshPro, RTLTMPro can be evaluated in an isolated prototype. If the target uses another text stack, evaluate that stack's supported shaping/bidi path instead.
+
+The target build is not installed or exercised by this repository's automated checks. All current RTL evidence is a test plan, not a runtime result.
