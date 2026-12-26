@@ -44,14 +44,30 @@ Pinned source permalinks:
 - [AssetLoader.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Assets/AssetLoader.cs)
 - [LateSprite.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Assets/Late/LateSprite.cs)
 - [LateAsset.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Assets/Late/LateAsset.cs)
+- [LateAsset.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Assets/Late/LateAsset.cs)
 
 This is useful evidence about the current helper implementation, not proof that the current master branch matches the target game build.
 
-## 3. Concrete example availability
+## 3. Constructor and lazy-sprite details
+
+The pinned `CustomSkin` constructor signature is:
+
+```csharp
+public CustomSkin(StringNames hatName, Action<SkinViewData> configureData,
+                  Action<PreviewViewData> configurePreview = null)
+```
+
+The first argument is passed to `BaseCosmetic.CosmeticName` and later associated with the created cosmetic data. The second argument is stored and invoked by `CustomSkin.Initialize()` after the `SkinViewData` instance is created. The optional preview callback is handled by `BaseCosmetic.SetPreview()`. This establishes the constructor and callback flow only; it does not establish which sprite members a working skin must populate.
+
+`LateSprite` is a lazy wrapper, not an already-loaded sprite. Its `Asset` getter returns the default value while `Helpers.GameIsRunning` is false; otherwise it calls `LoadAsset()` on first access and caches the result. `LateSprite.LoadAsset()` calls `AssetLoader.LoadSprite()`, catches load exceptions, logs the failure, and returns null. Therefore, the template must not assume that a `LateSprite` reference is itself a ready `Sprite` or that loading cannot fail.
+
+The upstream code search for `new CustomSkin(` and `CustomSkin(` in the pinned FungleAPI repository surfaced the constructor declaration and manager references, but no complete concrete skin-registration example. The search was also checked against the repository's public code index; no separate version-matched implementation was established. This is a bounded search finding, not proof that no example exists elsewhere.
+
+## 4. Concrete example availability
 
 A code search of the pinned public FungleAPI snapshot for a concrete `new CustomSkin(...)` registration did not return a complete working mod implementation. The inspected framework files define the constructor and registration pipeline, but do not show a full, verified NWA-like skin configuration with all required `SkinViewData` fields. This is a bounded search result, not proof that no external example exists. No external example has been promoted into the template because its framework/game version would first need to match the target.
 
-## 4. What this does and does not settle
+## 5. What this does and does not settle
 
 | Property | Source-level finding | NWA decision |
 |---|---|---|
@@ -64,7 +80,7 @@ A code search of the pinned public FungleAPI snapshot for a concrete `new Custom
 | Animation | No required frame layout established by the inspected skin class | Keep unset |
 | Build compatibility | Not established by reading master source | Unverified |
 
-## 5. Next evidence gate
+## 6. Next evidence gate
 
 Before exporting final runtime images or writing a compiled plugin:
 
@@ -75,6 +91,6 @@ Before exporting final runtime images or writing a compiled plugin:
 - Keep all four NWA outfits role-neutral and cosmetic-only.
 - Do not include proprietary Among Us assets or binaries in this repository.
 
-## 6. Scope boundary
+## 7. Scope boundary
 
 This audit concerns cosmetic outfit registration only. It does not implement gameplay changes, role logic, or weapon/attack effects. The four NWA source designs remain separate from NWA • IMPOSTOR.
