@@ -85,5 +85,31 @@ class OutfitCatalogValidationTests(unittest.TestCase):
             self.assertTrue(any("concept_only" in e for e in validate_outfit_catalog(*paths)))
 
 
+    def test_malformed_catalog_and_manifest_shapes_return_validation_errors(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            catalog_path, manifest_path = self.write_inputs(Path(tmp))
+            original_catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+            original_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+            malformed_cases = [
+                ([], original_manifest),
+                ({**original_catalog, "outfits": {}}, original_manifest),
+                ({**original_catalog, "outfits": [None]}, original_manifest),
+                ({**original_catalog, "outfits": [{**original_catalog["outfits"][0], "id": []}] + original_catalog["outfits"][1:]}, original_manifest),
+                (original_catalog, []),
+                (original_catalog, {**original_manifest, "outfits": {}}),
+                (original_catalog, {**original_manifest, "outfits": [None]}),
+                (original_catalog, {**original_manifest, "outfits": [{**original_manifest["outfits"][0], "id": []}] + original_manifest["outfits"][1:]}),
+            ]
+
+            for catalog, manifest in malformed_cases:
+                with self.subTest(catalog=catalog, manifest=manifest):
+                    catalog_path.write_text(json.dumps(catalog), encoding="utf-8")
+                    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+                    errors = validate_outfit_catalog(catalog_path, manifest_path)
+                    self.assertTrue(errors, "malformed catalog data should fail validation")
+                    self.assertTrue(all(isinstance(error, str) for error in errors))
+
+
 if __name__ == "__main__":
     unittest.main()
