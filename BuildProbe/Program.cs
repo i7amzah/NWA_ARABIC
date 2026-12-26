@@ -21,7 +21,7 @@ if (!Directory.Exists(cacheRoot))
     return 2;
 }
 
-var targets = new HashSet<string>(StringComparer.Ordinal) { "SkinViewData", "SkinData", "SupportedLangs" };
+var targets = new HashSet<string>(StringComparer.Ordinal) { "SkinViewData", "SkinData", "SupportedLangs", "StringNames" };
 var deepTargets = new HashSet<string>(StringComparer.Ordinal)
 {
     "LanguageUnit", "TranslationController", "TranslatedImageSet", "ITranslatedText", "TextTranslatorTMP"
@@ -91,7 +91,17 @@ foreach (var assemblyPath in Directory.EnumerateFiles(cacheRoot, "*.dll", Search
             var decoder = new SignatureDecoder<string, object?>(provider, reader, genericContext: null);
             var fieldType = decoder.DecodeFieldSignature(ref signatureReader);
             var fieldName = reader.GetString(field.Name);
-            global::System.Console.WriteLine($"FIELD {fieldType} {fieldName}");
+            if (name == "StringNames")
+            {
+                var relevant = new[] { "Start", "Play", "Setting", "Lobby", "Game", "Custom", "Menu", "Crew", "Impostor", "Map", "Quit", "Account", "Online", "Local", "Find", "Host", "Public", "Private" };
+                if (!relevant.Any(term => fieldName.Contains(term, StringComparison.OrdinalIgnoreCase)))
+                    continue;
+                global::System.Console.WriteLine($"STRING_NAME {fieldName}");
+            }
+            else
+            {
+                global::System.Console.WriteLine($"FIELD {fieldType} {fieldName}");
+            }
             var defaultValueHandle = field.GetDefaultValue();
             if (!defaultValueHandle.IsNil)
             {
