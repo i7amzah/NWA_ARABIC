@@ -26,6 +26,7 @@ class StringMappingValidationTests(unittest.TestCase):
         self.inventory = {
             "target": {"steam_app_id": 945360, "steam_build_id": "26576233"},
             "enum_fields": ["PlayLabel", "BackButton"],
+            "count": 2,
         }
 
     def validate(self):
@@ -47,6 +48,22 @@ class StringMappingValidationTests(unittest.TestCase):
         self.inventory["target"]["steam_build_id"] = "other"
         error, _ = self.validate()
         self.assertIn("inventory target must explicitly match", error)
+
+    def test_rejects_duplicate_inventory_identifiers(self):
+        self.inventory["enum_fields"].append("PlayLabel")
+        self.inventory["count"] = 3
+        error, _ = self.validate()
+        self.assertIn("inventory contains duplicate identifiers", error)
+
+    def test_rejects_inventory_count_mismatch(self):
+        self.inventory["count"] = 3
+        error, _ = self.validate()
+        self.assertIn("inventory count does not match", error)
+
+    def test_rejects_missing_inventory_count(self):
+        del self.inventory["count"]
+        error, _ = self.validate()
+        self.assertIn("inventory count does not match", error)
 
     def test_rejects_catalog_key_mismatch(self):
         self.en["menu.extra"] = "Extra"
