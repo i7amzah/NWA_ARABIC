@@ -1,0 +1,327 @@
+{
+  "schema_version": 1,
+  "purpose": "Maps NWA semantic translation IDs to verified Among Us StringNames identifiers.",
+  "target": {
+    "steam_app_id": 945360,
+    "steam_build_id": "26576233"
+  },
+  "status": "unmapped_scaffold",
+  "source_catalog": "Localization/ar/strings.json",
+  "reference_catalog": "Localization/en/strings.json",
+  "game_string_inventory": null,
+  "note": "Every game_string_name is null until confirmed against the exact target-build StringNames inventory. Do not guess identifiers.",
+  "mappings": {
+    "menu.play": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "menu.online": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "menu.local": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "menu.how_to_play": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "menu.settings": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "menu.customize": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "menu.leave": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "menu.account": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "menu.credits": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "common.confirm": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "common.cancel": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "common.back": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "common.close": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "common.continue": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "common.loading": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "common.save": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "common.apply": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "common.search": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "common.random": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "lobby.create": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "lobby.find": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "lobby.private": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "lobby.public": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "lobby.code": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "lobby.enter_code": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "lobby.waiting": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "lobby.start": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "lobby.host": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "lobby.map": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "lobby.max_players": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "lobby.impostors": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "lobby.chat_type": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "settings.general": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "settings.graphics": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "settings.audio": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "settings.language": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "settings.controls": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "settings.accessibility": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "settings.fullscreen": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "settings.vsync": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "settings.volume": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "settings.music": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "settings.effects": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "customize.color": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "customize.hat": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "customize.skin": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "customize.pet": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "customize.nameplate": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "customize.equip": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "meeting.title": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "meeting.report": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "meeting.discuss": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "meeting.vote": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "meeting.skip": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "meeting.voting_ends": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "meeting.no_votes": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "meeting.tied": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "meeting.ejected": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "game.tasks": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "game.completed": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "game.remaining": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "game.emergency_button": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "game.sabotage": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "game.fix_sabotage": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "game.crew": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "game.impostor": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "game.ghost": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "game.alive": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "game.dead": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "result.victory": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "result.defeat": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "result.crew_win": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "result.impostor_win": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "error.connection": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "error.disconnected": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "error.invalid_code": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "error.room_full": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    },
+    "error.try_again": {
+      "game_string_name": null,
+      "review_status": "unverified"
+    }
+  }
+}
