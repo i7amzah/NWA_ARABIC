@@ -2,7 +2,9 @@
 
 Status: source inspection completed; target-build compatibility remains unverified.
 Target under evaluation: Steam App ID `945360`, Build ID `26576233`.
-Inspected upstream repository: https://github.com/OBit508/FungleAPI (master branch at inspection time).
+Inspected upstream repository: https://github.com/OBit508/FungleAPI  
+Pinned source snapshot: `95402669e0d7068b195b8e6c882bc39100d7289f` (master, 2026-12-12).  
+This is a source snapshot, not a claim that the release or snapshot is compatible with Steam Build ID `26576233`.
 
 ## 1. Confirmed registration path
 
@@ -20,6 +22,8 @@ Primary source files:
 - `Cosmetics/ModCosmetics.cs`
 - `Cosmetics/CosmeticManager.cs`
 
+At the pinned source snapshot, `ModCosmetics.Skins` is explicitly typed as `CustomSkin[]`; `CosmeticManager.Add` adds the entries to `AllSkins` and `AllCosmetics`. The first-scene setup initializes each registered `BaseCosmetic`.
+
 ## 2. Confirmed image-loading behavior
 
 The inspected `Assets/AssetLoader.cs` contains:
@@ -30,6 +34,14 @@ The inspected `Assets/AssetLoader.cs` contains:
 - The loaded texture dimensions are determined by the decoded image. The helper does not impose a fixed width or height.
 - `LoadBundle` is also available for embedded AssetBundles.
 - The inspected `CustomSkin` source does not itself define a required PNG size, atlas layout, or animation-frame convention.
+- `CustomSkin.Initialize()` copies `SkinViewData.MatchPlayerColor` to `SkinData.PreviewCrewmateColor`, and supplies `SkinViewData.IdleFrame` to the preview setup. This confirms the preview data flow but does not prove that those are the only fields required by the target build.
+
+Pinned source permalinks:
+- [CustomSkin.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/CustomSkin.cs)
+- [BaseCosmetic.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/BaseCosmetic.cs)
+- [ModCosmetics.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/ModCosmetics.cs)
+- [CosmeticManager.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/CosmeticManager.cs)
+- [AssetLoader.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Assets/AssetLoader.cs)
 
 This is useful evidence about the current helper implementation, not proof that the current master branch matches the target game build.
 
