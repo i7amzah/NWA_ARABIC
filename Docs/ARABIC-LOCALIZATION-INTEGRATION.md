@@ -55,3 +55,45 @@ The inspected FungleAPI source does not, by itself, establish that the target ga
 - FungleAPI `TranslationManager.cs`: https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Translation/TranslationManager.cs
 - FungleAPI `Translator.cs`: https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Translation/Translator.cs
 - NWA Arabic source catalog: `Localization/ar/strings.json`
+
+## 2026-12-26 target-build localization pipeline metadata
+
+A second target-package metadata inspection completed successfully:
+
+- Workflow: https://github.com/i7amzah/NWA_ARABIC/actions/runs/51983520054
+- Commit inspected: `ac5affcffb13837657af1e0f6675e9e5e2d6dc5e`
+- Package: `AmongUs.GameLibs.Steam 2026.9.29`
+- Generated interop: `1.4.6-ci.426`
+
+The inspected `Assembly-CSharp.dll` metadata exposes these relevant contracts:
+
+- `TranslationController.GetString(StringNames, Il2CppReferenceArray<Object>)`
+- `TranslationController.GetString(String, String, Il2CppReferenceArray<Object>)`
+- `TranslationController.GetStringWithDefault(StringNames, String, Il2CppReferenceArray<Object>)`
+- `TranslationController.ActiveTexts`, a list of `ITranslatedText`
+- `ITranslatedText.ResetText()`
+- `TextTranslatorTMP.TargetText`, `defaultStr`, `OnTranslate`, and `ResetText()`
+- `LanguageUnit.AllStrings`, `languageID`, and `GetString(String, ...)`
+- `LanguageSettingsData.CurrentLanguage` remains typed as `SupportedLangs`.
+
+This confirms a centralized game text-lookup API and an active translated-text refresh contract in the inspected package metadata. It does **not** prove that patching those methods is safe or complete, nor that all visible UI strings use this path.
+
+### Candidate route when the built-in Arabic enum is absent
+
+Investigate a separate opt-in Arabic overlay that leaves the game's selected `SupportedLangs` value unchanged and intercepts only verified text lookup calls. The overlay would:
+
+1. Keep `Localization/ar/strings.json` as the canonical NWA catalog.
+2. Map stable game text identifiers to Arabic entries in a generated mapping file.
+3. Preserve the original lookup result whenever no Arabic mapping exists.
+4. Refresh registered translated UI elements through the verified `ITranslatedText.ResetText()` contract when the overlay is toggled or a screen is rebuilt.
+5. Keep formatting arguments/placeholders intact and avoid translating player-provided names or chat content.
+
+This remains a **candidate design**, not an implemented patch. Before implementation, compile-check the exact overloads and IL2CPP interop types, inspect how `StringNames` values are represented, determine whether all relevant screens use `TranslationController.GetString`, and validate Arabic shaping/RTL rendering. The target metadata alone cannot establish those runtime behaviors.
+
+### Compile-only contract probe
+
+The repository now includes `BuildProbe/LocalizationApiCompileProbe.cs` to compile-check the exact target API calls without launching the game or applying patches. The corresponding workflow is running:
+
+- Workflow: https://github.com/i7amzah/NWA_ARABIC/actions/runs/51983812854
+
+A successful compile will establish API signature compatibility only. It will not establish that the overlay works in-game, that all text is covered, or that RTL shaping is correct.
