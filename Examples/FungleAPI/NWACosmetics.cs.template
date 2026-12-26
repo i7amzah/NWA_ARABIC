@@ -39,15 +39,20 @@ namespace NWAArabic.Cosmetics
         private static readonly LateSprite GrayEditionSprite =
             new LateSprite("NWAArabic.Assets.Skins.gray-edition.idle.png", PixelsPerUnitToConfirm);
 
-        public override CustomSkin[] Skins
+        // CosmeticManager.Add reads the Skins property more than once.
+        // Cache the array and its CustomSkin instances so AllSkins and
+        // AllCosmetics receive the exact same objects.
+        private static readonly CustomSkin[] RegisteredSkins =
         {
-            get => new[]
-            {
             new CustomSkin(BlackEditionName, view => ConfigureSkin(view, BlackEditionSprite)),
             new CustomSkin(ReverseEditionName, view => ConfigureSkin(view, ReverseEditionSprite)),
             new CustomSkin(ShadowEditionName, view => ConfigureSkin(view, ShadowEditionSprite)),
             new CustomSkin(GrayEditionName, view => ConfigureSkin(view, GrayEditionSprite))
-            };
+        };
+
+        public override CustomSkin[] Skins
+        {
+            get => RegisteredSkins;
             protected set => base.Skins = value;
         }
 
