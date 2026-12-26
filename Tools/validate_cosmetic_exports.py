@@ -359,6 +359,9 @@ def validate() -> list[str]:
         if not isinstance(file_value, str) or not file_value.startswith("Artwork/Exports/"):
             errors.append(f"{asset_id}: export file must be inside Artwork/Exports/")
             continue
+        if file_value != planned_export_path:
+            errors.append(f"{asset_id}: export file must match its planned_export_path")
+            continue
         try:
             candidate = (ROOT / file_value).resolve()
             if not candidate.is_relative_to(ROOT) or not candidate.is_file():
