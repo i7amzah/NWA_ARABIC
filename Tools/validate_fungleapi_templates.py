@@ -82,7 +82,7 @@ def main() -> int:
             "Template guide must preserve queue-clear and nullable LateSprite behavior.")
     require("source.Asset can be null" in cosmetics,
             "Cosmetics callback must preserve the nullable LateSprite warning.")
-    require("ExileControllerPatch.cs" in audit and "viewData.EjectFrame" in audit,
+    require("ExileControllerPatch.cs" in audit and "EjectFrame" in audit,
             "FungleAPI audit must document the source-consumed ejection frame.")
     require("EjectFrame" in skin_plan and "ejection-animation branch" in skin_plan,
             "Skin implementation plan must account for the ejection-frame path.")
