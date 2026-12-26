@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTFITS = ROOT / "Artwork" / "Concepts" / "Outfits"
 EFFECTS = ROOT / "Artwork" / "Concepts" / "Effects"
 MASTERS = ROOT / "Artwork" / "Masters" / "Outfits"
+EFFECT_MASTERS = ROOT / "Artwork" / "Masters" / "Effects"
 EXPECTED = {
     OUTFITS: {
         "black-edition.svg",
@@ -28,6 +29,7 @@ EXPECTED = {
 }
 SVG_NS = "{http://www.w3.org/2000/svg}"
 EXPECTED_MASTERS = {"black-edition.svg", "reverse-edition.svg", "shadow-edition.svg", "gray-edition.svg"}
+EXPECTED_EFFECT_MASTERS = {"silver-flash.svg", "light-pulse.svg", "gray-smoke.svg", "digital-dissolve.svg", "nwa-crown.svg"}
 
 
 def validate_file(path: Path) -> list[str]:
@@ -152,6 +154,29 @@ def validate_manifest() -> list[str]:
         if outfit.get("game_export") is not None:
             errors.append(f"manifest: {asset_id} game_export must remain null until runtime requirements are verified")
 
+    expected_effect_master_paths = {
+        "NWA_FX_METALLIC": "Artwork/Masters/Effects/silver-flash.svg",
+        "NWA_FX_ENERGY": "Artwork/Masters/Effects/light-pulse.svg",
+        "NWA_FX_SMOKE": "Artwork/Masters/Effects/gray-smoke.svg",
+        "NWA_FX_DIGITAL": "Artwork/Masters/Effects/digital-dissolve.svg",
+        "NWA_FX_CROWN": "Artwork/Masters/Effects/nwa-crown.svg",
+    }
+    for effect in effects:
+        asset_id = effect.get("id")
+        master = effect.get("visual_master")
+        if master != expected_effect_master_paths.get(asset_id):
+            errors.append(f"manifest: {asset_id} has a missing or unexpected visual_master path")
+            continue
+        master_path = (ROOT / master).resolve()
+        if not master_path.is_relative_to(ROOT):
+            errors.append(f"manifest: visual master path escapes the repository: {master}")
+        elif not master_path.is_file():
+            errors.append(f"manifest: visual master file does not exist: {master}")
+        if effect.get("visual_master_status") != "clean_visual_master_only":
+            errors.append(f"manifest: {asset_id} must remain clean_visual_master_only")
+        if effect.get("game_export") is not None:
+            errors.append(f"manifest: {asset_id} game_export must remain null until runtime requirements are verified")
+
     assets = outfits + effects
     ids = [asset.get("id") for asset in assets]
     if len(ids) != len(set(ids)) or any(not item for item in ids):
@@ -265,6 +290,19 @@ def main() -> int:
             errors.append(f"{path.relative_to(ROOT)}: clean visual masters must not depend on external font rendering")
         if re.search(r'<text[^>]*>NWA • ARABIC</text>', source):
             errors.append(f"{path.relative_to(ROOT)}: presentation caption must not be used as the chest mark")
+
+    effect_master_files = {p.name for p in EFFECT_MASTERS.glob("*.svg")}
+    missing_effect_masters = sorted(EXPECTED_EFFECT_MASTERS - effect_master_files)
+    unexpected_effect_masters = sorted(effect_master_files - EXPECTED_EFFECT_MASTERS)
+    if missing_effect_masters:
+        errors.append(f"Artwork/Masters/Effects: missing files: {', '.join(missing_effect_masters)}")
+    if unexpected_effect_masters:
+        errors.append(f"Artwork/Masters/Effects: unexpected SVG files: {', '.join(unexpected_effect_masters)}")
+    for name in sorted(EXPECTED_EFFECT_MASTERS & effect_master_files):
+        path = EFFECT_MASTERS / name
+        checked += 1
+        errors.extend(validate_file(path))
+        errors.extend(validate_master_transparency(path))
 
     if errors:
         print("Artwork validation FAILED")
