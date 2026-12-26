@@ -32,13 +32,13 @@ jobs:
           dotnet-version: 6.0.x
 
       - name: Restore pinned FungleAPI source
-        run: dotnet restore FungleAPI-source/FungleAPI.csproj
+        run: dotnet restore FungleAPI-source/FungleAPI.csproj --configfile BuildProbe/NuGet.Config
 
       - name: Build pinned FungleAPI source
         run: dotnet build FungleAPI-source/FungleAPI.csproj --configuration Release --no-restore
 
       - name: Restore NWA compile-only source contract
-        run: dotnet restore BuildProbe/FungleApiSourceContract.csproj -p:FungleApiAssemblyPath="$env:GITHUB_WORKSPACE/FungleAPI-source/bin/Release/net6.0/FungleAPI.dll"
+        run: dotnet restore BuildProbe/FungleApiSourceContract.csproj --configfile BuildProbe/NuGet.Config -p:FungleApiAssemblyPath="$env:GITHUB_WORKSPACE/FungleAPI-source/bin/Release/net6.0/FungleAPI.dll"
 
       - name: Compile NWA registration and API contract
         run: dotnet build BuildProbe/FungleApiSourceContract.csproj --configuration Release --no-restore -p:FungleApiAssemblyPath="$env:GITHUB_WORKSPACE/FungleAPI-source/bin/Release/net6.0/FungleAPI.dll"
