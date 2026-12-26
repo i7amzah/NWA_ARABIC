@@ -10,6 +10,7 @@ import json
 ROOT = Path(__file__).resolve().parents[1]
 OUTFITS = ROOT / "Artwork" / "Concepts" / "Outfits"
 EFFECTS = ROOT / "Artwork" / "Concepts" / "Effects"
+MASTERS = ROOT / "Artwork" / "Masters" / "Outfits"
 EXPECTED = {
     OUTFITS: {
         "black-edition.svg",
@@ -26,6 +27,7 @@ EXPECTED = {
     },
 }
 SVG_NS = "{http://www.w3.org/2000/svg}"
+EXPECTED_MASTERS = {"black-edition.svg", "reverse-edition.svg", "shadow-edition.svg", "gray-edition.svg"}
 
 
 def validate_file(path: Path) -> list[str]:
@@ -124,12 +126,29 @@ def main() -> int:
             checked += 1
             errors.extend(validate_file(folder / name))
 
+    master_files = {p.name for p in MASTERS.glob("*.svg")}
+    missing_masters = sorted(EXPECTED_MASTERS - master_files)
+    unexpected_masters = sorted(master_files - EXPECTED_MASTERS)
+    if missing_masters:
+        errors.append(f"Artwork/Masters/Outfits: missing files: {', '.join(missing_masters)}")
+    if unexpected_masters:
+        errors.append(f"Artwork/Masters/Outfits: unexpected SVG files: {', '.join(unexpected_masters)}")
+    for name in sorted(EXPECTED_MASTERS & master_files):
+        path = MASTERS / name
+        checked += 1
+        errors.extend(validate_file(path))
+        source = path.read_text(encoding="utf-8")
+        if "<ellipse" in source or "<filter" in source:
+            errors.append(f"{path.relative_to(ROOT)}: presentation ground/shadow elements must be removed")
+        if "NWA • ARABIC" in source:
+            errors.append(f"{path.relative_to(ROOT)}: presentation caption must be removed")
+
     if errors:
         print("Artwork validation FAILED")
         print("\n".join(f"- {error}" for error in errors))
         return 1
 
-    print(f"Artwork validation passed: {checked} SVG concept files checked.")
+    print(f"Artwork validation passed: {checked} SVG concept/master files checked.")
     print("Note: this validates source artwork only, not in-game sprite compatibility.")
     return 0
 
