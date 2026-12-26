@@ -61,6 +61,27 @@ class TranslationGeneratorTests(unittest.TestCase):
         self.assertEqual(generated, {"Base Language": "English", "PlayGame": "العب"})
         self.assertIn("1 source keys remain unmapped", result.stdout)
 
+    def test_generates_from_exact_target_build_metadata_inventory(self):
+        self.write(self.inventory, {
+            "target": {"steam_app_id": 945360, "steam_build_id": "26576233"},
+            "enum_fields": ["PlayGame"],
+        })
+        result = self.run_generator()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        generated = json.loads(self.output.read_text(encoding="utf-8"))
+        self.assertEqual(generated, {"Base Language": "English", "PlayGame": "العب"})
+        self.assertIn("target-build metadata inventory", result.stdout)
+
+    def test_rejects_metadata_inventory_for_different_build(self):
+        self.write(self.inventory, {
+            "target": {"steam_app_id": 945360, "steam_build_id": "other"},
+            "enum_fields": ["PlayGame"],
+        })
+        result = self.run_generator()
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("metadata inventory must explicitly match", result.stdout)
+        self.assertFalse(self.output.exists())
+
     def test_rejects_identifier_missing_from_inventory(self):
         data = json.loads(self.mapping.read_text(encoding="utf-8"))
         data["mappings"]["menu.play"]["game_string_name"] = "InventedStringName"
