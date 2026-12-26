@@ -25,6 +25,7 @@ class TranslationGeneratorTests(unittest.TestCase):
         self.write(self.ar, {"strings": {"menu.play": "العب", "menu.back": "رجوع"}})
         self.write(self.en, {"strings": {"menu.play": "Play", "menu.back": "Back"}})
         self.write(self.mapping, {
+            "target": {"steam_app_id": 945360, "steam_build_id": "26576233"},
             "mappings": {
                 "menu.play": {"game_string_name": "PlayGame", "review_status": "verified"},
                 "menu.back": {"game_string_name": None, "review_status": "unverified"},
@@ -67,6 +68,25 @@ class TranslationGeneratorTests(unittest.TestCase):
         result = self.run_generator()
         self.assertEqual(result.returncode, 2)
         self.assertIn("absent from supplied target-build inventory", result.stdout)
+        self.assertFalse(self.output.exists())
+
+
+    def test_rejects_mapping_for_different_target_build(self):
+        data = json.loads(self.mapping.read_text(encoding="utf-8"))
+        data["target"]["steam_build_id"] = "different-build"
+        self.write(self.mapping, data)
+        result = self.run_generator()
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("mapping target must explicitly match", result.stdout)
+        self.assertFalse(self.output.exists())
+
+    def test_rejects_populated_mapping_not_marked_verified(self):
+        data = json.loads(self.mapping.read_text(encoding="utf-8"))
+        data["mappings"]["menu.play"]["review_status"] = "unverified"
+        self.write(self.mapping, data)
+        result = self.run_generator()
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("review_status='verified'", result.stdout)
         self.assertFalse(self.output.exists())
 
     def test_refuses_empty_verified_mapping(self):
