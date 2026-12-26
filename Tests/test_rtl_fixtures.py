@@ -26,6 +26,11 @@ class RtlFixtureTests(unittest.TestCase):
         self.data["cases"].append(dict(self.data["cases"][0]))
         self.assertTrue(any("duplicate case id" in error for error in MODULE.validate(self.data)))
 
+    def test_multiline_fixture_uses_real_newline(self):
+        case = next(case for case in self.data["cases"] if case["id"] == "multiline")
+        self.assertIn("\\n", case["text"])
+        self.assertNotIn("\\\\n", case["text"])
+
     def test_fixture_does_not_claim_runtime_validation(self):
         self.data["purpose"] = "These fixtures prove rendering."
         self.assertTrue(any("purpose must clearly state" in error for error in MODULE.validate(self.data)))
