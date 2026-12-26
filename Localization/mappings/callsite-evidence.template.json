@@ -1,0 +1,48 @@
+{
+  "target": {
+    "steam_app_id": 945360,
+    "steam_build_id": "26576233"
+  },
+  "provenance": {
+    "game_version_label": null,
+    "steam_depot_manifest_id": null,
+    "languageadder_version": "1.4.4",
+    "english_dump_filename": null,
+    "english_dump_sha256": null,
+    "capture_method": "LanguageAdder F1 example dump",
+    "captured_at_utc": null,
+    "reviewer_confirmation": null
+  },
+  "review_policy": {
+    "identifier_presence_is_not_callsite_proof": true,
+    "text_match_is_not_callsite_proof": true,
+    "candidate_promotion_requires_all_evidence": true
+  },
+  "entries": [
+    {
+      "semantic_id": "example.semantic.id",
+      "game_string_name": "ExampleStringName",
+      "observed_english": "Exact text copied from the target-build English dump",
+      "source_text_match": false,
+      "ui_context": null,
+      "screen_name": null,
+      "callsite_type": null,
+      "callsite_evidence": null,
+      "placeholder_review": "pending",
+      "semantic_review": "pending",
+      "review_status": "pending",
+      "reviewer_notes": null
+    }
+  ],
+  "accepted_callsite_evidence": [
+    "Target-build decompilation/source line with declaring type and method",
+    "Target-build runtime inspection showing the identifier is used by the intended UI element",
+    "Reproducible capture that ties the exact StringNames identifier to the visible screen label"
+  ],
+  "rejected_as_sufficient_evidence_alone": [
+    "Enum identifier exists in Assembly-CSharp metadata",
+    "A guessed match based on the identifier name",
+    "A matching English phrase without UI context",
+    "A result from a different game build"
+  ]
+}
