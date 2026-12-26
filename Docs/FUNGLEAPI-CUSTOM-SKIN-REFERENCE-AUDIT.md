@@ -85,3 +85,21 @@ Until these are available, the safe progress is source-contract validation and a
 - [TheBetterRoles custom-skin data model](https://github.com/D1GQ/TheBetterRoles/blob/d152c60aa6e2b25613e668dfbf8bbf78d5b8b6a1/src/Network/Configs/CustomSkinData.cs)
 - [TheBetterRoles sprite-loading helper](https://github.com/D1GQ/TheBetterRoles/blob/d152c60aa6e2b25613e668dfbf8bbf78d5b8b6a1/src/Helpers/Utils.cs)
 - [CorsacCosmetics examples tree](https://github.com/XtraCube/CorsacCosmetics/tree/master/Examples)
+
+
+## 7. Target game-build and compile-reference alignment
+
+A further version gap was confirmed during the follow-up review:
+
+- The NWA compile probes currently reference `AmongUs.GameLibs.Steam` version `2026.9.29`.
+- The public Steam branch for Among Us Build ID `26576233` was updated on 2 December 2026.
+- The referenced NuGet package listing identifies version `2026.9.29` as updated on 29 September 2026.
+
+Therefore, the successful source-contract workflow is **not** a compile against verified game libraries for Build ID `26576233`. It proves only that the pinned FungleAPI source and NWA contract compile together using the currently pinned 2026.9.29 package references. The package/build alignment remains unverified.
+
+Do not change the package version by guessing. Before treating the compile probe as target-build evidence, identify a package or locally obtained, legitimately installed game reference set that is demonstrably built from Build ID `26576233`, update the probe references deliberately, and rerun the compile contract. Runtime and multiplayer checks remain separate.
+
+Evidence:
+- [SteamDB public branch/build record](https://steamdb.info/app/945360/depots/)
+- [SteamDB Build 26576233 update record](https://steamdb.info/patchnotes/26576233/)
+- [BepInEx BaGet package page for AmongUs.GameLibs.Steam](https://nuget.bepinex.dev/packages/AmongUs.GameLibs.Steam)
