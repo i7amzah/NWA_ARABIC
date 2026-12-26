@@ -15,6 +15,7 @@ on:
     paths:
       - "Localization/**"
       - "Artwork/Concepts/**"
+      - "Artwork/asset-manifest.json"
       - "Tools/validate_localization.py"
       - "Tools/validate_artwork.py"
       - ".github/workflows/validate-localization.yml"
