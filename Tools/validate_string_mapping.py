@@ -43,6 +43,10 @@ def validate(ar, en, data, inventory):
     if not isinstance(inventory_names, list) or not all(isinstance(name, str) for name in inventory_names):
         return "target-build StringNames inventory is missing or malformed.", None
     inventory_set = set(inventory_names)
+    if len(inventory_set) != len(inventory_names):
+        return "target-build inventory contains duplicate identifiers.", None
+    if type(inventory.get("count")) is not int or inventory["count"] != len(inventory_names):
+        return "target-build inventory count does not match enum fields.", None
 
     used = {}
     verified = 0
