@@ -21,7 +21,7 @@ if (!Directory.Exists(cacheRoot))
     return 2;
 }
 
-var targets = new HashSet<string>(StringComparer.Ordinal) { "SkinViewData", "SkinData" };
+var targets = new HashSet<string>(StringComparer.Ordinal) { "SkinViewData", "SkinData", "SupportedLangs" };
 var found = new HashSet<string>(StringComparer.Ordinal);
 var provider = new TypeNameProvider();
 
@@ -50,7 +50,15 @@ foreach (var assemblyPath in Directory.EnumerateFiles(cacheRoot, "*.dll", Search
             var signatureReader = reader.GetBlobReader(field.Signature);
             var decoder = new SignatureDecoder<string, object?>(provider, reader, genericContext: null);
             var fieldType = decoder.DecodeFieldSignature(ref signatureReader);
-            global::System.Console.WriteLine($"FIELD {fieldType} {reader.GetString(field.Name)}");
+            var fieldName = reader.GetString(field.Name);
+            global::System.Console.WriteLine($"FIELD {fieldType} {fieldName}");
+            var defaultValueHandle = field.GetDefaultValue();
+            if (!defaultValueHandle.IsNil)
+            {
+                var constant = reader.GetConstant(defaultValueHandle);
+                var rawValue = Convert.ToHexString(reader.GetBlobBytes(constant.Value));
+                global::System.Console.WriteLine($"CONSTANT {fieldName} {constant.TypeCode} 0x{rawValue}");
+            }
         }
 
         foreach (var propertyHandle in type.GetProperties())
