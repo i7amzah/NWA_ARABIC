@@ -53,6 +53,9 @@ def main() -> int:
         print("ERROR: inventory must be a JSON object.")
         return 2
     if isinstance(inventory.get("Base Language"), str):
+        if inventory["Base Language"] != "English":
+            print("ERROR: LanguageAdder dump must use Base Language=English.")
+            return 2
         game_names = set(inventory) - {"Base Language"}
         base_language = inventory["Base Language"]
         inventory_kind = "LanguageAdder dump"
