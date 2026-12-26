@@ -28,6 +28,8 @@ This mod is not affiliated with Among Us or Innersloth LLC, and the content cont
 - `Tools/validate_artwork.py`: فحص سلامة الرسومات وملف الأصول.
 - `Localization/mappings/`: ربط مفاتيح NWA بمعرّفات نصوص اللعبة بعد التحقق منها.
 - `Tools/validate_string_mapping.py`: يمنع المعرّفات المخمّنة أو المكررة.
+- `Tools/validate_translation_text.py`: يفحص تطابق المتغيرات النصية وسلامة Unicode.
+- `Docs/ARABIC-RTL-ACCEPTANCE-CHECKLIST.md`: قائمة اختبار التشكيل والاتجاه والخط والواجهات قبل اعتماد التعريب.
 - `Tools/build_languageadder_translation.py`: يولّد ملف ترجمة فقط من معرّفات مؤكدة وموجودة في جرد النسخة المستهدفة.
 - `Installer/`: تصميم حزمة التثبيت والإزالة بعد تحديد صيغة اللعبة.
 - `Docs/`: التوافق والاختبارات وسجل التغييرات.
