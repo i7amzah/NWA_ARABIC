@@ -9,6 +9,8 @@ on:
       - "Artwork/asset-manifest.json"
       - "Tools/validate_localization.py"
       - "Tools/validate_artwork.py"
+      - "Tools/validate_fungleapi_templates.py"
+      - "Examples/FungleAPI/**"
       - ".github/workflows/validate-localization.yml"
   pull_request:
     branches: [main]
@@ -37,3 +39,5 @@ jobs:
         run: python Tools/validate_localization.py
       - name: Validate original SVG artwork
         run: python Tools/validate_artwork.py
+      - name: Validate FungleAPI starter templates
+        run: python Tools/validate_fungleapi_templates.py
