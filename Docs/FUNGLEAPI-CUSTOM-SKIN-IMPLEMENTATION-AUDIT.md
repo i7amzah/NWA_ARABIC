@@ -6,6 +6,8 @@ Inspected upstream repository: https://github.com/OBit508/FungleAPI
 Pinned source snapshot: `95402669e0d7068b195b8e6c882bc39100d7289f` (master, 2026-12-12).  
 This is a source snapshot, not a claim that the release or snapshot is compatible with Steam Build ID `26576233`.
 
+The pinned `FungleAPI.csproj` also declares `AmongUs.GameLibs.Steam` package version `2026.9.29` (alongside `BepInEx.Unity.IL2CPP` `6.0.0-be.735`). This is a concrete dependency-version fact, but the package version string alone does not establish equivalence with Steam Build ID `26576233`, which SteamDB records as a separate December 2, 2026 public build. Keep compatibility marked unverified until the exact game assembly/API surface is matched.
+
 ## 1. Confirmed registration path
 
 The inspected source establishes this sequence:
@@ -68,7 +70,7 @@ A separate public Among Us mod repository, `Moon-Scar-Studio/LightInDark`, conta
 
 An additional public decompiled Among Us source snapshot (`Denis-Postal/FINAL-among-us-source-code`, commit `5d7af5d44d53ab55fd21571ae48d9345e0312131`) exposes `SkinViewData` declarations containing `IdleFrame`, `EjectFrame`, `RelatedHat`, `RelatedVisor`, and `MatchPlayerColor`. Its `SkinData` declaration includes `ViewDataRef`, `StoreName`, and an icon-loading path that reads `IdleFrame`. These are candidate API details from that snapshot only.
 
-Neither repository is proven to use Steam Build ID `26576233), and neither establishes the exact contract of the pinned FungleAPI version. Therefore this cross-check does **not** authorize copying its registration, cache, or asset-reference logic into the NWA template. `IdleFrame` and `MatchPlayerColor` remain plausible candidates, while `EjectFrame`, `RelatedHat`, `RelatedVisor`, `ViewDataRef`, and the other fields remain unapproved for the target. We still need declarations or a compiled assembly tied to the exact target build and exact FungleAPI dependency before changing the intentionally empty callback.
+Neither repository is proven to use Steam Build ID `26576233`, and neither establishes the exact contract of the pinned FungleAPI version. Therefore this cross-check does **not** authorize copying its registration, cache, or asset-reference logic into the NWA template. `IdleFrame` and `MatchPlayerColor` remain plausible candidates, while `EjectFrame`, `RelatedHat`, `RelatedVisor`, `ViewDataRef`, and the other fields remain unapproved for the target. We still need declarations or a compiled assembly tied to the exact target build and exact FungleAPI dependency before changing the intentionally empty callback.
 
 References:
 - [LightInDark CosmicPatches.cs at pinned commit](https://github.com/Moon-Scar-Studio/LightInDark/blob/429c2d0ba44b607f12f8c0168acd84ba870b288b/Light/Cosmic/CosmicPatches.cs)
