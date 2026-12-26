@@ -48,9 +48,9 @@ For each outfit, the eventual FungleAPI adapter is expected to:
 
 FungleAPI's `AssetLoader.LoadSprite` reads an embedded image resource and creates a Unity sprite. Its API accepts a pixels-per-unit value, but the correct value and source-image dimensions for the target build still need to be established from a matching working skin asset.
 
-## 4. Starter registration template
+## 4. Starter plugin and registration templates
 
-A non-build template is stored at [\`Examples/FungleAPI/NWACosmetics.cs.template\`](../Examples/FungleAPI/NWACosmetics.cs.template). It demonstrates the verified FungleAPI shape: a `ModCosmetics` subclass exposes four `CustomSkin` entries, names use FungleAPI's `Translator`, and PNG sprites are loaded through `LateSprite`. The resource names and pixels-per-unit are placeholders, the PNG files do not exist yet, and animation references are deliberately left as a required implementation step. This file is not included in a build and must not be treated as installable code.
+Two non-build templates are stored in the repository: [\`Examples/FungleAPI/NWAArabicPlugin.cs.template\`](../Examples/FungleAPI/NWAArabicPlugin.cs.template) is the BepInEx/FungleAPI plugin entry point, and [\`Examples/FungleAPI/NWACosmetics.cs.template\`](../Examples/FungleAPI/NWACosmetics.cs.template) is the cosmetics registration class. It demonstrates the verified FungleAPI shape: a `ModCosmetics` subclass exposes four `CustomSkin` entries, names use FungleAPI's `Translator`, and PNG sprites are loaded through `LateSprite`. The resource names and pixels-per-unit are placeholders, the PNG files do not exist yet, and animation references are deliberately left as a required implementation step. Neither file is included in a build and neither must be treated as installable code.
 
 ## 5. Role-neutral visual requirements
 
