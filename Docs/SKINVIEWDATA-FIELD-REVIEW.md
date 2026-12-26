@@ -25,6 +25,14 @@ The separate public game-source declaration still provides only a candidate fiel
 
 No `SkinViewData` field is currently on an approved NWA configuration allowlist. Keep every field untouched in the NWA callback until target-build evidence confirms its declaration, semantics, and minimum required setup. The framework-managed `ViewDataRef` is not part of the callback configuration. NWA remains role-neutral and cosmetic-only.
 
+### Independent source corroboration (not target-build evidence)
+
+Two separately maintained Among Us mod repositories also contain exile-rendering paths that pass `SkinViewData.EjectFrame` to `FixSkinSprite`:
+
+- [SuperNewRoles `CosmeticsPatches.cs`](https://github.com/SuperNewRoles/SuperNewRoles/blob/a4d0684c1c55f60df5ded44de41197eddc3c54f6/SuperNewRoles/CustomCosmetics/CosmeticsPlayer/CosmeticsPatches.cs) reads `EjectFrame` in its exile-controller path.
+- [ExtremeRoles `ExileControllerPatch.cs`](https://github.com/yukieiji/ExtremeRoles/blob/0006459f99b0ef4fb898f5ce01de5803cf41d289/ExtremeRoles/Patches/Controller/ExileControllerPatch.cs) also passes `skinViewData.EjectFrame` to `FixSkinSprite`.
+
+This independent source evidence corroborates the practical role of the member in Among Us mod code. These repositories are not being claimed as compatible with NWA's Steam Build ID `26576233`; they do not establish the target declaration, nullability, valid sprite reference, frame layout, or a safe value for NWA. The existing no-assignment decision remains unchanged.
 ## 3. Asset and registration decisions
 
 - Keep one complete player-skin image per outfit.
