@@ -10,7 +10,17 @@
 
 **Compatibility remains unverified. Do not label this project install-ready.**
 
-The public Steam build changed the Among Us content depot on 2026-12-02. SteamDB lists the build as 26576233 and reports changes to the Windows content depot, including Unity asset bundles. A Steam Build ID alone does not identify the game's managed API surface or prove that a particular mod loader/plugin works with it.
+The public Steam build changed the Among Us content depot on 2026-12-02. SteamDB lists the build as 26576233 and reports changes to the Windows content depot, including Unity asset bundles. Its changed-file listing includes `GameAssembly.dll`, `Among Us_Data/il2cpp_data/Metadata/global-metadata.dat`, Unity asset bundles, and game data files. This is consistent with the IL2CPP build layout described in Among Us modding references, but it does not reveal the exact Unity version, TextMeshPro package/API version, or the UI component used by each screen. A Steam Build ID alone does not identify the game's managed API surface or prove that a particular mod loader/plugin works with it.
+
+### What the public build evidence does and does not tell us
+
+| Evidence | Safe conclusion | Not established |
+|---|---|---|
+| `GameAssembly.dll` and IL2CPP metadata are listed among changed files | The build contains artifacts associated with the IL2CPP player layout. | Exact generated type signatures, interop compatibility, or mod-loader support. |
+| Unity Addressables asset bundles and catalog files changed | The build uses Unity asset delivery/content bundles. | Which bundle contains the menu text components or whether those components are TextMeshPro. |
+| SteamDB identifies Build ID 26576233 | We have a concrete target build identifier. | Unity editor/runtime version, TextMeshPro version, or compatibility with any candidate RTL package. |
+
+Therefore the next required discovery is not to guess a TextMeshPro dependency. It is to obtain reliable target-build assembly/type evidence and identify the actual text component at the menu, lobby, meeting, results, and input-field call sites.
 
 ## Framework and cosmetic-pipeline evidence reviewed
 
@@ -48,6 +58,7 @@ Innersloth's mod policy says mods are not officially supported, game updates may
 ## Research references
 
 - SteamDB — Among Us Build 26576233: https://steamdb.info/patchnotes/26576233/
+- Among Us modding wiki — IL2CPP and interop terminology: https://aumodding.dev/guides/developer/first-mod/00-important-terms/
 - BepInExPack AmongUs: https://thunderstore.io/c/among-us/p/BepInEx/BepInExPack_AmongUs/
 - Specimen framework: https://github.com/EnoPM/Specimen
 - AllTheRoles (19.0.0 release/cosmetic categories): https://github.com/Zeo666/AllTheRoles
