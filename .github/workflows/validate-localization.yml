@@ -13,6 +13,7 @@ on:
       - "Tools/validate_string_mapping.py"
       - "Tools/validate_translation_text.py"
       - "Tools/validate_rtl_fixtures.py"
+      - "Tools/validate_callsite_evidence.py"
       - "Tools/convert_stringnameutils_dump.py"
       - "Tools/build_languageadder_translation.py"
       - "Tools/inspect_languageadder_dump.py"
