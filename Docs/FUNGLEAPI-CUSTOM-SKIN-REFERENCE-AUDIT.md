@@ -103,3 +103,14 @@ Evidence:
 - [SteamDB public branch/build record](https://steamdb.info/app/945360/depots/)
 - [SteamDB Build 26576233 update record](https://steamdb.info/patchnotes/26576233/)
 - [BepInEx BaGet package page for AmongUs.GameLibs.Steam](https://nuget.bepinex.dev/packages/AmongUs.GameLibs.Steam)
+
+
+### Public package availability check (27 December 2026)
+
+The public BepInEx BaGet package index was checked again on 27 December 2026. Its listed latest `AmongUs.GameLibs.Steam` version remains `2026.9.29`; no later public package version was listed there at the time of review. SteamDB records Build ID `26576233` as the public build updated on 2 December 2026.
+
+This means there is currently no newer public package on that index that can simply be selected as the December target reference. Keep the probe pinned to its known package rather than inventing a version number. A target-build compile check must wait for a verified package update or use references generated from the user's own legitimate local Steam installation without uploading or redistributing proprietary game files.
+
+Sources checked 27 December 2026:
+- https://nuget.bepinex.dev/packages/AmongUs.GameLibs.Steam
+- https://steamdb.info/patchnotes/26576233/
