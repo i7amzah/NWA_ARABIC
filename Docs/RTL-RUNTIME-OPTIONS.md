@@ -40,6 +40,11 @@ Transforming Arabic strings before assigning them to a plain text component may 
 
 **Decision:** Do not use manual string reversal or store pre-reversed Arabic as the canonical translation. Keep the catalog in normal logical Unicode order.
 
+
+### Important mixed-multiline limitation
+
+Although the README advertises multiline RTL text, an upstream maintainer has stated that **multiline mixed-direction text (Arabic combined with English/Latin runs) is not supported by the plugin itself** and would require deeper TextMeshPro layout support. Treat mixed Arabic/English multiline strings as a specific blocker test, not as a feature that can be assumed to work. See [upstream issue #70](https://github.com/pnarimani/RTLTMPro/issues/70).
+
 ## Required discovery before choosing a runtime implementation
 
 1. Identify the actual text components used by the target build's menu, lobby, meeting, results, and input-field UI.
