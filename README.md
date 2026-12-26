@@ -33,6 +33,7 @@ This mod is not affiliated with Among Us or Innersloth LLC, and the content cont
 - `Docs/OUTFIT-EXPORT-MAPPING.md`: ربط كل طقم بملف SVG الأصلي ومسار PNG المخطط له، مع قائمة فحص مستقلة قبل اعتماده.
 - `Docs/OUTFIT-VISUAL-REVIEW.md`: مراجعة الفروقات البصرية وإضافة شعار NWA واضح على صدر الأطقم الأربعة.
 - `Docs/RELEASE-COMPLIANCE-CHECKLIST.md`: قائمة التزام سياسة Innersloth ومتطلبات ختم المود وإخلاء المسؤولية قبل أي إصدار.
+- `Docs/FRAMEWORK-COMPATIBILITY-REVIEW.md`: مراجعة أدلة FungleAPI والبوابات المفتوحة قبل اعتماد التوافق مع Build ID المستهدف.
 - `Docs/FUNGLEAPI-TARGET-BUILD-COMPATIBILITY-REVIEW.md`: مقارنة إصدار FungleAPI ومكتبات اللعبة مع Build ID المستهدف وتوثيق سبب إبقاء التوافق غير مؤكد.
 - `Artwork/asset-manifest.json`: سجل الأصول ومعرّفاتها ومساراتها.
 - `Artwork/Exports/export-manifest.json`: سجل منفصل لصادرات PNG؛ يترك الأبعاد وإعدادات Unity غير محددة حتى توثيقها من مسار FungleAPI المطابق.
@@ -57,7 +58,6 @@ This mod is not affiliated with Among Us or Innersloth LLC, and the content cont
 - `Docs/STRINGNAMEUTILS-INVENTORY-ASSESSMENT.md`: يشرح مسار استخراج المعرّفات وحدود توافق الأداة.
 - `Installer/`: تصميم حزمة التثبيت والإزالة بعد تحديد صيغة اللعبة.
 - `Docs/`: التوافق والاختبارات وسجل التغييرات.
-
 - `Docs/NWA-COSMETIC-EFFECTS-INTEGRATION-STATUS.md`: حالة ربط المؤثرات الخمسة وحدود ما يثبته تدقيق FungleAPI الحالي.
 
 ## الحالة الحالية
@@ -65,6 +65,7 @@ This mod is not affiliated with Among Us or Innersloth LLC, and the content cont
 - أضيفت نسخ Visual Masters نظيفة للأطقم الأربعة بعد إزالة عناصر العرض فقط، وحُوّل شعار NWA في النسخ الرئيسية إلى مسارات SVG لتجنب اختلاف الخطوط بين برامج التصدير؛ وهي ما تزال أصولاً بصرية وليست ملفات تركيب أو تثبيت للعبة.
 - تمت إضافة سجل موحد للأصول وفحص تلقائي لها ضمن GitHub Actions.
 - تمت إضافة سجل منفصل لصادرات الأطقم وأداة تحقق PNG؛ جميع الأطقم الأربعة ما تزال بحالة `not_exported` إلى أن تثبت مواصفات FungleAPI للنسخة المستهدفة.
+- تمت إضافة أداة توليد معاينات PNG للعرض فقط؛ تُنشر كأثر CI مستقل ولا تُستخدم كصور تشغيل للعبة.
 - تمت إضافة دليل تصدير وتسليم تقني في `Docs/ASSET-EXPORT-HANDOFF.md`.
 - تمت كتابة خطة تنفيذ أصول الأطقم اعتماداً على مسار `CustomSkin` المثبت على مستوى المصدر، مع إبقاء حقول `SkinViewData` المرشحة غير معتمدة حتى التحقق من نسخة اللعبة المستهدفة.
 - تمت مراجعة `CustomSkin` و`CosmeticManager` و`AssetLoader` مباشرة من مصدر FungleAPI؛ ثبت أن محمّل الصور ينشئ RGBA32 ويستخدم Pivot مركزيًا، بينما لا يفرض أبعادًا أو قيمة PPU موحدة. التفاصيل في وثيقة التدقيق.
