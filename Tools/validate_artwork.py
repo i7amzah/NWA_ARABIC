@@ -107,8 +107,14 @@ def validate_manifest() -> list[str]:
     except (OSError, json.JSONDecodeError) as exc:
         return [f"Artwork/asset-manifest.json: invalid or unreadable JSON ({exc})"]
 
+    if not isinstance(manifest, dict):
+        return ["manifest: root must be a JSON object"]
+
     errors = []
-    rules = manifest.get("rules", {})
+    rules = manifest.get("rules")
+    if not isinstance(rules, dict):
+        errors.append("manifest: rules must be a JSON object")
+        rules = {}
     if rules.get("all_outfits_available_to_all_roles") is not True:
         errors.append("manifest: outfits must be available to all roles")
     if rules.get("role_revealing_visuals") is not False:
@@ -116,8 +122,14 @@ def validate_manifest() -> list[str]:
     if rules.get("effects_non_graphic") is not True:
         errors.append("manifest: effects must be marked non-graphic")
 
-    outfits = manifest.get("outfits", [])
-    effects = manifest.get("effects", [])
+    outfits = manifest.get("outfits")
+    effects = manifest.get("effects")
+    if not isinstance(outfits, list):
+        errors.append("manifest: outfits must be a JSON array")
+        outfits = []
+    if not isinstance(effects, list):
+        errors.append("manifest: effects must be a JSON array")
+        effects = []
     if len(outfits) != 4:
         errors.append(f"manifest: expected exactly 4 outfits, found {len(outfits)}")
     if len(effects) != 5:
@@ -126,11 +138,23 @@ def validate_manifest() -> list[str]:
     if manifest.get("asset_stage") != "visual_masters":
         errors.append("manifest: asset_stage must be visual_masters while clean masters exist and runtime exports are unverified")
 
+    def valid_entries(entries: list, label: str) -> list[dict]:
+        result = []
+        for index, entry in enumerate(entries):
+            if not isinstance(entry, dict):
+                errors.append(f"manifest: {label}[{index}] must be a JSON object")
+            else:
+                result.append(entry)
+        return result
+
+    outfits = valid_entries(outfits, "outfits")
+    effects = valid_entries(effects, "effects")
     for effect in effects:
+        asset_id = effect.get("id", "<unknown>")
         if effect.get("non_graphic") is not True:
-            errors.append(f"manifest: {effect.get('id')} must be marked non_graphic")
+            errors.append(f"manifest: {asset_id} must be marked non_graphic")
         if effect.get("must_not_reveal_role") is not True:
-            errors.append(f"manifest: {effect.get('id')} must not reveal a player's role")
+            errors.append(f"manifest: {asset_id} must not reveal a player's role")
 
     expected_master_paths = {
         "NWA_OUTFIT_001": "Artwork/Masters/Outfits/black-edition.svg",
@@ -138,22 +162,6 @@ def validate_manifest() -> list[str]:
         "NWA_OUTFIT_003": "Artwork/Masters/Outfits/shadow-edition.svg",
         "NWA_OUTFIT_004": "Artwork/Masters/Outfits/gray-edition.svg",
     }
-    for outfit in outfits:
-        asset_id = outfit.get("id")
-        master = outfit.get("visual_master")
-        if master != expected_master_paths.get(asset_id):
-            errors.append(f"manifest: {asset_id} has a missing or unexpected visual_master path")
-            continue
-        master_path = (ROOT / master).resolve()
-        if not master_path.is_relative_to(ROOT):
-            errors.append(f"manifest: visual master path escapes the repository: {master}")
-        elif not master_path.is_file():
-            errors.append(f"manifest: visual master file does not exist: {master}")
-        if outfit.get("visual_master_status") != "clean_visual_master_only":
-            errors.append(f"manifest: {asset_id} must remain clean_visual_master_only")
-        if outfit.get("game_export") is not None:
-            errors.append(f"manifest: {asset_id} game_export must remain null until runtime requirements are verified")
-
     expected_effect_master_paths = {
         "NWA_FX_METALLIC": "Artwork/Masters/Effects/silver-flash.svg",
         "NWA_FX_ENERGY": "Artwork/Masters/Effects/light-pulse.svg",
@@ -161,48 +169,67 @@ def validate_manifest() -> list[str]:
         "NWA_FX_DIGITAL": "Artwork/Masters/Effects/digital-dissolve.svg",
         "NWA_FX_CROWN": "Artwork/Masters/Effects/nwa-crown.svg",
     }
-    for effect in effects:
-        asset_id = effect.get("id")
-        master = effect.get("visual_master")
-        if master != expected_effect_master_paths.get(asset_id):
-            errors.append(f"manifest: {asset_id} has a missing or unexpected visual_master path")
-            continue
-        master_path = (ROOT / master).resolve()
-        if not master_path.is_relative_to(ROOT):
-            errors.append(f"manifest: visual master path escapes the repository: {master}")
-        elif not master_path.is_file():
-            errors.append(f"manifest: visual master file does not exist: {master}")
-        if effect.get("visual_master_status") != "clean_visual_master_only":
-            errors.append(f"manifest: {asset_id} must remain clean_visual_master_only")
-        if effect.get("game_export") is not None:
-            errors.append(f"manifest: {asset_id} game_export must remain null until runtime requirements are verified")
+
+    for entries, expected_paths, label in (
+        (outfits, expected_master_paths, "outfit"),
+        (effects, expected_effect_master_paths, "effect"),
+    ):
+        for asset in entries:
+            asset_id = asset.get("id")
+            if not isinstance(asset_id, str) or not asset_id:
+                errors.append(f"manifest: {label} ID must be a nonempty string")
+                asset_id = "<missing>"
+            master = asset.get("visual_master")
+            if not isinstance(master, str) or master != expected_paths.get(asset_id):
+                errors.append(f"manifest: {asset_id} has a missing or unexpected visual_master path")
+            else:
+                try:
+                    master_path = (ROOT / master).resolve()
+                    if not master_path.is_relative_to(ROOT):
+                        errors.append(f"manifest: visual master path escapes the repository: {master}")
+                    elif not master_path.is_file():
+                        errors.append(f"manifest: visual master file does not exist: {master}")
+                except (OSError, RuntimeError, ValueError):
+                    errors.append(f"manifest: visual master path is invalid: {master}")
+            if asset.get("visual_master_status") != "clean_visual_master_only":
+                errors.append(f"manifest: {asset_id} must remain clean_visual_master_only")
+            if asset.get("game_export") is not None:
+                errors.append(f"manifest: {asset_id} game_export must remain null until runtime requirements are verified")
 
     assets = outfits + effects
     ids = [asset.get("id") for asset in assets]
-    if len(ids) != len(set(ids)) or any(not item for item in ids):
+    valid_ids = [item for item in ids if isinstance(item, str) and item]
+    if len(valid_ids) != len(set(valid_ids)) or len(valid_ids) != len(ids):
         errors.append("manifest: asset IDs must be present and unique")
 
     for asset in assets:
+        asset_id = asset.get("id", "<unknown>")
         source = asset.get("source")
-        if not source:
-            errors.append(f"manifest: missing source path for {asset.get('id', '<unknown>')}")
+        if not isinstance(source, str) or not source:
+            errors.append(f"manifest: missing or invalid source path for {asset_id}")
             continue
-        source_path = (ROOT / source).resolve()
-        if not source_path.is_relative_to(ROOT):
-            errors.append(f"manifest: source path escapes the repository: {source}")
-            continue
-        if not source_path.is_file():
-            errors.append(f"manifest: source file does not exist: {source}")
+        try:
+            source_path = (ROOT / source).resolve()
+            if not source_path.is_relative_to(ROOT):
+                errors.append(f"manifest: source path escapes the repository: {source}")
+                continue
+            if not source_path.is_file():
+                errors.append(f"manifest: source file does not exist: {source}")
+        except (OSError, RuntimeError, ValueError):
+            errors.append(f"manifest: source path is invalid: {source}")
         if asset.get("status") != "concept_only":
-            errors.append(f"manifest: {asset.get('id')} must remain concept_only until export is verified")
+            errors.append(f"manifest: {asset_id} must remain concept_only until export is verified")
         if asset.get("game_export") is not None:
-            errors.append(f"manifest: game_export must remain null until framework specifications are confirmed")
+            errors.append("manifest: game_export must remain null until framework specifications are confirmed")
 
-    target = manifest.get("target_game", {})
-    if target.get("steam_app_id") != 945360 or target.get("steam_build_id") != 26576233:
-        errors.append("manifest: target Steam App ID or Build ID does not match the project target")
-    if target.get("compatibility_verified") is not False:
-        errors.append("manifest: compatibility must remain unverified until tested")
+    target = manifest.get("target_game")
+    if not isinstance(target, dict):
+        errors.append("manifest: target_game must be a JSON object")
+    else:
+        if target.get("steam_app_id") != 945360 or target.get("steam_build_id") != 26576233:
+            errors.append("manifest: target Steam App ID or Build ID does not match the project target")
+        if target.get("compatibility_verified") is not False:
+            errors.append("manifest: compatibility must remain unverified until tested")
 
     return errors
 
