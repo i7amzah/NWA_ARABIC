@@ -26,7 +26,19 @@ The repository also contains a separate compile-only contract project:
 - Workflow: `.github/workflows/probe-fungleapi-source-contract.yml`
 - Pinned upstream source: `OBit508/FungleAPI@95402669e0d7068b195b8e6c882bc39100d7289f`
 
-This contract is intentionally isolated from the runtime plugin. It checks the source-level registration shape and API references against the pinned FungleAPI source and the target-era package references. Its workflow must complete successfully before the contract is treated as compile-verified.
+This contract is intentionally isolated from the runtime plugin. It checks the source-level registration shape and API references against the pinned FungleAPI source and the target-era package references.
+
+Latest workflow result:
+
+- Workflow run: https://github.com/i7amzah/NWA_ARABIC/actions/runs/51998193625
+- Job: `source-contract`
+- Restore pinned FungleAPI source: passed
+- Build pinned FungleAPI source: passed
+- Restore NWA compile-only source contract: passed
+- Compile NWA registration and API contract: passed
+- Overall result: success
+
+This verifies that the current compile-only contract compiles against the pinned source snapshot and package references. It does **not** load the plugin in Among Us, validate actual target-build runtime behavior, create game-ready sprites, or verify multiplayer rendering.
 
 ## Cosmetic implementation boundary
 
@@ -45,8 +57,8 @@ Do not remove the compile guard from `Examples/FungleAPI/NWACosmetics.cs.templat
 
 1. Obtain a legally acquired, version-matched working skin example or target-build environment.
 2. Verify the exact `SkinViewData` declarations and asset conventions.
-3. Complete the FungleAPI source-contract workflow.
-4. Export original transparent NWA art and record measured metadata.
-5. Compile and test in the target game, then verify role-neutral appearance and multiplayer visibility.
+3. Obtain a legally acquired, version-matched working skin example or target-build environment to establish image dimensions, pivots, frame layout, and resource conventions.
+4. Export original transparent NWA art and record measured metadata only after those conventions are confirmed.
+5. Compile and test the actual plugin in the target game, then verify role-neutral appearance and multiplayer visibility.
 
 A green CI check is not an in-game compatibility certification.
