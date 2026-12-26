@@ -28,6 +28,7 @@ This mod is not affiliated with Among Us or Innersloth LLC, and the content cont
 - `Docs/OUTFIT-VISUAL-MASTERS.md`: يشرح ما أزيل من لوحات العرض وما يلزم قبل تصدير ملفات اللعبة.
 - `Docs/OUTFIT-ARTWORK-PRODUCTION-CHECKLIST.md`: حالة إنتاج الرسومات وقائمة قبول كل طقم.
 - `Docs/COSMETIC-IMAGE-DIMENSION-EVIDENCE.md`: يفرّق بين مواصفات Corsac ومواصفات FungleAPI ويمنع اعتماد أبعاد غير مثبتة.
+- `Docs/FUNGLEAPI-CUSTOM-SKIN-IMPLEMENTATION-AUDIT.md`: تدقيق مصدر FungleAPI لمسار تسجيل الأطقم وتحميل الصور وحدود ما يمكن استنتاجه.
 - `Artwork/asset-manifest.json`: سجل الأصول ومعرّفاتها ومساراتها.
 - `Artwork/Exports/export-manifest.json`: سجل منفصل لصادرات PNG؛ يترك الأبعاد وإعدادات Unity غير محددة حتى توثيقها من مسار FungleAPI المطابق.
 - `Tools/validate_artwork.py`: فحص سلامة الرسومات وملف الأصول.
@@ -58,6 +59,7 @@ This mod is not affiliated with Among Us or Innersloth LLC, and the content cont
 - تمت إضافة سجل موحد للأصول وفحص تلقائي لها ضمن GitHub Actions.\n- تمت إضافة سجل منفصل لصادرات الأطقم وأداة تحقق PNG؛ جميع الأطقم الأربعة ما تزال بحالة `not_exported` إلى أن تثبت مواصفات FungleAPI للنسخة المستهدفة.
 - تمت إضافة دليل تصدير وتسليم تقني في `Docs/ASSET-EXPORT-HANDOFF.md`.
 - تمت كتابة خطة تنفيذ أصول الأطقم اعتماداً على حقول `SkinViewData` ومسار `CustomSkin` في `Docs/NWA-SKIN-ASSET-IMPLEMENTATION-PLAN.md`.
+- تمت مراجعة `CustomSkin` و`CosmeticManager` و`AssetLoader` مباشرة من مصدر FungleAPI؛ ثبت أن محمّل الصور ينشئ RGBA32 ويستخدم Pivot مركزيًا، بينما لا يفرض أبعادًا أو قيمة PPU موحدة. التفاصيل في وثيقة التدقيق.
 - تمت إضافة قالب نقطة دخول للمود وقالب تسجيل الأطقم في `Examples/FungleAPI/`؛ كلاهما مسودة مصدرية غير مبنية.
 - أضيفت ملاحظات تشغيل القوالب ومتطلبات الصور، ووثيقة `Docs/ARABIC-LOCALIZATION-INTEGRATION.md` التي توضح فجوة رمز اللغة `ar` واختلاف بنية JSON عن محمّل FungleAPI.
 - فحص كود FungleAPI كشف عن مسار مبدئي للأطقم الكاملة عبر `CustomSkin`؛ التقييم موثق في `Docs/FUNGLEAPI-PIPELINE-ASSESSMENT.md`، ولم يُعتمد الإطار نهائياً بعد.
