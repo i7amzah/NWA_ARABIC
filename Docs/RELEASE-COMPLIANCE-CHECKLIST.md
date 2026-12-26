@@ -9,6 +9,7 @@ Status: preparation checklist only. This repository is not a release-ready mod.
 - [x] The repository does not include the Among Us base-game files.
 - [ ] Before publishing a functioning mod, display the mod stamp required by the current Innersloth policy during gameplay.
 - [ ] Re-check the policy and technical guidance on the actual release date.
+- [x] Record the current policy distinction between local-appearance-only changes and changes to gameplay functionality on official servers.
 
 ## Exact disclaimer
 
@@ -20,7 +21,11 @@ Do not describe NWA Arabic as official, endorsed, licensed, or supported by Inne
 
 ## Mod stamp integration gate
 
-The current Innersloth mod policy describes the required in-game mod stamp and the supported `ModManager.Instance.ShowModStamp()` entry point. Add and verify this only after the exact target game build and framework entry point are confirmed. Do not add a speculative patch or assume that a sample from another game build will work.
+The current Innersloth mod policy (last modified July 30, 2026) requires the mod stamp during all gameplay with the mod. It describes `ModManager.Instance.ShowModStamp()` as the built-in method and says to call it after `Awake`. Add and verify this only after the exact target game build and framework entry point are confirmed. Do not add a speculative patch or assume that a sample from another game build will work.
+
+## Project scope and server registration
+
+The current project scope is Arabic/local UI text plus role-neutral, purely visual NWA outfits. Innersloth's policy explicitly excludes modifications to local appearance from the category of functionality changes that require official-server lobby registration. Therefore, do not add a server registration GUID or alter matchmaking solely for these local appearance assets. Reassess this decision before adding any feature that changes gameplay, roles, interactions, or another player's experience; those changes may trigger registration requirements. Keep the mod stamp and disclaimer requirements regardless.
 
 ## Distribution checks
 
@@ -35,7 +40,7 @@ The current Innersloth mod policy describes the required in-game mod stamp and t
 
 ## Official references
 
-- Innersloth Mod Policy: https://www.innersloth.com/among-us-mod-policy/
+- Innersloth Mod Policy (last modified July 30, 2026): https://www.innersloth.com/among-us-mod-policy/
 - Innersloth technical modding information: https://github.com/InnerSloth-LLC/AmongUsModdingInformation
 
 The official policy notes that mods are not officially supported from within Among Us and that game updates can break them. Treat every game update as a new compatibility review rather than carrying forward an old compatibility claim.
