@@ -26,6 +26,11 @@ def main():
         print(f"ERROR: {exc}")
         return 1
 
+    target = data.get("target")
+    if not isinstance(target, dict) or target.get("steam_app_id") != 945360 or str(target.get("steam_build_id")) != "26576233":
+        print("ERROR: mapping target must match Steam App 945360 / Build 26576233.")
+        return 1
+
     entries = data.get("mappings")
     if not isinstance(entries, dict) or set(entries) != set(ar) or set(ar) != set(en):
         print("ERROR: mapping, Arabic, and English key sets must match exactly.")
