@@ -281,13 +281,22 @@ def validate() -> list[str]:
     except (OSError, json.JSONDecodeError) as exc:
         return [f"export manifest is unreadable: {exc}"]
 
-    target = manifest.get("target", {})
-    if target.get("steam_app_id") != 945360 or target.get("steam_build_id") != 26576233:
-        errors.append("target must remain Steam App 945360 / Build 26576233")
-    if target.get("compatibility_verified") is not False:
-        errors.append("framework compatibility must remain unverified until proven")
+    if not isinstance(manifest, dict):
+        return ["export manifest must be a JSON object"]
 
-    rules = manifest.get("verified_export_rules", {})
+    target = manifest.get("target")
+    if not isinstance(target, dict):
+        errors.append("target must be a JSON object")
+    else:
+        if target.get("steam_app_id") != 945360 or target.get("steam_build_id") != 26576233:
+            errors.append("target must remain Steam App 945360 / Build 26576233")
+        if target.get("compatibility_verified") is not False:
+            errors.append("framework compatibility must remain unverified until proven")
+
+    rules = manifest.get("verified_export_rules")
+    if not isinstance(rules, dict):
+        errors.append("verified_export_rules must be a JSON object")
+        rules = {}
     if rules.get("format") != "PNG" or rules.get("alpha_required") is not True:
         errors.append("export rules must specify PNG with alpha")
     if rules.get("transparent_pixels_required") is not True:
@@ -298,23 +307,44 @@ def validate() -> list[str]:
         if rules.get(key) is not None:
             errors.append(f"verified_export_rules.{key} must remain null until evidence is recorded")
 
-    outfits = manifest.get("outfits", [])
-    ids = [item.get("id") for item in outfits]
-    if set(ids) != EXPECTED_IDS or len(ids) != len(EXPECTED_IDS):
+    outfits = manifest.get("outfits")
+    if not isinstance(outfits, list):
+        errors.append("outfits must be a JSON array")
+        return errors
+
+    valid_ids = []
+    valid_items = []
+    for index, item in enumerate(outfits):
+        if not isinstance(item, dict):
+            errors.append(f"outfits[{index}] must be a JSON object")
+            continue
+        asset_id = item.get("id")
+        if not isinstance(asset_id, str) or not asset_id:
+            errors.append(f"outfits[{index}]: id must be a nonempty string")
+        else:
+            valid_ids.append(asset_id)
+        valid_items.append(item)
+
+    if set(valid_ids) != EXPECTED_IDS or len(valid_ids) != len(EXPECTED_IDS) or len(valid_items) != len(outfits):
         errors.append("manifest must contain each of the four agreed outfit IDs exactly once")
 
-    for item in outfits:
-        asset_id = item.get("id", "<missing>")
+    for item in valid_items:
+        asset_id = item.get("id") if isinstance(item.get("id"), str) and item.get("id") else "<missing>"
         status = item.get("status")
         file_value = item.get("file")
         source_svg = item.get("source_svg")
         planned_export_path = item.get("planned_export_path")
+
         if not isinstance(source_svg, str) or not source_svg.startswith("Artwork/Masters/Outfits/"):
             errors.append(f"{asset_id}: source_svg must point to an outfit visual master")
         else:
-            source_path = (ROOT / source_svg).resolve()
-            if not source_path.is_relative_to(ROOT) or not source_path.is_file() or source_path.suffix.lower() != ".svg":
-                errors.append(f"{asset_id}: source SVG is missing, invalid, or escapes repository")
+            try:
+                source_path = (ROOT / source_svg).resolve()
+                if not source_path.is_relative_to(ROOT) or not source_path.is_file() or source_path.suffix.lower() != ".svg":
+                    errors.append(f"{asset_id}: source SVG is missing, invalid, or escapes repository")
+            except (OSError, RuntimeError, ValueError):
+                errors.append(f"{asset_id}: source SVG path is invalid")
+
         expected_export_path = f"Artwork/Exports/Outfits/{asset_id}.png"
         if planned_export_path != expected_export_path:
             errors.append(f"{asset_id}: planned_export_path must be {expected_export_path}")
@@ -329,9 +359,13 @@ def validate() -> list[str]:
         if not isinstance(file_value, str) or not file_value.startswith("Artwork/Exports/"):
             errors.append(f"{asset_id}: export file must be inside Artwork/Exports/")
             continue
-        candidate = (ROOT / file_value).resolve()
-        if not candidate.is_relative_to(ROOT) or not candidate.is_file():
-            errors.append(f"{asset_id}: export file is missing or escapes repository")
+        try:
+            candidate = (ROOT / file_value).resolve()
+            if not candidate.is_relative_to(ROOT) or not candidate.is_file():
+                errors.append(f"{asset_id}: export file is missing or escapes repository")
+                continue
+        except (OSError, RuntimeError, ValueError):
+            errors.append(f"{asset_id}: export file path is invalid")
             continue
         if candidate.suffix.lower() != ".png":
             errors.append(f"{asset_id}: runtime export must be PNG")
@@ -359,7 +393,6 @@ def validate() -> list[str]:
             errors.append(f"{asset_id}: SHA-256 checksum mismatch")
 
     return errors
-
 
 def main() -> int:
     errors = validate()
