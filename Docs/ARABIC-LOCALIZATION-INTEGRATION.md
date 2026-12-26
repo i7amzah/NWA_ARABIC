@@ -90,10 +90,25 @@ Investigate a separate opt-in Arabic overlay that leaves the game's selected `Su
 
 This remains a **candidate design**, not an implemented patch. Before implementation, compile-check the exact overloads and IL2CPP interop types, inspect how `StringNames` values are represented, determine whether all relevant screens use `TranslationController.GetString`, and validate Arabic shaping/RTL rendering. The target metadata alone cannot establish those runtime behaviors.
 
-### Compile-only contract probe
+### Verified StringNames identifiers (2026-12-26)
 
-The repository now includes `BuildProbe/LocalizationApiCompileProbe.cs` to compile-check the exact target API calls without launching the game or applying patches. The corresponding workflow is running:
+A target-package metadata scan completed successfully:
 
-- Workflow: https://github.com/i7amzah/NWA_ARABIC/actions/runs/51983812854
+- Workflow: https://github.com/i7amzah/NWA_ARABIC/actions/runs/51985415192
+- Commit inspected: `2ae7e0c3df435521e1205ad7693372b945c6a41d`
+- Result: the inspected `StringNames` enum exposes the following exact identifiers among the requested menu/settings/lobby terms:
+  - `CreateGameButton`, `FindGameButton`, `AvailableGamesLabel`
+  - `SettingsGeneral`, `SettingsControls`, `SettingsSound`, `SettingsGraphics`, `SettingsData`, `SettingsLanguage`, `SettingsApply`, `SettingsOn`, `SettingsOff`
+  - `GameSettings`, `GameRecommendedSettings`, `GameCustomSettings`, `GameMapName`, `GameNumImpostors`, `GameNumMeetings`, `GameDiscussTime`, `GameVotingTime`, `GamePlayerSpeed`, `GameEmergencyCooldown`
+  - `MatchMapName`, `MatchImpostors`, `MatchMaxPlayers`
+  - `LeaveGame`, `ReturnToGame`, `LocalHelp`, `OnlineHelp`
+  - `Crewmate`, `Impostor`, `GhostImpostor`, `ImpostorsRemainS`, `ImpostorsRemainP`
 
-A successful compile will establish API signature compatibility only. It will not establish that the overlay works in-game, that all text is covered, or that RTL shaping is correct.
+The scan also printed the exact integer constants associated with these names. Those values are diagnostic metadata only; implementation should refer to the named enum members, not hard-code numeric constants. This is a filtered subset, not a complete localization inventory, and does not establish the displayed English source strings or where each identifier is used.
+
+### Compile-only localization API contract probe
+
+The first recorded attempt for the compile-only API contract workflow failed on an IL2CPP collection return-type mismatch (`List<ITranslatedText>` versus the managed `IEnumerable<ITranslatedText>` expectation): https://github.com/i7amzah/NWA_ARABIC/actions/runs/51983812854
+
+The probe source was corrected to preserve the exact `Il2CppSystem.Collections.Generic.List<ITranslatedText>` return type. The successful metadata workflow above does not compile this separate localization API probe, so its corrected revision still needs its own green build before it can be treated as compile-verified. Even a green compile proves signatures only, not runtime patch behavior or Arabic shaping/RTL.
+
