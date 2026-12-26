@@ -80,6 +80,14 @@
     "error.disconnected": "Disconnected",
     "error.invalid_code": "Invalid Room Code",
     "error.room_full": "Room Is Full",
-    "error.try_again": "Try Again"
+    "error.try_again": "Try Again",
+    "lobby.available": "Available Games",
+    "settings.data": "Data",
+    "settings.on": "On",
+    "settings.off": "Off",
+    "game.settings": "Game Settings",
+    "game.recommended_settings": "Recommended Settings",
+    "game.custom_settings": "Custom Settings",
+    "common.return_to_game": "Return to Game"
   }
 }
