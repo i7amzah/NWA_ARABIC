@@ -1,0 +1,64 @@
+// TEMPLATE ONLY — not part of a build project and not installable.
+// Before compiling, confirm the FungleAPI release and target game build,
+// replace the assembly resource names and pixels-per-unit values, and add
+// the compatible vanilla animation-reference setup described in the docs.
+
+using FungleAPI.Assets.Late;
+using FungleAPI.Cosmetics;
+using FungleAPI.Translation;
+using UnityEngine;
+
+namespace NWAArabic.Cosmetics
+{
+    // FungleAPI auto-registers a class derived from ModCosmetics.
+    public sealed class NWACosmetics : ModCosmetics
+    {
+        // These values are provisional placeholders. Do not export assets
+        // using this PPU until a working skin on the target build confirms it.
+        private const float PixelsPerUnitToConfirm = 100f;
+
+        private static readonly Translator BlackEditionName =
+            new Translator("NWA Black Edition");
+        private static readonly Translator ReverseEditionName =
+            new Translator("NWA Reverse Edition");
+        private static readonly Translator ShadowEditionName =
+            new Translator("NWA Shadow Edition");
+        private static readonly Translator GrayEditionName =
+            new Translator("NWA Gray Edition");
+
+        // Resource names must match the final embedded-resource names in the
+        // eventual plugin project. The PNG files do not exist yet.
+        private static readonly LateSprite BlackEditionSprite =
+            new LateSprite("NWAArabic.Assets.Skins.black-edition.idle.png", PixelsPerUnitToConfirm);
+        private static readonly LateSprite ReverseEditionSprite =
+            new LateSprite("NWAArabic.Assets.Skins.reverse-edition.idle.png", PixelsPerUnitToConfirm);
+        private static readonly LateSprite ShadowEditionSprite =
+            new LateSprite("NWAArabic.Assets.Skins.shadow-edition.idle.png", PixelsPerUnitToConfirm);
+        private static readonly LateSprite GrayEditionSprite =
+            new LateSprite("NWAArabic.Assets.Skins.gray-edition.idle.png", PixelsPerUnitToConfirm);
+
+        public override CustomSkin[] Skins => new[]
+        {
+            new CustomSkin(BlackEditionName, view => ConfigureSkin(view, BlackEditionSprite)),
+            new CustomSkin(ReverseEditionName, view => ConfigureSkin(view, ReverseEditionSprite)),
+            new CustomSkin(ShadowEditionName, view => ConfigureSkin(view, ShadowEditionSprite)),
+            new CustomSkin(GrayEditionName, view => ConfigureSkin(view, GrayEditionSprite))
+        };
+
+        private static void ConfigureSkin(SkinViewData view, LateSprite source)
+        {
+            Sprite sprite = source.Asset;
+
+            // The final implementation must fail safely if the asset is not
+            // loaded. Do not treat this template as runtime-tested code.
+            view.IdleFrame = sprite;
+            view.EjectFrame = sprite;
+            view.MatchPlayerColor = false;
+
+            // REQUIRED BEFORE BUILD:
+            // Copy compatible movement/vent/spawn animation references from a
+            // verified vanilla skin on the exact supported game build.
+            // Do not add role-specific animation or visibility behavior.
+        }
+    }
+}
