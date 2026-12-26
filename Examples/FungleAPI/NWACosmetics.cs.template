@@ -1,3 +1,5 @@
+#error NWA cosmetics template is intentionally blocked until target-build asset settings are verified.
+
 // TEMPLATE ONLY — not part of a build project and not installable.
 // Before compiling, confirm the FungleAPI release and target game build,
 // replace the assembly resource names and pixels-per-unit values, and add
