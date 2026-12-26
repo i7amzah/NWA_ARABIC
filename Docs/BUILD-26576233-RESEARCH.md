@@ -57,6 +57,28 @@ References:
 - AUnlocker changelog: https://github.com/AstralKitsune/AUnlocker/blob/main/docs/CHANGELOG.md
 - AmongUs.GameLibs.Steam 2026.9.29 package page: https://nuget.bepinex.dev/packages/AmongUs.GameLibs.Steam
 
+## IL2CPP compile references versus generated interop
+
+The source/build documentation reviewed in this pass clarifies an important distinction:
+
+- FungleAPI's pinned `FungleAPI.csproj` declares `AmongUs.GameLibs.Steam 2026.9.29`, `BepInEx.Unity.IL2CPP 6.0.0-be.735`, and `BepInEx.IL2CPP.MSBuild 2.1.0-rc.1`. This is the framework's declared package baseline.
+- AeroMenu's build guide says its plugin references the game's own assemblies from `BepInEx/interop` and `BepInEx/core`, and that those files are generated after installing BepInEx IL2CPP and launching the game once. It also explicitly says its published DLL was compiled against Among Us 2026.9.29 and that a different game version requires rebuilding.
+- An independent EHR project file uses the same Steam GameLibs package version in its IL2CPP configuration and also lists `Samboy063.Cpp2IL.Core`. This is evidence of a community build configuration, not proof that FungleAPI uses the same generation pipeline or that either project targets Build ID 26576233.
+
+| Layer | What is evidenced | What remains unverified for NWA's target |
+|---|---|---|
+| GameLibs NuGet package | FungleAPI pins version 2026.9.29. | Whether its reference assemblies match public Build ID 26576233. |
+| BepInEx IL2CPP interop | A community build guide describes generated local assemblies under `BepInEx/interop`. | Exact interop output for Build ID 26576233 and whether the FungleAPI binary was built against it. |
+| FungleAPI framework | Its project file declares the package and MSBuild versions above. | A release/build artifact tied to the target build, with verifiable API declarations. |
+| NWA cosmetics | Source-level CustomSkin flow has been reviewed. | Exact target-build `SkinData`/`SkinViewData` declarations and a working matching registration example. |
+
+**Decision:** do not replace the current empty cosmetic callback with guessed field assignments. The next acceptable evidence is either (1) exact target-build interop declarations for the skin types, or (2) a reproducible, source-visible FungleAPI skin sample built against the same game build. Until then, keep compatibility unverified and exports ungenerated.
+
+References:
+- Pinned FungleAPI project file: https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/FungleAPI.csproj
+- AeroMenu build guide: https://github.com/Aero-Apex/AeroMenu/blob/main/docs/BUILDING.md
+- EHR IL2CPP project configuration: https://github.com/Gurge44/EndlessHostRoles/blob/main/EHR.csproj
+
 ## Text-component investigation
 
 Public Among Us-related mod declarations expose methods on `TMPro.TMP_Text`, including text getters/setters and alignment. This is useful ecosystem evidence, but it does not prove that the exact Build 26576233 uses TMP on all relevant screens. See [TMP-TEXT-EVIDENCE.md](TMP-TEXT-EVIDENCE.md) for source-by-source limits and the next verification gates.
