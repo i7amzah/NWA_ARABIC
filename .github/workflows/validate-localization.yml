@@ -17,6 +17,7 @@ on:
       - "Tools/convert_stringnameutils_dump.py"
       - "Tools/build_languageadder_translation.py"
       - "Tools/inspect_languageadder_dump.py"
+      - "Tools/validate_callsite_evidence.py"
       - "Tests/**"
       - "Docs/**"
       - "README.md"
@@ -78,5 +79,7 @@ jobs:
         run: python Tools/validate_string_mapping.py
       - name: Validate RTL visual-test fixture coverage
         run: python Tools/validate_rtl_fixtures.py
+      - name: Validate StringNames call-site evidence template
+        run: python Tools/validate_callsite_evidence.py
       - name: Test safe LanguageAdder translation generator
         run: python -m unittest discover -s Tests -p "test_*.py"
