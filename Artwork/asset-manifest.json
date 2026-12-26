@@ -75,7 +75,9 @@
       "non_graphic": true,
       "must_not_reveal_role": true,
       "brief": "Short, subtle silver flash.",
-      "game_export": null
+      "game_export": null,
+      "visual_master": "Artwork/Masters/Effects/silver-flash.svg",
+      "visual_master_status": "clean_visual_master_only"
     },
     {
       "id": "NWA_FX_ENERGY",
@@ -87,7 +89,9 @@
       "non_graphic": true,
       "must_not_reveal_role": true,
       "brief": "Soft silver-gray pulse.",
-      "game_export": null
+      "game_export": null,
+      "visual_master": "Artwork/Masters/Effects/light-pulse.svg",
+      "visual_master_status": "clean_visual_master_only"
     },
     {
       "id": "NWA_FX_SMOKE",
@@ -99,7 +103,9 @@
       "non_graphic": true,
       "must_not_reveal_role": true,
       "brief": "Light cartoon-style gray cloud.",
-      "game_export": null
+      "game_export": null,
+      "visual_master": "Artwork/Masters/Effects/gray-smoke.svg",
+      "visual_master_status": "clean_visual_master_only"
     },
     {
       "id": "NWA_FX_DIGITAL",
@@ -111,7 +117,9 @@
       "non_graphic": true,
       "must_not_reveal_role": true,
       "brief": "Brief gray pixel-style dissolve.",
-      "game_export": null
+      "game_export": null,
+      "visual_master": "Artwork/Masters/Effects/digital-dissolve.svg",
+      "visual_master_status": "clean_visual_master_only"
     },
     {
       "id": "NWA_FX_CROWN",
@@ -123,7 +131,9 @@
       "non_graphic": true,
       "must_not_reveal_role": true,
       "brief": "Brief appearance of the original NWA crown emblem.",
-      "game_export": null
+      "game_export": null,
+      "visual_master": "Artwork/Masters/Effects/nwa-crown.svg",
+      "visual_master_status": "clean_visual_master_only"
     }
   ],
   "export_gate": [
