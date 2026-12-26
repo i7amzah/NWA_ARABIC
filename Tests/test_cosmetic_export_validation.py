@@ -92,6 +92,20 @@ class CosmeticExportValidationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "bit depth"):
                 VALIDATOR.png_info(path)
 
+    def test_invalid_compressed_image_data_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bad-deflate.png"
+            ihdr = struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0)
+            content = (
+                VALIDATOR.PNG_SIGNATURE
+                + png_chunk(b"IHDR", ihdr)
+                + png_chunk(b"IDAT", b"not-deflate-data")
+                + png_chunk(b"IEND", b"")
+            )
+            path.write_bytes(content)
+            with self.assertRaisesRegex(ValueError, "zlib stream"):
+                VALIDATOR.png_info(path)
+
     def test_invalid_png_signature_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "bad.png"
