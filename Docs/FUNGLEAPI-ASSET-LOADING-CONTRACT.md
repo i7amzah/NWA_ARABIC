@@ -1,0 +1,80 @@
+# FungleAPI Asset Loading Contract — Pinned Source Audit
+
+**Review date:** 2026-12-26  
+**Source repository:** https://github.com/OBit508/FungleAPI  
+**Pinned source commit:** `95402669e0d7068b195b8e6c882bc39100d7289f`  
+**NWA target:** Among Us Steam App ID `945360`, Build ID `26576233`  
+**Status:** Source behavior documented; target runtime and asset settings remain unverified.
+
+## 1. Confirmed source behavior
+
+The following observations come from the pinned source files, not from a live game test.
+
+### Embedded image loading
+
+In `Assets/AssetLoader.cs`, `LoadSprite(Assembly assembly, string resource, float PixelsPerUnit, bool readable = false, bool dontUnload = true)`:
+
+1. Reads the named embedded resource using `assembly.GetManifestResourceStream(resource)`.
+2. Creates a `Texture2D(2, 2, TextureFormat.RGBA32, false)`.
+3. Calls `LoadImage(stream.ToArray(), !readable)`.
+4. Creates a sprite over the full texture rectangle.
+5. Uses center pivot `(0.5, 0.5)`.
+6. Passes the caller-supplied `PixelsPerUnit` to `Sprite.Create`.
+7. Calls `DontUnload()` by default.
+
+The helper does **not** prescribe a universal pixel dimension or pixels-per-unit value. The source code does not validate a missing resource stream or check the boolean result from `LoadImage`. NWA must therefore verify resource names and image decode success before treating a loaded sprite as valid.
+
+### Lazy sprite lifecycle
+
+In `Assets/Late/LateSprite.cs`, the constructor stores the resource name, caller assembly and PPU; it does not immediately decode the image.
+
+In `Assets/Late/LateAsset.cs`:
+
+- The `Asset` getter returns the default value while `Helpers.GameIsRunning` is false.
+- Once the game is running, the getter calls `LoadAsset()` when its cached asset is null.
+- The constructor attempts to add an asset getter to `AssetLoader.LateAssets`; the queue may be null depending on lifecycle timing.
+- A failed load that returns null can be attempted again on a later getter call.
+
+In `LateSprite.LoadAsset()`, exceptions are caught and logged, and the method returns null after failure. A successful plugin startup or registration therefore does not by itself prove every embedded sprite decoded successfully.
+
+### Custom skin initialization order
+
+In `Cosmetics/CustomSkin.cs`, `Initialize()`:
+
+1. Creates the `SkinData`.
+2. Creates a `SkinViewData`.
+3. Invokes the supplied configuration callback.
+4. Copies `viewData.MatchPlayerColor` into `data.PreviewCrewmateColor`.
+5. Calls `SetPreview(viewData.IdleFrame)`.
+6. Registers the view data and assigns the returned reference to `data.ViewDataRef`.
+
+This ordering means a configured, valid `IdleFrame` is required by the preview setup path. The pinned FungleAPI source also consumes `EjectFrame` in its exile-controller animation path, as documented in the separate pipeline assessment. Neither observation supplies approved target-build values or proves which animation references NWA should assign.
+
+## 2. NWA implementation consequences
+
+- Keep the current cosmetics template blocked from compilation until a matching target-build asset example is available.
+- Do not treat the template's zero PPU sentinel as a usable value.
+- Do not guess dimensions, PPU, crop, animation layout or alpha conventions.
+- Before registration, verify each embedded resource exists under its exact manifest name.
+- After lazy loading, explicitly validate each sprite result and log a per-outfit success/failure result.
+- Do not mark a skin successful merely because FungleAPI discovered the `ModCosmetics` subclass.
+- Keep all four outfits role-neutral and visually identical across roles.
+- Do not add custom effects or gameplay changes through this skin path.
+
+## 3. Evidence still required
+
+- A working FungleAPI custom-skin sample matching the target build/version.
+- Confirmed image dimensions, PPU, pivot and alpha requirements from that sample or authoritative framework documentation.
+- Confirmed idle and ejection presentation requirements for the target build.
+- A buildable NWA plugin against a pinned, compatible FungleAPI release.
+- Runtime validation of embedded resource lookup, sprite creation, preview and in-game rendering.
+- Multiplayer visibility validation for the intended client setup.
+
+## 4. Pinned source references
+
+- [AssetLoader.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Assets/AssetLoader.cs)
+- [LateAsset.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Assets/Late/LateAsset.cs)
+- [LateSprite.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Assets/Late/LateSprite.cs)
+- [CustomSkin.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/CustomSkin.cs)
+- [ModCosmetics.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/ModCosmetics.cs)
+- [ExileControllerPatch.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/GlobalPatches/ExileControllerPatch.cs)
