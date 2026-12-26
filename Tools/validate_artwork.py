@@ -55,7 +55,9 @@ def validate_file(path: Path) -> list[str]:
 
 
 def validate_master_transparency(path: Path) -> list[str]:
-    """Reject rasterized or opaque full-canvas backgrounds in clean outfit masters."""
+    """Reject rasterized or non-transparent full-canvas backgrounds in clean outfit masters."""
+    import math
+
     errors = []
     try:
         label = str(path.resolve().relative_to(ROOT))
@@ -69,15 +71,30 @@ def validate_master_transparency(path: Path) -> list[str]:
     for node in root.iter():
         if node.tag == SVG_NS + "image":
             errors.append(f"{label}: clean visual masters must remain vector-only")
-        if node.tag == SVG_NS + "rect":
-            x = float(node.get("x", "0"))
-            y = float(node.get("y", "0"))
-            width = float(node.get("width", "0"))
-            height = float(node.get("height", "0"))
-            fill = node.get("fill", "#000000").strip().lower()
-            if x <= 0 and y <= 0 and width >= 512 and height >= 512 and fill not in {"none", "transparent"}:
-                errors.append(f"{label}: opaque full-canvas background prevents transparent export")
-                break
+        if node.tag != SVG_NS + "rect":
+            continue
+
+        try:
+            x, y, width, height = (
+                float(node.get(name, default))
+                for name, default in (("x", "0"), ("y", "0"), ("width", "0"), ("height", "0"))
+            )
+            opacity = float(node.get("opacity", "1"))
+            fill_opacity = float(node.get("fill-opacity", "1"))
+        except ValueError:
+            errors.append(f"{label}: rectangle geometry and opacity must be numeric")
+            continue
+
+        if not all(math.isfinite(value) for value in (x, y, width, height, opacity, fill_opacity)):
+            errors.append(f"{label}: rectangle geometry and opacity must be finite numbers")
+            continue
+
+        fill = node.get("fill", "#000000").strip().lower()
+        has_visible_fill = fill not in {"none", "transparent"} and opacity * fill_opacity > 0
+        covers_canvas = x <= 0 and y <= 0 and width >= 512 and height >= 512
+        if covers_canvas and has_visible_fill:
+            errors.append(f"{label}: full-canvas background prevents transparent export")
+            break
     return errors
 
 
