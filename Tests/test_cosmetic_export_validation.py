@@ -114,7 +114,7 @@ class CosmeticExportValidationTests(unittest.TestCase):
             content = (
                 VALIDATOR.PNG_SIGNATURE
                 + png_chunk(b"IHDR", ihdr)
-                + png_chunk(b"IDAT", zlib.compress(b"\\x00\\x00\\x00\\x00\\x00"))
+                + png_chunk(b"IDAT", zlib.compress(b"\x00\x00\x00\x00\x00"))
                 + png_chunk(b"IEND", b"")
             )
             path.write_bytes(content)
@@ -128,7 +128,7 @@ class CosmeticExportValidationTests(unittest.TestCase):
             content = (
                 VALIDATOR.PNG_SIGNATURE
                 + png_chunk(b"IHDR", ihdr)
-                + png_chunk(b"IDAT", zlib.compress(b"\\x05\\x00\\x00\\x00\\x00"))
+                + png_chunk(b"IDAT", zlib.compress(b"\x05\x00\x00\x00\x00"))
                 + png_chunk(b"IEND", b"")
             )
             path.write_bytes(content)
