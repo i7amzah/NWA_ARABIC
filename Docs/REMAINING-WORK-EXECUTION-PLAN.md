@@ -8,7 +8,7 @@ This plan separates work that can be completed in repository automation from wor
 
 Latest pinned FungleAPI source-contract check: [run 52022197285](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52022197285), commit `4a6d0b4570503dcfdb413ed08b5fb8e3ce338a4e` — **success**. This is a compile/source-contract check only, not an in-game load test.
 
-Latest repository validation: [run 52024200678](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52024200678) — **success**, including the FungleAPI template safety validator and RTL adapter compile/test contract. Package-only metadata inspection was previously verified in [run 51986223638](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51986223638), with 121 assemblies scanned and metadata-only output.
+Latest repository validation: [run 52024503736](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52024503736) — **success**, including the FungleAPI template safety validator, RTL adapter compile/test contract, cosmetic PNG export manifest, and Python unit tests. Package-only metadata inspection was previously verified in [run 51986223638](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51986223638), with 121 assemblies scanned and metadata-only output.
 
 ## 1. Repository validation
 
@@ -22,7 +22,7 @@ Status: **automated checks passing**
 - FungleAPI template safety checks.
 - Python unit tests.
 
-Latest confirmed validation run: GitHub Actions run [52024200678](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52024200678), conclusion **success**. The preview-rendering tests validate the generated PNG signature and exact 1024 × 1024 output dimensions in addition to checking that outputs stay in the requested output directory.
+Latest confirmed validation run: GitHub Actions run [52024503736](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52024503736), conclusion **success**. The preview-rendering tests validate the generated PNG signature and exact 1024 × 1024 output dimensions in addition to checking that outputs stay in the requested output directory.
 
 ## 2. Translation mapping (deferred)
 
@@ -69,7 +69,7 @@ Required work:
 1. Verify the exact framework release and identity of its game references against Build ID `26576233`. The `2026.9.29` package label matches a third-party manifest's game-version label for this build, but this does not prove exact depot assembly identity or runtime compatibility.
 
    Package metadata inspection and compile-only property checks are complete; the remaining gap is independent verification against the actual target Steam depot and runtime.
-2. Confirm supported cosmetic types and the exact sprite/animation contract from a matching working example. The pinned FungleAPI registration lifecycle is now traced end to end in `Docs/FUNGLEAPI-CUSTOM-SKIN-REFERENCE-AUDIT.md`; this source trace does not supply the missing working sprite callback or target-build asset contract.
+2. Confirm supported cosmetic types and the exact sprite/animation contract from a matching working example. The pinned FungleAPI registration lifecycle is traced in `Docs/FUNGLEAPI-CUSTOM-SKIN-REFERENCE-AUDIT.md`; public GitHub code searches for the relevant `ModCosmetics`/`CustomSkin` patterns did not surface an independent working sample using this pinned FungleAPI API. The source trace does not supply the missing working sprite callback or target-build asset contract.
 3. Export transparent PNG assets only after those requirements are evidenced.
 4. Record dimensions, alpha, pivot, animation layout, and SHA-256 for each export.
 5. Compile the plugin against the verified API and package resources with deterministic names.
