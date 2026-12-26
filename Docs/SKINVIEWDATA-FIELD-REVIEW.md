@@ -1,6 +1,6 @@
 # SkinViewData Field Review and NWA Safe Configuration
 
-Status: source-level field inventory completed. This is not a compiled or in-game verified implementation.
+Status: source-level field inventory completed, including the pinned FungleAPI source's member accesses. This is not a target-build verified or in-game implementation.
 Target under evaluation: Steam App ID `945360`, Build ID `26576233`.
 
 ## 1. Evidence source
@@ -10,17 +10,20 @@ https://github.com/AU-Avengers/TownOfUs-Mira-Unity/blob/93b5a7f3f858840a21d7cb20
 
 It exposes sprite, color-matching, related cosmetic, and animation data. This declaration is useful for identifying candidate fields, but it is not a guarantee that the same field layout exists in Steam Build ID `26576233`.
 
-## 2. Candidate fields — not an approved configuration
+## 2. Source-consumed members versus target-approved configuration
 
-The separate source declaration exposes several candidate fields, but none is approved for use in NWA until the exact Steam Build ID `26576233` declarations and a matching working skin example are inspected.
+The pinned FungleAPI source snapshot `95402669e0d7068b195b8e6c882bc39100d7289f` directly reads `SkinViewData.MatchPlayerColor` and `SkinViewData.IdleFrame` inside `CustomSkin.Initialize()`. It also assigns the registered view-data reference to `SkinData.ViewDataRef` itself. These are facts about the FungleAPI source baseline, not proof that its dependency matches Steam Build ID `26576233`.
+
+The separate public game-source declaration still provides only a candidate field inventory for this target. No field is approved for assignment in NWA until exact target-build declarations and a matching working skin example are available.
 
 | Field | Possible relevance | Current decision |
 |---|---|---|
-| `IdleFrame` | Possible default outfit/preview sprite | Candidate only; do not assign yet |
-| `EjectFrame` | Possible alternate presentation sprite | Candidate only; do not assign or duplicate `IdleFrame` |
-| `MatchPlayerColor` | Possible player-color tint behavior | Candidate only; do not force true or false |
+| `IdleFrame` | Read by pinned FungleAPI and passed to preview setup | Source-consumed in FungleAPI baseline; target declaration/semantics unverified; do not assign |
+| `EjectFrame` | Possible alternate presentation sprite in a separate source snapshot | Not used by the inspected `CustomSkin.Initialize()` path; target requirement unverified; do not assign |
+| `MatchPlayerColor` | Read by pinned FungleAPI and copied to `PreviewCrewmateColor` | Source-consumed in FungleAPI baseline; target semantics/value unverified; do not assign |
+| `ViewDataRef` | Set by FungleAPI after registering `SkinViewData` | Framework-managed in the inspected path; do not assign from NWA callback |
 
-No `SkinViewData` field is currently on an approved NWA configuration allowlist. Keep every candidate field untouched in templates until target-build evidence confirms its existence, semantics, and minimum required setup. NWA remains role-neutral and cosmetic-only.
+No `SkinViewData` field is currently on an approved NWA configuration allowlist. Keep every field untouched in the NWA callback until target-build evidence confirms its declaration, semantics, and minimum required setup. The framework-managed `ViewDataRef` is not part of the callback configuration. NWA remains role-neutral and cosmetic-only.
 
 ## 3. Asset and registration decisions
 
