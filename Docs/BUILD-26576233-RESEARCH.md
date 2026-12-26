@@ -36,6 +36,17 @@ This distinction matters when comparing third-party package versions with the ta
 
 Therefore the next required discovery is not to guess a TextMeshPro dependency. It is to obtain reliable target-build assembly/type evidence and identify the actual text component at the menu, lobby, meeting, results, and input-field call sites.
 
+## GameLibs package-version cross-check
+
+A second public mod project provides a useful version-label cross-check: AUnlocker's v1.3.2 release explicitly describes compatibility with Among Us `19.0.0` (`2026.9.29`) and records its Steam game-libraries dependency update to `AmongUs.GameLibs.Steam 2026.9.29`. The NuGet package page independently identifies `2026.9.29` as a Steam game-libraries package.
+
+This supports the limited statement that the package version is associated in community release notes with game version 19.0.0. It does **not** prove that the package's generated declarations match the later public-branch Build ID `26576233` / December 2 depot update. Do not use the package version string as a substitute for target-build evidence, and do not copy candidate skin fields from another mod without confirming their declarations and behavior.
+
+References:
+- AUnlocker v1.3.2 release notes: https://github.com/AstralKitsune/AUnlocker/discussions/189
+- AmongUs.GameLibs.Steam 2026.9.29 package page: https://nuget.bepinex.dev/packages/AmongUs.GameLibs.Steam
+- AUnlocker changelog: https://github.com/AstralKitsune/AUnlocker/blob/main/docs/CHANGELOG.md
+
 ## Text-component investigation
 
 Public Among Us-related mod declarations expose methods on `TMPro.TMP_Text`, including text getters/setters and alignment. This is useful ecosystem evidence, but it does not prove that the exact Build 26576233 uses TMP on all relevant screens. See [TMP-TEXT-EVIDENCE.md](TMP-TEXT-EVIDENCE.md) for source-by-source limits and the next verification gates.
