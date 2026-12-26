@@ -12,7 +12,7 @@ These are source templates only. They are not a compiled plugin and cannot be in
 1. Confirm that the selected FungleAPI release supports the exact target game build (Steam App ID 945360 / Build ID 26576233). This is not verified yet.
 2. Create a real .NET project and add the matching FungleAPI and BepInEx references for that verified release.
 3. Add the four original PNG skin images as embedded resources using the exact resource names in `NWACosmetics.cs.template`.
-4. Establish the correct image dimensions, pixels-per-unit, transparent padding and preview conventions from a working skin on the same build. The current value `100f` is a placeholder only.
+4. Establish the correct image dimensions, pixels-per-unit, transparent padding and preview conventions from a working skin on the same build. The template now uses `0f` only as a non-build sentinel; it is not a usable PPU. Replace it only after inspecting a working skin on the exact target build.
 5. Copy compatible animation references from a verified vanilla skin for the exact build. The template intentionally does not guess these fields.
 6. Check the `SkinViewData` initialization and preview/ejection behavior, then verify the four outfits in the target game and multiplayer setup.
 7. Preserve the rule that every outfit looks the same regardless of player role.
