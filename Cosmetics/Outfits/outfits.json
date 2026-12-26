@@ -1,0 +1,9 @@
+{
+  "outfits": [
+    {"id":"NWA_OUTFIT_001","name":"Black Edition","folder":"BlackEdition","status":"planned"},
+    {"id":"NWA_OUTFIT_002","name":"Reverse Edition","folder":"ReverseEdition","status":"planned"},
+    {"id":"NWA_OUTFIT_003","name":"Shadow Edition","folder":"ShadowEdition","status":"planned"},
+    {"id":"NWA_OUTFIT_004","name":"Gray Edition","folder":"GrayEdition","status":"planned"}
+  ],
+  "role_visibility_rule": "All outfits are available to all roles; no role-specific visual distinction."
+}
