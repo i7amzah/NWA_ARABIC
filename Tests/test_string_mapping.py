@@ -65,6 +65,7 @@ class TranslationGeneratorTests(unittest.TestCase):
         self.write(self.inventory, {
             "target": {"steam_app_id": 945360, "steam_build_id": "26576233"},
             "enum_fields": ["PlayGame"],
+            "count": 1,
         })
         result = self.run_generator()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
