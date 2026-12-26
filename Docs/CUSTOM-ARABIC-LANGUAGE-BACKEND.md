@@ -46,6 +46,12 @@ Consequently, loading Arabic UTF-8 text is not enough to claim usable Arabic ren
 
 The LanguageAdder repository includes the GNU GPL v3 license. Do not copy its source into NWA Arabic or bundle a modified derivative without reviewing the license obligations. A separately installed dependency and a standalone NWA translation-data pack are distinct packaging options, but the exact distribution model still needs review.
 
+## Generator safety gates
+
+The NWA translation generator now refuses to emit a LanguageAdder pack unless the mapping file explicitly targets Steam App ID `945360` / Build ID `26576233`. Any populated semantic mapping must also carry `review_status: "verified"`; merely entering a plausible identifier is not enough. The identifier must exist in the supplied inventory, and duplicate identifiers are rejected. Unit tests cover a mismatched target build and a populated-but-unreviewed mapping.
+
+These checks prevent accidental use of an inventory or mapping from another build. They do not prove the supplied inventory's provenance by themselves; the person supplying it must still verify that it was generated from the exact target build before reviewing mappings.
+
 ## Recommended NWA path
 
 1. Keep FungleAPI as the candidate for custom NWA skins; do not use its current built-in translation map as the Arabic solution.
