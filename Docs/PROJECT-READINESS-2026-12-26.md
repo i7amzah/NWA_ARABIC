@@ -1,6 +1,6 @@
 # NWA Arabic — Project Readiness
 
-**Recorded:** 2026-12-27 (refreshed after workflow 52023037231)  
+**Recorded:** 2026-12-27 (refreshed after workflow 52023231360)  
 **Target:** Among Us Steam App ID `945360`, Build ID `26576233`  
 **Repository:** `i7amzah/NWA_ARABIC`
 
@@ -12,7 +12,7 @@ The current project decision is to keep the game in **English** for this phase. 
 
 | Area | Result | Evidence / boundary |
 |---|---|---|
-| Localization and artwork automated validation | Passed | [Workflow 52023037231](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52023037231). Latest repository validation including RTL adapter contract compilation; source/catalog/manifest/fixture checks only. |
+| Localization and artwork automated validation | Passed | [Workflow 52023231360](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52023231360). Latest repository validation including RTL adapter contract compilation; source/catalog/manifest/fixture checks only. |
 | Pinned FungleAPI source build | Passed | [Workflow 51998193625](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51998193625). Upstream source restored and built. |
 | NWA FungleAPI registration/API contract | Passed | [Latest run 52022197285](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52022197285), commit `4a6d0b4570503dcfdb413ed08b5fb8e3ce338a4e`. Compile-only contract; it is not loaded by Among Us. |
 | Steam package and metadata probe | Passed | [Workflow 51986223638](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51986223638). Metadata/package evidence only. |
