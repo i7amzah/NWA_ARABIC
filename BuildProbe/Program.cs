@@ -93,9 +93,7 @@ foreach (var assemblyPath in Directory.EnumerateFiles(cacheRoot, "*.dll", Search
             var fieldName = reader.GetString(field.Name);
             if (name == "StringNames")
             {
-                var relevant = new[] { "Start", "Play", "Setting", "Lobby", "Game", "Custom", "Menu", "Crew", "Impostor", "Map", "Quit", "Account", "Online", "Local", "Find", "Host", "Public", "Private" };
-                if (!relevant.Any(term => fieldName.Contains(term, StringComparison.OrdinalIgnoreCase)))
-                    continue;
+                // Emit the complete target-build enum inventory; semantic mapping is a separate reviewed step.
                 global::System.Console.WriteLine($"STRING_NAME {fieldName}");
             }
             else
