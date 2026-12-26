@@ -8,6 +8,7 @@ on:
       - "Artwork/**"
       - "Tools/validate_localization.py"
       - "Tools/validate_artwork.py"
+      - "Tools/render_outfit_previews.py"
       - "Tools/validate_cosmetic_exports.py"
       - "Tools/validate_fungleapi_templates.py"
       - "Tools/validate_string_mapping.py"
@@ -71,6 +72,17 @@ jobs:
         run: python Tools/validate_translation_text.py
       - name: Validate original SVG artwork
         run: python Tools/validate_artwork.py
+      - name: Render presentation-only outfit previews
+        run: |
+          python -m pip install CairoSVG==2.7.1
+          python Tools/render_outfit_previews.py --output-dir /tmp/nwa-outfit-previews
+      - name: Upload outfit preview images
+        uses: actions/upload-artifact@v4
+        with:
+          name: nwa-outfit-presentation-previews
+          path: /tmp/nwa-outfit-previews/*.png
+          if-no-files-found: error
+          retention-days: 14
       - name: Validate cosmetic PNG export manifest
         run: python Tools/validate_cosmetic_exports.py
       - name: Validate FungleAPI starter templates
