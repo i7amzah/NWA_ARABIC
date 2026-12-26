@@ -1,6 +1,6 @@
 # NWA Arabic — Project Readiness
 
-**Recorded:** 2026-12-27 (refreshed after workflow 52024910742)  
+**Recorded:** 2026-12-27 (refreshed after workflow 52025046522)  
 **Target:** Among Us Steam App ID `945360`, Build ID `26576233`  
 **Repository:** `i7amzah/NWA_ARABIC`
 
@@ -12,7 +12,7 @@ The current project decision is to keep the game in **English** for this phase. 
 
 | Area | Result | Evidence / boundary |
 |---|---|---|
-| Localization, artwork, and FungleAPI template validation | Passed | [Workflow 52024910742](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52024910742). Includes the stable `RegisteredSkins` identity guard and FungleAPI template safety validator; repository/source checks only. |
+| Localization, artwork, and FungleAPI template validation | Passed | [Workflow 52025046522](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52025046522). Includes guards for the instance-owned cached `RegisteredSkins` array, consistent getter/setter, and FungleAPI template safety; repository/source checks only. |
 | Pinned FungleAPI source build | Passed | [Workflow 51998193625](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51998193625). Upstream source restored and built. |
 | NWA FungleAPI registration/API contract | Passed | [Run 52022197285](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52022197285), commit `4a6d0b4570503dcfdb413ed08b5fb8e3ce338a4e`. Compile-only contract; it is not loaded by Among Us. The pinned source registration lifecycle is traced in `Docs/FUNGLEAPI-CUSTOM-SKIN-REFERENCE-AUDIT.md`. |
 | Steam package and metadata probe | Passed | [Workflow 51986223638](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51986223638). Metadata/package evidence only. |
