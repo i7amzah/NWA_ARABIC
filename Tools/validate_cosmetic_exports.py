@@ -30,7 +30,7 @@ LEGAL_BIT_DEPTHS = {
 }
 
 
-def png_info(path: Path) -> tuple[int, int, int]:
+def png_info(path: Path) -> tuple[int, int, int, int]:
     """Parse and checksum a complete PNG; return width, height, alpha flag."""
     data = path.read_bytes()
     if len(data) < 8 or data[:8] != PNG_SIGNATURE:
