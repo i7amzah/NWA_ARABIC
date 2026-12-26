@@ -13,10 +13,7 @@
 <path d="M167 353 L181 411 Q185 425 203 425 L225 425 L220 358Z" fill="#343b44" stroke="#080a0d" stroke-width="12"/>
 <path d="M286 358 L281 425 L304 425 Q323 424 327 406 L341 352Z" fill="#343b44" stroke="#080a0d" stroke-width="12"/>
 <path d="M195 275 L317 275 L324 346 Q258 367 190 346Z" fill="#343b44" opacity=".8"/>
-<path d="M215 290 L294 290" stroke="#171b20" stroke-width="8" stroke-linecap="round"/>
-<path d="M235 309 L276 309" stroke="#171b20" stroke-width="5" stroke-linecap="round"/>
-<path d="M244 323 L268 323" stroke="#171b20" stroke-width="5" stroke-linecap="round"/>
-<path d="M170 98 Q174 65 210 57 L294 57 Q331 64 337 100 L314 111 L190 111Z" fill="#8d969f" stroke="#090b0e" stroke-width="11"/>
+<text x="256" y="319" fill="#171b20" font-family="Arial, sans-serif" font-size="23" font-weight="900" letter-spacing="1.5" text-anchor="middle">NWA</text><path d="M170 98 Q174 65 210 57 L294 57 Q331 64 337 100 L314 111 L190 111Z" fill="#8d969f" stroke="#090b0e" stroke-width="11"/>
 <path d="M186 95 L321 95" stroke="#171b20" stroke-width="7" stroke-linecap="round"/>
 <path d="M214 67 L256 41 L298 67" fill="none" stroke="#171b20" stroke-width="8" stroke-linejoin="round"/>
 <path d="M256 41 L256 77" stroke="#171b20" stroke-width="6"/>
