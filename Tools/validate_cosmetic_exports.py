@@ -82,8 +82,10 @@ def png_info(path: Path) -> tuple[int, int, int]:
                 raise ValueError("PNG has an invalid PLTE chunk")
             if color_type in (0, 4):
                 raise ValueError("grayscale PNG must not contain PLTE")
-            seen_plte = True
             palette_entries = chunk_length // 3
+            if color_type == 3 and palette_entries > (1 << bit_depth):
+                raise ValueError("indexed PNG palette has more entries than its bit depth allows")
+            seen_plte = True
         elif chunk_type == b"tRNS":
             if seen_idat or color_type in (4, 6):
                 raise ValueError("PNG has an invalid tRNS placement or color type")
@@ -125,14 +127,47 @@ def png_info(path: Path) -> tuple[int, int, int]:
     if not (seen_ihdr and seen_idat and seen_iend):
         raise ValueError("PNG is incomplete: required IHDR, IDAT, or IEND chunk missing")
 
+    channels_by_color_type = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}
+    bits_per_pixel = channels_by_color_type[color_type] * bit_depth
+    if interlace == 0:
+        passes = ((0, 0, 1, 1),)
+    else:
+        passes = (
+            (0, 0, 8, 8), (4, 0, 8, 8), (0, 4, 4, 8),
+            (2, 0, 4, 4), (0, 2, 2, 4), (1, 0, 2, 2), (0, 1, 1, 2),
+        )
+
+    scanline_layout = []
+    expected_decompressed_size = 0
+    for start_x, start_y, step_x, step_y in passes:
+        pass_width = max(0, (width - start_x + step_x - 1) // step_x)
+        pass_height = max(0, (height - start_y + step_y - 1) // step_y)
+        if pass_width == 0 or pass_height == 0:
+            continue
+        row_bytes = (pass_width * bits_per_pixel + 7) // 8
+        scanline_layout.append((pass_height, row_bytes))
+        expected_decompressed_size += pass_height * (row_bytes + 1)
+
     decompressor = zlib.decompressobj()
     try:
-        decompressor.decompress(bytes(compressed_image_data))
-        decompressor.flush()
+        decoded = decompressor.decompress(bytes(compressed_image_data), expected_decompressed_size + 1)
+        if decompressor.unconsumed_tail or len(decoded) > expected_decompressed_size:
+            raise ValueError("PNG decoded pixel data exceeds the dimensions in IHDR")
+        decoded += decompressor.flush()
     except zlib.error as exc:
         raise ValueError(f"PNG image data is not a valid zlib stream: {exc}") from exc
     if not decompressor.eof or decompressor.unused_data or decompressor.unconsumed_tail:
         raise ValueError("PNG image data stream is incomplete or has trailing data")
+    if len(decoded) != expected_decompressed_size:
+        raise ValueError("PNG decoded pixel data length does not match its dimensions")
+
+    cursor = 0
+    for pass_height, row_bytes in scanline_layout:
+        for _ in range(pass_height):
+            filter_type = decoded[cursor]
+            if filter_type > 4:
+                raise ValueError(f"PNG row uses invalid filter type {filter_type}")
+            cursor += row_bytes + 1
 
     # PNG color types 4 and 6 always carry alpha; palette transparency is tRNS.
     has_alpha = color_type in (4, 6) or (color_type == 3 and palette_has_alpha)
