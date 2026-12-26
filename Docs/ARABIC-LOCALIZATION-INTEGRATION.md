@@ -128,3 +128,15 @@ The canonical Arabic catalog has been extended with labels needed by the first c
 
 The initial map covers confirmed menu/lobby controls, settings labels, player customization labels, basic game-settings headings, role names, and return/leave controls. It deliberately excludes dynamic labels whose placeholder order and formatting have not been inspected (for example map names, player counts, and timer values). This is a mapping-data milestone only: no Harmony patch, runtime loader, or in-game Arabic rendering is implemented yet. The map must be checked against the exact source English strings and formatting contracts before it is used by an overlay.
 
+
+### Latest repository validation result (2026-12-26)
+
+The full localization/artwork validation workflow passed after the bilingual catalog and canonical mapping were synchronized:
+
+- Workflow: https://github.com/i7amzah/NWA_ARABIC/actions/runs/51986147537
+- Commit tested: `8531bf646cfc921e240662daf973d3d93176afe6`
+- All workflow steps passed, including the RTL adapter contract compile/test, Arabic/English catalog parity, placeholder and Unicode checks, artwork/export manifests, FungleAPI templates, semantic-to-game mapping, RTL fixture coverage, and LanguageAdder generator tests.
+- Exact validator totals: 86 bilingual localization keys; 86 placeholder/Unicode-safe entries; 26 verified StringNames mappings; 60 source IDs still awaiting target-build inventory; 12 structurally complete RTL visual-test fixtures; 39 Python tests passed.
+
+The 60 unmapped keys remain intentionally unverified. This workflow is source/contract validation and fixture coverage, not a live Among Us launch or visual confirmation of Arabic text in the game.
+
