@@ -3,7 +3,7 @@
 **Review date:** 2026-12-27  
 **NWA target:** Among Us Steam App ID `945360`, Build ID `26576233`  
 **Reviewed FungleAPI source:** `OBit508/FungleAPI` commit `95402669e0d7068b195b8e6c882bc39100d7289f`  
-**Decision:** Keep the NWA skin runtime template blocked. The reviewed public source provides the registration contract, but the inspected repositories did not provide a complete, build-matched working skin implementation and asset example.
+**Decision:** Keep the NWA skin runtime template blocked. A useful external Among Us custom-skin implementation has now been located, but it uses a different registration/addressable system and is not proven against NWA's pinned FungleAPI source or target Build ID.
 
 ## 1. What the pinned FungleAPI source establishes
 
@@ -20,42 +20,68 @@ The inspected `Cosmetics/BaseCosmetic.cs` shows that the default preview path st
 
 The inspected `Assets/Late/LateSprite.cs` confirms that the sprite is loaded lazily from an embedded assembly resource using the supplied pixels-per-unit value. The source does not establish a universal texture size or pixels-per-unit value for NWA assets.
 
-## 2. Reference-project search
+## 2. External implementation located: TheBetterRoles
 
-The pinned FungleAPI repository tree contains the skin implementation source, but the inspected tree does not contain a complete sample mod demonstrating a configured `CustomSkin` with its source artwork and verified import settings.
+A source search located a concrete custom-skin implementation in [TheBetterRoles `CustomHatManager.cs`](https://github.com/D1GQ/TheBetterRoles/blob/d152c60aa6e2b25613e668dfbf8bbf78d5b8b6a1/src/Managers/CustomHatManager.cs), with related data and image-loading code:
 
-FungleAPI's README credits CorsacCosmetics as the basis for its cosmetic system. The inspected CorsacCosmetics repository tree contains example hats, visors, and nameplates, but no example skin asset or skin registration sample suitable for copying into NWA.
+- [`CustomSkinData.cs`](https://github.com/D1GQ/TheBetterRoles/blob/d152c60aa6e2b2e668dfbf8bbf78d5b8b6a1/src/Network/Configs/CustomSkinData.cs) (same reviewed repository revision: `d152c60aa6e2b25613e668dfbf8bbf78d5b8b6a1`)
+- [`Utils.cs`](https://github.com/D1GQ/TheBetterRoles/blob/d152c60aa6e2b25613e668dfbf8bbf78d5b8b6a1/src/Helpers/Utils.cs) (same reviewed repository revision)
 
-This is a bounded repository inspection, not proof that no other community example exists. No unverified example has been adopted.
+The inspected implementation provides useful *comparative evidence*:
 
-## 3. NWA implementation boundary
+- It creates a `SkinData` and `SkinViewData` as Unity ScriptableObjects.
+- It assigns `IdleFrame`, reuses that sprite for `EjectFrame`, and sets `MatchPlayerColor`.
+- It creates a preview reference separately.
+- It loads a referenced stock skin and copies its animation references (idle, run, vent, climb, spawn, and kill-related animation fields) into the custom view data.
+- Its image helper creates a sprite using the loaded texture's full rectangle, a pivot of `(0.53, 0.575)`, and a PPU calculated as `texture.width * 0.375f`.
 
-Do not infer or fill in any of the following from hat/visor examples:
+These values describe that project's implementation only. They are **not** NWA asset specifications and must not be copied as NWA dimensions, pivot, PPU, frame layout, or animation requirements.
 
-- `SkinViewData` sprite/frame assignments beyond the source-confirmed `IdleFrame` preview path.
-- `EjectFrame` animation artwork or frame layout.
+## 3. Why this does not unblock NWA
+
+TheBetterRoles implementation uses its own `CustomAddressables` registration flow and helper methods. The reviewed source does not demonstrate that it uses the pinned FungleAPI `CustomSkin` API, nor does it establish compatibility with Among Us Build ID `26576233`.
+
+In particular, the external example does not prove:
+
+- That its API calls or field assignments compile against NWA's pinned FungleAPI source.
+- That its game references match Build ID `26576233`.
+- That its sprite PPU, pivot, texture dimensions, or animation setup are appropriate for NWA.
+- That its custom skins are visible to unmodded clients or work in multiplayer.
+
+It is a better comparison reference than a hat/visor example, but it is not a drop-in implementation or a build-matched skin sample.
+
+## 4. NWA implementation boundary
+
+Do not infer or fill in any of the following from this external implementation:
+
+- FungleAPI `SkinViewData` assignments not established by the pinned FungleAPI source and target-build evidence.
+- Whether NWA should reuse a stock skin's animation references.
+- `EjectFrame` artwork or frame layout.
 - `MatchPlayerColor` choice.
-- Texture dimensions, padding, pixels-per-unit, or animation layout.
+- Texture dimensions, padding, pivot, pixels-per-unit, or animation layout.
 - Multiplayer visibility or compatibility with Build ID `26576233`.
 
-Keep `Examples/FungleAPI/NWACosmetics.cs.template` blocked by its existing compile-time `#error` until a complete skin reference matches the target build and its asset settings are independently verified.
+Keep `Examples/FUNGLEAPI/NWACosmetics.cs.template` blocked by its existing compile-time `#error` until the FungleAPI-specific registration and asset contract is verified against the target build.
 
-## 4. Next evidence required
+## 5. Next evidence required
 
-A suitable reference must include all of the following:
+A suitable NWA reference must establish all of the following:
 
 1. A working `CustomSkin` registration implementation for the same FungleAPI source/version selected for NWA.
 2. The corresponding original skin artwork or a documented asset-generation source.
-3. Explicit sprite/frame assignments and import settings, including pixels-per-unit.
+3. Explicit sprite/frame assignments and import settings, including pixels-per-unit and pivot.
 4. A compile result against the target-build game references.
 5. An in-game test on Build ID `26576233`; multiplayer visibility is a separate test.
 
 Until these are available, the safe progress is source-contract validation and artwork preparation only. No runtime compatibility or game-ready status is claimed.
 
-## 5. Sources
+## 6. Sources
 
 - [Pinned FungleAPI CustomSkin.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/CustomSkin.cs)
 - [Pinned FungleAPI BaseCosmetic.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/BaseCosmetic.cs)
 - [Pinned FungleAPI LateSprite.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Assets/Late/LateSprite.cs)
 - [FungleAPI README and credits](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/README.md)
+- [TheBetterRoles custom-skin registration](https://github.com/D1GQ/TheBetterRoles/blob/d152c60aa6e2b25613e668dfbf8bbf78d5b8b6a1/src/Managers/CustomHatManager.cs)
+- [TheBetterRoles custom-skin data model](https://github.com/D1GQ/TheBetterRoles/blob/d152c60aa6e2b25613e668dfbf8bbf78d5b8b6a1/src/Network/Configs/CustomSkinData.cs)
+- [TheBetterRoles sprite-loading helper](https://github.com/D1GQ/TheBetterRoles/blob/d152c60aa6e2b25613e668dfbf8bbf78d5b8b6a1/src/Helpers/Utils.cs)
 - [CorsacCosmetics examples tree](https://github.com/XtraCube/CorsacCosmetics/tree/master/Examples)
