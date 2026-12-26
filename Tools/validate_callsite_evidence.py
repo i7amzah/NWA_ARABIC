@@ -36,6 +36,15 @@ def validate(data):
     if provenance.get("languageadder_version") != "1.4.4":
         return "expected the reviewed LanguageAdder version 1.4.4"
 
+    # The template is illustrative, not a captured evidence record.
+    for field in ("game_version_label", "steam_depot_manifest_id",
+                  "english_dump_filename", "english_dump_sha256",
+                  "captured_at_utc", "reviewer_confirmation"):
+        if provenance.get(field) is not None:
+            return "template must not contain unverified provenance"
+    if provenance.get("capture_method") != "LanguageAdder F1 example dump":
+        return "template capture method must remain illustrative"
+
     entries = data.get("entries")
     if not isinstance(entries, list) or len(entries) != 1 or not isinstance(entries[0], dict):
         return "template must contain exactly one illustrative entry"
