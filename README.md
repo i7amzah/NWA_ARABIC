@@ -29,6 +29,7 @@ This mod is not affiliated with Among Us or Innersloth LLC, and the content cont
 - `Docs/OUTFIT-ARTWORK-PRODUCTION-CHECKLIST.md`: حالة إنتاج الرسومات وقائمة قبول كل طقم.
 - `Docs/COSMETIC-IMAGE-DIMENSION-EVIDENCE.md`: يفرّق بين مواصفات Corsac ومواصفات FungleAPI ويمنع اعتماد أبعاد غير مثبتة.
 - `Docs/FUNGLEAPI-CUSTOM-SKIN-IMPLEMENTATION-AUDIT.md`: تدقيق مصدر FungleAPI لمسار تسجيل الأطقم وتحميل الصور وحدود ما يمكن استنتاجه.
+- `Docs/SKINVIEWDATA-FIELD-REVIEW.md`: مراجعة حقول SkinViewData وتحديد الحقول البصرية المسموح اعتمادها مبدئيًا دون تفعيل خصائص مرتبطة بالأدوار أو اللعب.
 - `Artwork/asset-manifest.json`: سجل الأصول ومعرّفاتها ومساراتها.
 - `Artwork/Exports/export-manifest.json`: سجل منفصل لصادرات PNG؛ يترك الأبعاد وإعدادات Unity غير محددة حتى توثيقها من مسار FungleAPI المطابق.
 - `Tools/validate_artwork.py`: فحص سلامة الرسومات وملف الأصول.
