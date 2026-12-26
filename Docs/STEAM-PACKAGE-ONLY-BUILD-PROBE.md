@@ -3,13 +3,13 @@
 **Review date:** 2026-12-26  
 **NWA target:** Steam App ID `945360`, Build ID `26576233`  
 **Candidate game-library package:** `AmongUs.GameLibs.Steam 2026.9.29`  
-**Status:** Public-source feasibility evidence found; NWA compile probe not yet implemented or run.
+**Status:** NWA package-only metadata probe implemented and CI-verified; exact target-depot identity and runtime compatibility remain unverified.
 
 ## Why this matters
 
 The NWA project should not require the user to install Among Us locally merely to build or inspect a candidate compile-time API surface. A public IL2CPP mod project documents a dedicated Steam project that restores `AmongUs.GameLibs.Steam 2026.9.29`, uses `BepInEx.IL2CPP.MSBuild` to generate Steam interop references, and compiles without a local Steam installation. Its pinned project file also shows the package and build-tool references.
 
-This demonstrates that a package-only build route is feasible in at least one public project. It does **not** prove that the exact same route works unchanged for NWA or that the package contains the exact API metadata for Build ID `26576233`.
+This demonstrates that a package-only build route is feasible in at least one public project. NWA has since implemented and run its own isolated package-only probe (see [Build Probe Results](BUILD-PROBE-RESULTS-2026-12-26.md)). The successful probe inspects package-generated metadata; it does **not** prove that the package contains API metadata byte-for-byte identical to the target Steam depot or that the plugin works at runtime.
 
 ## Independent public evidence
 
@@ -34,9 +34,11 @@ Sources:
 - Pinned README: https://github.com/muhie-1/AmongUsAntiCheatMod/blob/9ff34635007e2050f4f70894487f746f3ae78c51/README.md
 - Steam NuGet feed listing: https://nuget.bepinex.dev/packages/AmongUs.GameLibs.Steam
 
-## NWA next probe
+## NWA probe completed
 
-Create an isolated CI-only project that restores the same Steam package and interop generator, then inspects the generated/reference assemblies for the exact candidate type metadata needed by NWA:
+The isolated CI-only project now restores the Steam package and interop generator, builds the metadata inspector, and scans generated/reference assemblies for the candidate type metadata needed by NWA. The verified workflow is [run 51986223638](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51986223638). Its recorded result is 121 assemblies inspected, with metadata-only output and no game binaries or generated interop assemblies exported.
+
+The probe's current scope includes:
 
 1. Confirm the package restore succeeds from the documented package feeds.
 2. Record the package version, package content hashes, and generated assembly names.
@@ -62,4 +64,4 @@ A successful package-only compile is not an in-game test. Keep runtime loading, 
 
 ## Current decision
 
-Proceed with an isolated package-only metadata probe. Do not ask the user to install the game, do not bundle game files, and do not activate the production cosmetic callback based only on package version labels.
+The package-only metadata probe is complete. The next compile-only API check is represented by `BuildProbe/SkinApiCompileProbe.cs`, and the FungleAPI source contract is maintained separately. Do not ask the user to install the game, do not bundle game files, and do not activate the production cosmetic callback based only on package version labels. The package label `2026.9.29` matches a third-party manifest's version label for Build ID `26576233`, but exact depot assembly identity and runtime compatibility remain unverified.
