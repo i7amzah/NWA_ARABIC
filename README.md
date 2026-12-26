@@ -32,6 +32,7 @@ This mod is not affiliated with Among Us or Innersloth LLC, and the content cont
 - `Docs/SKINVIEWDATA-FIELD-REVIEW.md`: مراجعة حقول SkinViewData وتحديد الحقول البصرية المسموح اعتمادها مبدئيًا دون تفعيل خصائص مرتبطة بالأدوار أو اللعب.
 - `Docs/OUTFIT-EXPORT-MAPPING.md`: ربط كل طقم بملف SVG الأصلي ومسار PNG المخطط له، مع قائمة فحص مستقلة قبل اعتماده.
 - `Docs/OUTFIT-VISUAL-REVIEW.md`: مراجعة الفروقات البصرية وإضافة شعار NWA واضح على صدر الأطقم الأربعة.
+- `Docs/RELEASE-COMPLIANCE-CHECKLIST.md`: قائمة التزام سياسة Innersloth ومتطلبات ختم المود وإخلاء المسؤولية قبل أي إصدار.
 - `Docs/FUNGLEAPI-TARGET-BUILD-COMPATIBILITY-REVIEW.md`: مقارنة إصدار FungleAPI ومكتبات اللعبة مع Build ID المستهدف وتوثيق سبب إبقاء التوافق غير مؤكد.
 - `Artwork/asset-manifest.json`: سجل الأصول ومعرّفاتها ومساراتها.
 - `Artwork/Exports/export-manifest.json`: سجل منفصل لصادرات PNG؛ يترك الأبعاد وإعدادات Unity غير محددة حتى توثيقها من مسار FungleAPI المطابق.
@@ -59,7 +60,7 @@ This mod is not affiliated with Among Us or Innersloth LLC, and the content cont
 
 ## الحالة الحالية
 - تم إعداد أربعة تصاميم أطقم وخمسة تصاميم مؤثرات بصيغة SVG قابلة للتعديل.
-- أضيفت نسخ Visual Masters نظيفة للأطقم الأربعة بعد إزالة عناصر العرض فقط؛ وهي ما تزال أصولاً بصرية وليست ملفات تركيب أو تثبيت للعبة.
+- أضيفت نسخ Visual Masters نظيفة للأطقم الأربعة بعد إزالة عناصر العرض فقط، وحُوّل شعار NWA في النسخ الرئيسية إلى مسارات SVG لتجنب اختلاف الخطوط بين برامج التصدير؛ وهي ما تزال أصولاً بصرية وليست ملفات تركيب أو تثبيت للعبة.
 - تمت إضافة سجل موحد للأصول وفحص تلقائي لها ضمن GitHub Actions.\n- تمت إضافة سجل منفصل لصادرات الأطقم وأداة تحقق PNG؛ جميع الأطقم الأربعة ما تزال بحالة `not_exported` إلى أن تثبت مواصفات FungleAPI للنسخة المستهدفة.
 - تمت إضافة دليل تصدير وتسليم تقني في `Docs/ASSET-EXPORT-HANDOFF.md`.
 - تمت كتابة خطة تنفيذ أصول الأطقم اعتماداً على حقول `SkinViewData` ومسار `CustomSkin` في `Docs/NWA-SKIN-ASSET-IMPLEMENTATION-PLAN.md`.
