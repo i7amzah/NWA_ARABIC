@@ -9,16 +9,11 @@
 
 FungleAPI's public source provides a `CustomSkin` type. It creates a `SkinData` object and a `SkinViewData` object, then registers that view data with its cosmetic manager.
 
-The inspected `SkinViewData` definition exposes these relevant members:
+The pinned FungleAPI source audit confirms that `CustomSkin.Initialize()` creates `SkinData` and `SkinViewData`, invokes a callback that configures the view data, copies `MatchPlayerColor` into the preview-color setting, and uses `IdleFrame` for the default preview input. It does **not** establish the complete `SkinViewData` field contract, all required sprite fields, or animation requirements for Steam Build ID `26576233`.
 
-- `IdleFrame`: the ordinary player skin sprite.
-- `EjectFrame`: the sprite used for the ejection presentation.
-- `MatchPlayerColor`: whether the skin sprite should be color-matched to the player's selected color.
-- Animation references for standard idle, movement, and non-role-revealing presentation states.
+A separate public Among Us mod source snapshot contains a `SkinViewData` declaration with candidate fields such as `IdleFrame`, `EjectFrame`, `MatchPlayerColor`, and animation references. That declaration is from a different source snapshot and is not proof that the same members or semantics exist in the target build. See [SkinViewData Field Review](SKINVIEWDATA-FIELD-REVIEW.md).
 
-FungleAPI's `CustomSkin` callback configures `SkinViewData`; the framework uses `IdleFrame` as the preview image by default. A separate preview callback can override the preview presentation.
-
-A public Among Us mod implementation reviewed for comparison sets `IdleFrame` and `EjectFrame`, then copies the animation references from an existing vanilla skin. This is useful evidence for the likely integration shape, but it is not a FungleAPI-specific sample and must not be treated as a tested NWA implementation.
+A public Among Us mod implementation reviewed for comparison copies animation references from a vanilla skin. This is only a research lead; it is not a FungleAPI-specific, version-matched working sample and must not be treated as a tested NWA implementation.
 
 ## 2. Proposed NWA outfit asset layout
 
@@ -39,18 +34,18 @@ The 270 × 428 px value documented by CorsacCosmetics belongs to that separate f
 
 ## 4. Expected runtime mapping
 
-For each outfit, the eventual FungleAPI adapter is expected to:
+The eventual adapter is expected to follow this **provisional** shape, subject to matching target-build evidence:
 
-1. Create one `CustomSkin` with a stable NWA display name.
-2. Load the outfit's main PNG as a Unity `Sprite` from an embedded plugin resource.
-3. Assign that sprite to `SkinViewData.IdleFrame`.
-4. Assign the same sprite to `SkinViewData.EjectFrame` unless a separately designed ejection image is later approved.
-5. Set `SkinViewData.MatchPlayerColor` deliberately. For the NWA black/gray artwork, the likely setting is `false` so the game does not tint the designed colors; this must be verified in-game before finalizing.
-6. Reuse compatible vanilla animation references rather than inventing custom movement or role animations.
-7. Supply a distinct preview sprite where needed.
-8. Register all four skins through one `ModCosmetics` implementation.
+1. Create one `CustomSkin` per outfit with a stable NWA display name.
+2. Load original outfit art as a Unity `Sprite` from an embedded plugin resource.
+3. Configure the required `SkinViewData` members only after confirming their exact target-build declarations and semantics.
+4. Decide whether `IdleFrame` can serve as the preview input; the pinned FungleAPI source shows that it is used by the inspected default preview path.
+5. Decide color matching, ejection presentation, and animation references only after inspecting a version-matched working sample and validating the result.
+6. Register all four skins through one `ModCosmetics` implementation.
 
-FungleAPI's `AssetLoader.LoadSprite` reads an embedded image resource, creates an RGBA32 texture, and creates a Unity sprite using a center pivot `(0.5, 0.5)`. The pixels-per-unit value is supplied by the caller; the helper does not prescribe a universal value or fixed image dimensions. This is a source-level helper default, not yet a verified final pivot/PPU setup for the target skin. The full audit is recorded in [FungleAPI Custom Skin Implementation Audit](FUNGLEAPI-CUSTOM-SKIN-IMPLEMENTATION-AUDIT.md).
+Do not assume that assigning the same sprite to `EjectFrame`, setting `MatchPlayerColor=false`, or copying any animation fields is correct for the target build. These remain unapproved implementation decisions.
+
+In the pinned source snapshot, FungleAPI's `AssetLoader.LoadSprite` reads an embedded image resource, creates an RGBA32 texture, and creates a Unity sprite using a center pivot `(0.5, 0.5)`. The pixels-per-unit value is supplied by the caller; the helper does not prescribe a universal value or fixed image dimensions. This is only the inspected helper's behavior, not an approved final pivot/PPU setup for NWA or proof of target-build compatibility. See [FungleAPI Custom Skin Implementation Audit](FUNGLEAPI-CUSTOM-SKIN-IMPLEMENTATION-AUDIT.md).
 
 ## 5. Starter plugin and registration templates
 
@@ -99,11 +94,7 @@ Do not mark any outfit as game-ready until all of these are satisfied:
 
 ## 11. References inspected
 
-- FungleAPI `CustomSkin.cs`: https://github.com/OBit508/FungleAPI/blob/master/Cosmetics/CustomSkin.cs
-- FungleAPI `BaseCosmetic.cs`: https://github.com/OBit508/FungleAPI/blob/master/Cosmetics/BaseCosmetic.cs
-- FungleAPI `ModCosmetics.cs`: https://github.com/OBit508/FungleAPI/blob/master/Cosmetics/ModCosmetics.cs
-- FungleAPI `CosmeticManager.cs`: https://github.com/OBit508/FungleAPI/blob/master/Cosmetics/CosmeticManager.cs
-- FungleAPI `AssetLoader.cs`: https://github.com/OBit508/FungleAPI/blob/master/Assets/AssetLoader.cs
+- FungleAPI source snapshot `95402669e0d7068b195b8e6c882bc39100d7289f` (2026-12-12): [CustomSkin.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/CustomSkin.cs), [BaseCosmetic.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/BaseCosmetic.cs), [ModCosmetics.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/ModCosmetics.cs), [CosmeticManager.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/CosmeticManager.cs), and [AssetLoader.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Assets/AssetLoader.cs).
 - FungleAPI `IFungleBasePlugin.cs`: https://github.com/OBit508/FungleAPI/blob/master/PluginLoading/IFungleBasePlugin.cs
 - Public `SkinViewData` definition inspected for field names: https://github.com/AU-Avengers/TownOfUs-Mira-Unity/blob/93b5a7f3f858840a21d7cb203f93aae4e2dc897c/Assets/Among%20Us/Scripts/Assembly-CSharp/SkinViewData.cs
 - Example of loading a custom skin sprite and reusing vanilla animation references: https://github.com/D1GQ/TheBetterRoles/blob/d152c60aa6e2b25613e668dfbf8bbf78d5b8b6a1/src/Managers/CustomHatManager.cs
