@@ -29,7 +29,11 @@ This mod is not affiliated with Among Us or Innersloth LLC, and the content cont
 - `Docs/OUTFIT-ARTWORK-PRODUCTION-CHECKLIST.md`: حالة إنتاج الرسومات وقائمة قبول كل طقم.
 - `Docs/COSMETIC-IMAGE-DIMENSION-EVIDENCE.md`: يفرّق بين مواصفات Corsac ومواصفات FungleAPI ويمنع اعتماد أبعاد غير مثبتة.
 - `Artwork/asset-manifest.json`: سجل الأصول ومعرّفاتها ومساراتها.
+- `Artwork/Exports/export-manifest.json`: سجل منفصل لصادرات PNG؛ يترك الأبعاد وإعدادات Unity غير محددة حتى توثيقها من مسار FungleAPI المطابق.
 - `Tools/validate_artwork.py`: فحص سلامة الرسومات وملف الأصول.
+- `Tools/validate_cosmetic_exports.py`: فحص ترويسة PNG والشفافية والأبعاد والبصمة عند تسجيل أي تصدير.
+- `Docs/COSMETIC-EXPORT-MANIFEST.md`: طريقة تسجيل وفحص صادرات الأطقم.
+- `Tests/test_cosmetic_export_validation.py`: اختبارات آلية لفحص سجل التصدير وخصائص PNG.
 - `Localization/mappings/`: ربط مفاتيح NWA بمعرّفات نصوص اللعبة بعد التحقق منها.
 - `Tools/validate_string_mapping.py`: يمنع المعرّفات المخمّنة أو المكررة.
 - `Tools/validate_translation_text.py`: يفحص تطابق المتغيرات النصية وسلامة Unicode.
