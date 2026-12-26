@@ -1,0 +1,62 @@
+# FungleAPI Custom Skin — Source-Level Implementation Audit
+
+Status: source inspection completed; target-build compatibility remains unverified.
+Target under evaluation: Steam App ID `945360`, Build ID `26576233`.
+Inspected upstream repository: https://github.com/OBit508/FungleAPI (master branch at inspection time).
+
+## 1. Confirmed registration path
+
+The inspected source establishes this sequence:
+
+1. A mod supplies a `ModCosmetics` implementation whose `Skins` property returns `CustomSkin[]`.
+2. `CosmeticManager.Add(ModCosmetics)` adds those entries to `AllSkins` and `AllCosmetics`.
+3. During the first-scene setup, `CosmeticManager` calls `Initialize()` on each registered `BaseCosmetic`.
+4. `CustomSkin.Initialize()` creates `SkinData` and `SkinViewData`, invokes the supplied `Action<SkinViewData>`, sets the preview from `IdleFrame`, and registers the view data through `CosmeticManager.Register`.
+5. `BaseCosmetic.Initialize()` associates the cosmetic with its `StringNames` entry and marks its data `Free` and `NotInStore`.
+
+Primary source files:
+- `Cosmetics/CustomSkin.cs`
+- `Cosmetics/BaseCosmetic.cs`
+- `Cosmetics/ModCosmetics.cs`
+- `Cosmetics/CosmeticManager.cs`
+
+## 2. Confirmed image-loading behavior
+
+The inspected `Assets/AssetLoader.cs` contains:
+
+- `LoadSprite(Assembly, resource, PixelsPerUnit, ...)`: reads an embedded resource, creates a `Texture2D` using `TextureFormat.RGBA32`, calls `LoadImage`, then creates a `Sprite`.
+- The sprite pivot is explicitly set to `(0.5f, 0.5f)` (center).
+- The `PixelsPerUnit` value is supplied by the caller; the loader does not establish a universal NWA skin value.
+- The loaded texture dimensions are determined by the decoded image. The helper does not impose a fixed width or height.
+- `LoadBundle` is also available for embedded AssetBundles.
+- The inspected `CustomSkin` source does not itself define a required PNG size, atlas layout, or animation-frame convention.
+
+This is useful evidence about the current helper implementation, not proof that the current master branch matches the target game build.
+
+## 3. What this does and does not settle
+
+| Property | Source-level finding | NWA decision |
+|---|---|---|
+| Sprite format | `LoadSprite` decodes an embedded image into RGBA32 texture | PNG remains the chosen source/export format, pending runtime test |
+| Pixel width/height | No fixed dimensions enforced in this helper | Keep unset |
+| Pivot | Center `(0.5, 0.5)` in `LoadSprite` | Record as helper default only; verify target skin alignment |
+| Pixels per unit | Passed into `LoadSprite` by caller | Keep unset until matching sample is inspected |
+| Skin registration | `CustomSkin[]` -> `AllSkins` -> `Initialize` | Registration shape is understood at source level |
+| Preview | Uses `SkinViewData.IdleFrame` as preview input | Need a verified view-data setup example |
+| Animation | No required frame layout established by the inspected skin class | Keep unset |
+| Build compatibility | Not established by reading master source | Unverified |
+
+## 4. Next evidence gate
+
+Before exporting final runtime images or writing a compiled plugin:
+
+- Pin a FungleAPI release/commit and verify its game dependency against Build ID `26576233`.
+- Inspect an actual `CustomSkin` implementation using the exact same API version.
+- Identify all required `SkinViewData` sprite fields and animation references from matching generated game declarations or a matching sample.
+- Confirm PPU and visual alignment with a matching reference; do not infer them from the helper signature.
+- Keep all four NWA outfits role-neutral and cosmetic-only.
+- Do not include proprietary Among Us assets or binaries in this repository.
+
+## 5. Scope boundary
+
+This audit concerns cosmetic outfit registration only. It does not implement gameplay changes, role logic, or weapon/attack effects. The four NWA source designs remain separate from NWA • IMPOSTOR.
