@@ -64,15 +64,16 @@ The upstream code search for `new CustomSkin(` and `CustomSkin(` in the pinned F
 
 ## 4. Independent implementation cross-check (not target-build proof)
 
-A separate public Among Us mod repository, `Moon-Scar-Studio/LightInDark`, contains a concrete `BuildSkinView` implementation at pinned commit `429c2d0ba44b607f12f8c0168acd84ba870b288b`. Its skin path creates a `SkinViewData`, sets `MatchPlayerColor = false`, and assigns the generated sprite to `IdleFrame`. The same file creates `SkinData` separately. This is useful independent evidence that `IdleFrame` is used as a skin image and that `MatchPlayerColor` is a field in that repository's game API surface.
+A separate public Among Us mod repository, `Moon-Scar-Studio/LightInDark`, contains a concrete skin path in `CosmicPatches.cs` at pinned commit `429c2d0ba44b607f12f8c0168acd84ba870b288b`. Its `BuildSkinView` method creates a `SkinViewData`, sets `MatchPlayerColor = false`, and assigns a generated sprite to `IdleFrame`. Its separate `BuildSkinData` method creates `SkinData`, sets `ProductId`, `Free`, `NotInStore`, and `ChipOffset`. The repository also maintains a view-data cache and supplies the skin view through its own cache patch. This demonstrates one concrete implementation pattern in that project's API environment, but it is **not** a FungleAPI registration sample.
 
-An additional public decompiled Among Us source snapshot (`Denis-Postal/FINAL-among-us-source-code`, commit `5d7af5d44d53ab55fd21571ae48d9345e0312131`) exposes `SkinViewData` declarations containing `IdleFrame`, `EjectFrame`, `RelatedHat`, `RelatedVisor`, and `MatchPlayerColor`. These are candidate fields from that snapshot only.
+An additional public decompiled Among Us source snapshot (`Denis-Postal/FINAL-among-us-source-code`, commit `5d7af5d44d53ab55fd21571ae48d9345e0312131`) exposes `SkinViewData` declarations containing `IdleFrame`, `EjectFrame`, `RelatedHat`, `RelatedVisor`, and `MatchPlayerColor`. Its `SkinData` declaration includes `ViewDataRef`, `StoreName`, and an icon-loading path that reads `IdleFrame`. These are candidate API details from that snapshot only.
 
-Neither repository is proven to use Steam Build ID `26576233`, and neither is a matching FungleAPI implementation. Therefore this cross-check does **not** authorize assigning these fields in the NWA template yet. `IdleFrame` and `MatchPlayerColor` remain plausible candidates, while `EjectFrame` and the other fields remain unapproved. We still need a source or compiled assembly tied to the exact target build and the exact FungleAPI version before changing the intentionally empty callback.
+Neither repository is proven to use Steam Build ID `26576233), and neither establishes the exact contract of the pinned FungleAPI version. Therefore this cross-check does **not** authorize copying its registration, cache, or asset-reference logic into the NWA template. `IdleFrame` and `MatchPlayerColor` remain plausible candidates, while `EjectFrame`, `RelatedHat`, `RelatedVisor`, `ViewDataRef`, and the other fields remain unapproved for the target. We still need declarations or a compiled assembly tied to the exact target build and exact FungleAPI dependency before changing the intentionally empty callback.
 
 References:
 - [LightInDark CosmicPatches.cs at pinned commit](https://github.com/Moon-Scar-Studio/LightInDark/blob/429c2d0ba44b607f12f8c0168acd84ba870b288b/Light/Cosmic/CosmicPatches.cs)
 - [Among Us SkinViewData.cs candidate snapshot](https://github.com/Denis-Postal/FINAL-among-us-source-code/blob/5d7af5d44d53ab55fd21571ae48d9345e0312131/Assets/Scripts/Assembly-CSharp/SkinViewData.cs)
+- [Among Us SkinData.cs candidate snapshot](https://github.com/Denis-Postal/FINAL-among-us-source-code/blob/5d7af5d44d53ab55fd21571ae48d9345e0312131/Assets/Scripts/Assembly-CSharp/SkinData.cs)
 
 ## 5. Concrete example availability
 
