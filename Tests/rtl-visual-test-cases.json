@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "purpose": "Manual visual test strings for an RTL renderer. These fixtures do not prove that the game renders them correctly.",
+  "target": {
+    "steam_app_id": 945360,
+    "steam_build_id": 26576233
+  },
+  "cases": [
+    {
+      "id": "arabic_joining",
+      "category": "shaping",
+      "text": "العربية جميلة",
+      "checks": [
+        "letters_join_contextually",
+        "no_isolated_letter_sequence"
+      ]
+    },
+    {
+      "id": "arabic_sentence",
+      "category": "direction",
+      "text": "الإعدادات ثم العودة",
+      "checks": [
+        "right_to_left_reading_order"
+      ]
+    },
+    {
+      "id": "mixed_latin_code",
+      "category": "bidi",
+      "text": "الرمز ABC-123 جاهز",
+      "checks": [
+        "latin_token_keeps_internal_order",
+        "arabic_runs_keep_reading_order"
+      ]
+    },
+    {
+      "id": "western_digits",
+      "category": "digits",
+      "text": "عدد اللاعبين 10 من 15",
+      "checks": [
+        "digits_keep_internal_order",
+        "digits_remain_legible"
+      ]
+    },
+    {
+      "id": "punctuation",
+      "category": "bidi",
+      "text": "هل أنت جاهز؟ نعم!",
+      "checks": [
+        "punctuation_visual_placement"
+      ]
+    },
+    {
+      "id": "parentheses",
+      "category": "bidi",
+      "text": "الغرفة (A12) مفتوحة",
+      "checks": [
+        "parentheses_stay_paired",
+        "latin_token_stays_intact"
+      ]
+    },
+    {
+      "id": "placeholder",
+      "category": "formatting",
+      "text": "مرحباً {playerName}",
+      "checks": [
+        "placeholder_name_is_unchanged",
+        "placeholder_is_not_reversed"
+      ]
+    },
+    {
+      "id": "rich_text",
+      "category": "formatting",
+      "text": "<b>النتيجة</b>: 25 نقطة",
+      "checks": [
+        "rich_text_tags_are_not_visible",
+        "tag_boundaries_are_preserved"
+      ]
+    },
+    {
+      "id": "multiline",
+      "category": "layout",
+      "text": "العودة إلى القائمة\\nالإعدادات",
+      "checks": [
+        "line_order_is_readable",
+        "no_line_overlap"
+      ]
+    },
+    {
+      "id": "input_field",
+      "category": "input",
+      "text": "اكتب اسم الغرفة: NWA-01",
+      "checks": [
+        "typed_text_remains_logical",
+        "caret_and_selection_are_usable"
+      ]
+    },
+    {
+      "id": "long_label",
+      "category": "layout",
+      "text": "إعدادات إمكانية الوصول والتحكم",
+      "checks": [
+        "no_clipping",
+        "wrap_or_fit_is_readable"
+      ]
+    },
+    {
+      "id": "fallback_glyphs",
+      "category": "font",
+      "text": "عربي English 123 ؟ !",
+      "checks": [
+        "all_glyphs_exist",
+        "no_missing_glyph_boxes"
+      ]
+    }
+  ],
+  "execution_note": "A human must inspect each case in the exact target game build and record pass/fail separately. Automated validation checks fixture completeness only."
+}
