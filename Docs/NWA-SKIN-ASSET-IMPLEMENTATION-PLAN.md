@@ -72,7 +72,7 @@ See [the starter-template README](../Examples/FungleAPI/README.md) for the setup
 
 ## 8. Animation policy
 
-The current NWA requirement is cosmetic outfit replacement only. The safest initial implementation should reuse the matching vanilla skin's animation references, including only the standard movement and non-role-revealing presentation clips required by the verified target build. This outfit task does not add custom gameplay or role-dependent animation behavior.
+The current NWA requirement is cosmetic outfit replacement only. The initial configuration allowlist is limited to the visual sprite/color fields documented in [SkinViewData Field Review](SKINVIEWDATA-FIELD-REVIEW.md); other fields remain untouched unless independently verified against the exact target build. The safest initial implementation should reuse the matching vanilla skin's animation references, including only the standard movement and non-role-revealing presentation clips required by the verified target build. This outfit task does not add custom gameplay or role-dependent animation behavior.
 
 If the chosen vanilla reference skin has missing or incompatible clips on the target build, stop and document the mismatch rather than silently assigning arbitrary animation data.
 
