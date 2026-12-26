@@ -95,3 +95,7 @@ This makes RTLTMPro a reasonable **isolated prototype candidate**, not a drop-in
 ## Repository adapter template
 
 `Examples/RTL/LocalizedTextPipeline.cs.template` provides a display-boundary interface without bundling an RTL library or hooking any game component. It deliberately returns source text unchanged when no verified adapter is supplied. See `Examples/RTL/README.md` for the call order and constraints. This is architecture scaffolding only; it is not compiled or wired into the game.
+
+## Adapter contract checks
+
+`Examples/RTL/AdapterContract/` is a small .NET 8 console test harness that compiles the adapter template and checks its language gate, no-processor fallback, case-insensitive Arabic locale selection, original logical-string handoff, null-result fallback, and null-input rejection. GitHub Actions runs it automatically. Passing these checks validates only the isolated C# boundary; it does **not** validate Unity, TextMeshPro, IL2CPP, game UI hooks, actual Arabic shaping, or Steam Build 26576233.
