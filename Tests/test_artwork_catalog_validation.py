@@ -10,7 +10,7 @@ class OutfitCatalogValidationTests(unittest.TestCase):
     def write_inputs(self, directory: Path, *, catalog_override=None):
         catalog = {
             "outfits": [
-                {"id": f"NWA_OUTFIT_00{i}", "name": name, "status": "concept_only"}
+                {"id": f"NWA_OUTFIT_00{i}", "name": name, "status": "concept_only", "folder": f"Edition{i}"}
                 for i, name in enumerate(
                     ("Black Edition", "Reverse Edition", "Shadow Edition", "Gray Edition"), 1
                 )
@@ -39,6 +39,22 @@ class OutfitCatalogValidationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             paths = self.write_inputs(Path(tmp))
             self.assertEqual(validate_outfit_catalog(*paths), [])
+
+    def test_rejects_duplicate_folders_case_insensitively(self):
+        def mutate(catalog):
+            catalog["outfits"][1]["folder"] = catalog["outfits"][0]["folder"].lower()
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = self.write_inputs(Path(tmp), catalog_override=mutate)
+            self.assertTrue(any("unique, ignoring case" in e for e in validate_outfit_catalog(*paths)))
+
+    def test_rejects_invalid_folder_names(self):
+        for folder in ("", "../Other", "with space", None):
+            with self.subTest(folder=folder):
+                def mutate(catalog):
+                    catalog["outfits"][0]["folder"] = folder
+                with tempfile.TemporaryDirectory() as tmp:
+                    paths = self.write_inputs(Path(tmp), catalog_override=mutate)
+                    self.assertTrue(any("alphanumeric" in e for e in validate_outfit_catalog(*paths)))
 
     def test_rejects_duplicate_ids(self):
         def mutate(catalog):
