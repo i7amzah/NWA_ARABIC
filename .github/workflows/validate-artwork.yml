@@ -7,6 +7,7 @@ on:
       - "Artwork/**"
       - "Cosmetics/Outfits/outfits.json"
       - "Tools/validate_artwork.py"
+      - "Tools/validate_artwork_preview.py"
       - ".github/workflows/validate-artwork.yml"
   pull_request:
     paths:
@@ -34,3 +35,6 @@ jobs:
 
       - name: Validate artwork manifest, SVGs, and role-neutral catalog
         run: python Tools/validate_artwork.py
+
+      - name: Validate all preview gallery image references
+        run: python Tools/validate_artwork_preview.py
