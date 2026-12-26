@@ -33,6 +33,10 @@ Use these as temporary test labels, not as final game translations:
 - Fallback language remains readable when an Arabic entry is missing.
 - Reloading the custom language does not corrupt labels or duplicate menu entries.
 
+## Runtime approach
+
+See [RTL-RUNTIME-OPTIONS.md](RTL-RUNTIME-OPTIONS.md) for the current technical assessment. No RTL dependency has been selected because the target build's text component and version are not yet verified.
+
 ## Automated checks already available
 
 Run:
