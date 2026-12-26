@@ -22,6 +22,12 @@ The public Steam build changed the Among Us content depot on 2026-12-02. SteamDB
 
 Therefore the next required discovery is not to guess a TextMeshPro dependency. It is to obtain reliable target-build assembly/type evidence and identify the actual text component at the menu, lobby, meeting, results, and input-field call sites.
 
+## Text-component investigation
+
+Public Among Us-related mod declarations expose methods on `TMPro.TMP_Text`, including text getters/setters and alignment. This is useful ecosystem evidence, but it does not prove that the exact Build 26576233 uses TMP on all relevant screens. See [TMP-TEXT-EVIDENCE.md](TMP-TEXT-EVIDENCE.md) for source-by-source limits and the next verification gates.
+
+The exact target build's Unity/TextMeshPro assembly versions and the components used by menu, lobby, meeting, results, and input UI remain unknown. Do not wire RTLTMPro or guessed Harmony patches based on third-party declarations alone.
+
 ## Framework and cosmetic-pipeline evidence reviewed
 
 | Component | Evidence found | Conclusion for this target |
