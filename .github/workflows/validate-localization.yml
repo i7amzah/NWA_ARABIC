@@ -1,17 +1,21 @@
-name: Validate localization
+name: Validate localization and artwork
 
 on:
   push:
     branches: [main]
     paths:
       - "Localization/**"
+      - "Artwork/Concepts/**"
       - "Tools/validate_localization.py"
+      - "Tools/validate_artwork.py"
       - ".github/workflows/validate-localization.yml"
   pull_request:
     branches: [main]
     paths:
       - "Localization/**"
+      - "Artwork/Concepts/**"
       - "Tools/validate_localization.py"
+      - "Tools/validate_artwork.py"
       - ".github/workflows/validate-localization.yml"
 
 permissions:
@@ -29,3 +33,5 @@ jobs:
           python-version: "3.12"
       - name: Validate Arabic and English localization
         run: python Tools/validate_localization.py
+      - name: Validate original SVG artwork
+        run: python Tools/validate_artwork.py
