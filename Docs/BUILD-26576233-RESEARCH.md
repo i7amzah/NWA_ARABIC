@@ -52,6 +52,7 @@ Innersloth's mod policy says mods are not officially supported, game updates may
 - Specimen framework: https://github.com/EnoPM/Specimen
 - AllTheRoles (19.0.0 release/cosmetic categories): https://github.com/Zeo666/AllTheRoles
 - CorsacCosmetics fork (supported categories and asset notes): https://github.com/quark365/CorsacCosmetics
+- NWA assessment of Corsac's fit: [CORSAC-PIPELINE-ASSESSMENT.md](CORSAC-PIPELINE-ASSESSMENT.md)
 - FungleAPI: https://github.com/OBit508/FungleAPI
 - Hydra releases: https://github.com/MrDiamond64/Hydra/releases
 - Hydra v2.1.0 announcement: https://github.com/MrDiamond64/Hydra/discussions/228
