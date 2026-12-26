@@ -125,6 +125,11 @@ def main() -> int:
             "External sprite settings must not be treated as NWA asset specifications.")
     require("does not demonstrate that it uses the pinned FungleAPI" in reference_audit,
             "External registration code must remain clearly separated from the pinned FungleAPI contract.")
+    require("Pinned FungleAPI registration lifecycle traced end to end" in reference_audit,
+            "Reference audit must preserve the pinned FungleAPI registration lifecycle trace.")
+    for token in ("UseAutoRegistration", "RegisterCosmetics(type, plugin)", "FirstSceneLoadEvent", "FullyLoaded()"):
+        require(token in reference_audit,
+                f"Reference audit missing pinned FungleAPI lifecycle evidence: {token}")
     require("Arabic in-game integration: not implemented" in guide,
             "Template guide must preserve the Arabic integration warning.")
 
