@@ -88,6 +88,12 @@ def main() -> int:
             "Skin implementation plan must account for the ejection-frame path.")
     require("EjectFrame" in field_review and "exile-controller patch" in field_review,
             "SkinViewData field review must distinguish ejection-frame consumption from target approval.")
+    require("Independent source corroboration (not target-build evidence)" in field_review,
+            "Field review must label external EjectFrame examples as corroboration only.")
+    require("SuperNewRoles" in field_review and "ExtremeRoles" in field_review,
+            "Field review must retain both independent EjectFrame source references.")
+    require("do not establish the target declaration" in field_review,
+            "External examples must not be presented as target-build API evidence.")
     require("Arabic in-game integration: not implemented" in guide,
             "Template guide must preserve the Arabic integration warning.")
 
