@@ -25,7 +25,7 @@ The current Innersloth mod policy (last modified July 30, 2026) requires the mod
 
 ## Project scope and server registration
 
-The current project scope is Arabic/local UI text plus role-neutral, purely visual NWA outfits. Innersloth's policy explicitly excludes modifications to local appearance from the category of functionality changes that require official-server lobby registration. Therefore, do not add a server registration GUID or alter matchmaking solely for these local appearance assets. Reassess this decision before adding any feature that changes gameplay, roles, interactions, or another player's experience; those changes may trigger registration requirements. Keep the mod stamp and disclaimer requirements regardless.
+The four NWA outfits are intended as role-neutral, purely visual local cosmetics. Innersloth's policy explicitly excludes modifications to local appearance from the category of functionality changes that require official-server lobby registration. Therefore, do not add a server registration GUID or alter matchmaking solely for these local outfit assets. This exemption must not be automatically extended to the separate Arabic localization component: review that component independently against the policy before release, especially if any change affects gameplay, roles, interactions, networking, or another player's experience. Keep the mod stamp and disclaimer requirements regardless.
 
 ## Distribution checks
 
