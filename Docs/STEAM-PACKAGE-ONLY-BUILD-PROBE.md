@@ -50,6 +50,16 @@ The probe's current scope includes:
 
 The probe must not download, redistribute, or commit the game itself, generated proprietary game assemblies, or package binaries. CI logs should emit only type/member metadata needed for the compatibility review. Keep any generated interop files in ignored temporary build output.
 
+## .NET 6 target-framework warning
+
+The package-only inspector currently targets `net6.0`, and its CI workflow installs the .NET 6 SDK/runtime to build and execute that inspector. The BepInEx IL2CPP runtime family used by this project is also based on .NET 6; the pinned BepInEx IL2CPP package line and current BepInEx source project both identify `net6.0` as the IL2CPP target.
+
+The CI warning that `.NET 6.0 is out of support` is therefore a real lifecycle warning, not a failed build. Do not silence it by changing the plugin target to .NET 8: that would change the runtime contract and is not validated for the pinned Among Us/BepInEx combination. Revisit this only when the project's pinned IL2CPP runtime/toolchain moves to a supported target framework and a target-build compatibility check is available.
+
+References:
+- BepInEx IL2CPP project target framework: https://github.com/BepInEx/BepInEx/blob/master/Runtimes/Unity/BepInEx.Unity.IL2CPP/BepInEx.Unity.IL2CPP.csproj
+- BepInEx IL2CPP build family, including build `6.0.0-be.735`: https://builds.bepinex.dev/projects/bepinex_be
+
 ## What a successful probe would and would not mean
 
 | Result | Meaning |
