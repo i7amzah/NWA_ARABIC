@@ -74,20 +74,25 @@ Required work:
 
 The current `NWACosmetics.cs.template` is intentionally compile-blocked and must remain so until the missing API and asset settings are proven.
 
-## 5. Release checklist
+## 5. English-first release checklist
 
-A release may be called ready only when all of the following are true:
+Arabic translation and RTL are explicitly deferred, so they are not gates for the current English-only release. The English-first build may be called ready only when all of the following are true:
 
-- [ ] Target-build StringNames and call-site evidence accepted.
-- [ ] Translation coverage reviewed and generated output validated.
-- [ ] Arabic shaping and bidirectional behavior verified in game.
-- [ ] Font glyph coverage and fallback verified.
-- [ ] All four original outfit PNG exports have complete manifests.
-- [ ] Framework and target-build compatibility proven.
-- [ ] Plugin compiles and packages without placeholders.
-- [ ] Cosmetic registration and preview verified in game.
-- [ ] In-game and multiplayer appearance verified.
+- [ ] The selected framework release and target-build compatibility are proven.
+- [ ] All four original outfit PNG exports have complete, evidence-backed manifests.
+- [ ] Required embedded resources and names match the plugin assembly.
+- [ ] The runtime plugin compiles and packages without placeholders or compile guards.
+- [ ] Cosmetic registration and selection previews are verified in the target game.
+- [ ] Each outfit is visually checked in-game for clipping, scale, transparency, and animation behavior.
+- [ ] The same outfit appearance is confirmed for every player role.
+- [ ] Host/client and multiplayer visibility behavior are verified.
+- [ ] Missing assets, disconnects, scene changes, and round resets fail safely.
 - [ ] No outfit or effect reveals a player's role.
+- [ ] Distribution package contains only NWA-owned assets and code, with required notices and installation instructions.
+
+### Deferred Arabic phase checklist
+
+When Arabic localization is explicitly resumed, add a separate release gate for verified StringNames/call sites, reviewed translation coverage, Arabic shaping and bidirectional rendering, font coverage, mixed-script punctuation/numbers/placeholders, and in-game clipping/refresh tests.
 
 ## 6. Evidence boundary
 
