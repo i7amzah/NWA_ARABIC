@@ -12,9 +12,9 @@ The current project decision is to keep the game in **English** for this phase. 
 
 | Area | Result | Evidence / boundary |
 |---|---|---|
-| Localization and artwork automated validation | Passed | [Workflow 51998193620](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51998193620). Source/catalog/manifest/fixture checks only. |
+| Localization and artwork automated validation | Passed | [Workflow 52022314959](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52022314959). Source/catalog/manifest/fixture checks only. |
 | Pinned FungleAPI source build | Passed | [Workflow 51998193625](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51998193625). Upstream source restored and built. |
-| NWA FungleAPI registration/API contract | Passed | [Latest run 52012914204](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52012914204), commit `660151c178e0a0288fca4214563df16a703f7410`. Compile-only contract; it is not loaded by Among Us. |
+| NWA FungleAPI registration/API contract | Passed | [Latest run 52022197285](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52022197285), commit `4a6d0b4570503dcfdb413ed08b5fb8e3ce338a4e`. Compile-only contract; it is not loaded by Among Us. |
 | Steam package and metadata probe | Passed | [Workflow 51986223638](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51986223638). Metadata/package evidence only. |
 | Outfit/effect visual masters | Present | Four outfit masters and five effect concepts in SVG. They are not game-ready sprites. |
 | Localization source catalog | Present | 86 bilingual keys; mapping statuses remain split into verified, candidate, and unverified. |
