@@ -84,6 +84,6 @@ For all listed properties, the probe observed matching `get_*` and `set_*` metho
 
 The next safe engineering step has been implemented in `BuildProbe/SkinApiCompileProbe.cs`. It references the generated public types and checks the observed property/accessor signatures without registering cosmetics, assigning unverified asset values, or running game code. The package-only workflow builds this probe alongside the metadata inspector.
 
-The separate FungleAPI source-contract workflow also compiles the pinned framework source and NWA registration/API contract. Latest successful source-contract run: [52022197285](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52022197285).
+The separate FungleAPI source-contract workflow also compiles the pinned framework source and NWA registration/API contract. Latest successful repository validation after the compile-only API probe: [52023037231](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52023037231). The separate pinned FungleAPI source-contract run remains [52022197285](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52022197285).
 
 These checks still use package-generated references for `AmongUs.GameLibs.Steam 2026.9.29`; they do not prove byte-for-byte identity with the target Steam depot, runtime loading, in-game rendering, or multiplayer visibility. Keep the production `NWACosmetics.cs.template` callback unconfigured until a matching working sample and target runtime evidence establish the full asset-loading and registration behavior.
