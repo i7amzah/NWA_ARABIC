@@ -28,7 +28,7 @@ The pinned source now establishes the framework-side discovery path, not just th
 2. FungleAPI observes the plugin load, creates its `ModPlugin` record, and calls `ModPluginManager.Register(...)` to collect the plugin assembly's types.
 3. During `RegisterTypes()`, the manager discovers a type assignable to `ModCosmetics` and passes it to `CosmeticManager.RegisterCosmetics(type, plugin)`.
 4. `RegisterCosmetics` constructs that cosmetics class and calls `CosmeticManager.Add(...)`. The manager collects its `Skins` array into `AllSkins`.
-5. On the first-scene event, `CosmeticManager.SetCosmetics(...)` iterates `AllCosmetics` and calls `Initialize()` on each `CustomSkin`.
+5. On the first-scene event (`FirstSceneLoadEvent`), `CosmeticManager.SetCosmetics(...)` iterates `AllCosmetics` and calls `Initialize()` on each `CustomSkin`.
 6. `CustomSkin.Initialize()` creates the data/view-data objects, invokes the configuration callback, sets the preview from `IdleFrame`, and registers the view data.
 
 The same source shows that `IFungleBasePlugin.FullyLoaded()` is called after type registration, whereas cosmetic `Initialize()` is deferred to the first-scene event. This supports keeping the plugin's early `Load()` minimal and avoiding assumptions that skin data already exists inside `FullyLoaded()`.
@@ -100,7 +100,6 @@ Until these are available, the safe progress is source-contract validation and a
 - [TheBetterRoles custom-skin data model](https://github.com/D1GQ/TheBetterRoles/blob/d152c60aa6e2b25613e668dfbf8bbf78d5b8b6a1/src/Network/Configs/CustomSkinData.cs)
 - [TheBetterRoles sprite-loading helper](https://github.com/D1GQ/TheBetterRoles/blob/d152c60aa6e2b25613e668dfbf8bbf78d5b8b6a1/src/Helpers/Utils.cs)
 - [CorsacCosmetics examples tree](https://github.com/XtraCube/CorsacCosmetics/tree/master/Examples)
-
 
 ## 7. Target game-build and compile-reference alignment
 
