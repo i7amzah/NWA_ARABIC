@@ -135,6 +135,40 @@ class CosmeticExportValidationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "invalid filter type"):
                 VALIDATOR.png_info(path)
 
+    def test_duplicate_transparency_chunk_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "duplicate-trns.png"
+            ihdr = struct.pack(">IIBBBBB", 1, 1, 8, 3, 0, 0, 0)
+            chunks = (
+                png_chunk(b"IHDR", ihdr)
+                + png_chunk(b"PLTE", b"\\x00\\x00\\x00")
+                + png_chunk(b"tRNS", b"\\x80")
+                + png_chunk(b"tRNS", b"\\x40")
+                + png_chunk(b"IDAT", zlib.compress(b"\\x00\\x00"))
+                + png_chunk(b"IEND", b"")
+            )
+            path.write_bytes(VALIDATOR.PNG_SIGNATURE + chunks)
+            with self.assertRaisesRegex(ValueError, "more than one tRNS"):
+                VALIDATOR.png_info(path)
+
+    def test_grayscale_transparency_sample_must_fit_bit_depth(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bad-gray-trns.png"
+            ihdr = struct.pack(">IIBBBBB", 1, 1, 8, 0, 0, 0, 0)
+            chunks = png_chunk(b"IHDR", ihdr) + png_chunk(b"tRNS", struct.pack(">H", 256))
+            path.write_bytes(VALIDATOR.PNG_SIGNATURE + chunks)
+            with self.assertRaisesRegex(ValueError, "exceeds its bit depth"):
+                VALIDATOR.png_info(path)
+
+    def test_chunk_type_must_use_valid_ascii_letters(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bad-chunk-name.png"
+            ihdr = struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0)
+            chunks = png_chunk(b"IHDR", ihdr) + png_chunk(b"IDaT", zlib.compress(b"\\x00\\x00\\x00\\x00\\x00"))
+            path.write_bytes(VALIDATOR.PNG_SIGNATURE + chunks)
+            with self.assertRaisesRegex(ValueError, "reserved lowercase bit"):
+                VALIDATOR.png_info(path)
+
     def test_invalid_png_signature_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "bad.png"
