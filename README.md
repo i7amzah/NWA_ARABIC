@@ -29,6 +29,7 @@ This mod is not affiliated with Among Us or Innersloth LLC, and the content cont
 - `Localization/mappings/`: ربط مفاتيح NWA بمعرّفات نصوص اللعبة بعد التحقق منها.
 - `Tools/validate_string_mapping.py`: يمنع المعرّفات المخمّنة أو المكررة.
 - `Tools/validate_translation_text.py`: يفحص تطابق المتغيرات النصية وسلامة Unicode.
+- `Tests/`: اختبارات آلية لمطابقة المتغيرات، ورموز Unicode، وتحويل جرد أسماء النصوص.
 - `Docs/ARABIC-RTL-ACCEPTANCE-CHECKLIST.md`: قائمة اختبار التشكيل والاتجاه والخط والواجهات قبل اعتماد التعريب.
 - `Tools/convert_stringnameutils_dump.py`: يحوّل جرد StringNames بصيغة JSON إلى صيغة الإدخال القياسية بعد توفيره من نسخة متوافقة.
 - `Tools/build_languageadder_translation.py`: يولّد ملف ترجمة فقط من معرّفات مؤكدة وموجودة في جرد النسخة المستهدفة.
