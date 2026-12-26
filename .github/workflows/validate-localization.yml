@@ -15,6 +15,7 @@ on:
       - "Tools/validate_rtl_fixtures.py"
       - "Tools/convert_stringnameutils_dump.py"
       - "Tools/build_languageadder_translation.py"
+      - "Tools/inspect_languageadder_dump.py"
       - "Tests/**"
       - "Docs/**"
       - "README.md"
