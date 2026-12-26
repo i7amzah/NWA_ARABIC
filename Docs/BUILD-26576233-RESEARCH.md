@@ -12,20 +12,22 @@
 
 The public Steam build changed the Among Us content depot on 2026-12-02. SteamDB lists the build as 26576233 and reports changes to the Windows content depot, including Unity asset bundles. A Steam Build ID alone does not identify the game's managed API surface or prove that a particular mod loader/plugin works with it.
 
-## Framework evidence reviewed
+## Framework and cosmetic-pipeline evidence reviewed
 
 | Component | Evidence found | Conclusion for this target |
 |---|---|---|
 | BepInExPack AmongUs | A preconfigured BepInEx 6 IL2CPP package exists for Among Us. | Loader availability is not proof that this exact build is supported. |
 | Specimen | Its published supported game version is Among Us 2024.3.5; its custom cosmetics loader currently documents hats only. | Not sufficient evidence for Build 26576233 or the planned outfit/effect set. |
-| Hydra | Its v2.1.0 announcement says it added support for Among Us v19.0; later v2.3.0 release notes mention 64-bit Steam/Itch builds. | This is useful ecosystem evidence, but it is not a cosmetic SDK and does not prove support for this exact Steam Build ID. |
+| Hydra | Its v2.1.0 announcement says it added support for Among Us v19.0; later v2.3.0 release notes mention 64-bit Steam/Itch builds. | Useful ecosystem evidence, but it is not a cosmetic SDK and does not prove support for this exact Steam Build ID. |
 | AllTheRoles | Its repository README lists Among Us 19.0.0 and custom cosmetics including hats, visors and nameplates. | Evidence that some 19.0.0 mods handle those cosmetic categories; it does not establish a reusable public asset pipeline for NWA or support for full-body outfits/effects. |
+| CorsacCosmetics fork | Its README describes a client-side loader for hats, visors and nameplates, optional cosmetic bundles, and a 270×428 player-cosmetic template. | A useful candidate to inspect for asset conventions. The README's explicit supported-type list does not establish full-body outfit or effect support, and it does not confirm compatibility with Build 26576233. Do not apply its dimensions to NWA exports until the actual loader/version and target build are verified. |
+| FungleAPI | Its README advertises a broad Among Us modding API with custom cosmetics among its features. | A lead for further code-level review only; the public summary does not specify supported cosmetic slots, asset formats or Build 26576233 compatibility. |
 
 ## Required evidence before implementation/export
 
 1. A framework release explicitly supporting the exact game version represented by Build 26576233, or a reproducible compatibility test against that build.
-2. Confirmation of which exact cosmetic slots are supported. Current evidence points to hats, visors and nameplates in one 19.0.0 mod; it does not confirm full-body outfits or custom visual effects.
-3. Confirmed texture/atlas format, dimensions, alpha handling, pivots, naming and asset registration rules.
+2. Confirmation of which exact cosmetic slots are supported. Current evidence points to hats, visors and nameplates in several projects; it does not confirm the full-body NWA outfits or custom visual effects.
+3. Confirmation from the selected loader's source and examples of texture/atlas format, dimensions, alpha handling, pivots, naming and asset registration rules.
 4. A clean launch test and in-game visual test on the target build.
 5. Confirmation that the mod remains cosmetic-only and does not reveal player roles.
 
@@ -35,12 +37,13 @@ The public Steam build changed the Among Us content depot on 2026-12-02. SteamDB
 - Keep all four outfits available to every role.
 - Keep all five effects cosmetic, non-graphic and role-neutral.
 - Do not generate guessed sprite atlases or claim that SVG files can be dropped into the game.
+- Do not treat another project's image dimensions as NWA's export specification.
 - Do not bundle or redistribute Among Us game files.
 - Revisit this document when a framework publishes exact-build support or when a reproducible target-build test becomes available.
 
 ## Policy reminder
 
-Innersloth's mod policy says mods are not officially supported, game updates may break them, and released mods must include the required disclaimer and in-game mod stamp. This project must remain clearly unofficial and must not include the base game.
+Innersloth's mod policy says mods are not officially supported, game updates may break them, and released mods must include the required disclaimer and in-game mod stamp. Local-appearance-only changes are excluded from the policy's stated official-server registration requirement; this does not remove the disclaimer or stamp requirements. This project must remain clearly unofficial and must not include the base game.
 
 ## Research references
 
@@ -48,6 +51,8 @@ Innersloth's mod policy says mods are not officially supported, game updates may
 - BepInExPack AmongUs: https://thunderstore.io/c/among-us/p/BepInEx/BepInExPack_AmongUs/
 - Specimen framework: https://github.com/EnoPM/Specimen
 - AllTheRoles (19.0.0 release/cosmetic categories): https://github.com/Zeo666/AllTheRoles
+- CorsacCosmetics fork (supported categories and asset notes): https://github.com/quark365/CorsacCosmetics
+- FungleAPI: https://github.com/OBit508/FungleAPI
 - Hydra releases: https://github.com/MrDiamond64/Hydra/releases
 - Hydra v2.1.0 announcement: https://github.com/MrDiamond64/Hydra/discussions/228
 - Innersloth Mod Policy: https://www.innersloth.com/among-us-mod-policy/
