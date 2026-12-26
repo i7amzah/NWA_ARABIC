@@ -25,9 +25,17 @@ try {
     # Steam may be installed without this registry entry.
 }
 
-Add-SteamRoot -Path \${env:ProgramFiles(x86)}'\Steam'
-Add-SteamRoot -Path \${env:ProgramFiles}'\Steam'
-Add-SteamRoot -Path "$env:LOCALAPPDATA\Programs\Steam"
+$programFilesX86 = [Environment]::GetEnvironmentVariable('ProgramFiles(x86)')
+if (-not [string]::IsNullOrWhiteSpace($programFilesX86)) {
+    Add-SteamRoot -Path (Join-Path $programFilesX86 'Steam')
+}
+$programFiles = [Environment]::GetEnvironmentVariable('ProgramFiles')
+if (-not [string]::IsNullOrWhiteSpace($programFiles)) {
+    Add-SteamRoot -Path (Join-Path $programFiles 'Steam')
+}
+if (-not [string]::IsNullOrWhiteSpace($env:LOCALAPPDATA)) {
+    Add-SteamRoot -Path (Join-Path $env:LOCALAPPDATA 'Programs\Steam')
+}
 
 $knownRoots = @($SteamRoots.ToArray())
 foreach ($root in $knownRoots) {
