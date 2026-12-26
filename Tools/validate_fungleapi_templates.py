@@ -117,6 +117,14 @@ def main() -> int:
             "Reference audit must identify the exact target build.")
     require("No runtime compatibility or game-ready status is claimed" in reference_audit,
             "Reference audit must not overstate runtime readiness.")
+    require("TheBetterRoles" in reference_audit,
+            "Reference audit must retain the external custom-skin comparison source.")
+    require("not a drop-in implementation" in reference_audit,
+            "External custom-skin implementation must not be presented as directly reusable.")
+    require("not NWA asset specifications" in reference_audit,
+            "External sprite settings must not be treated as NWA asset specifications.")
+    require("does not demonstrate that it uses the pinned FungleAPI" in reference_audit,
+            "External registration code must remain clearly separated from the pinned FungleAPI contract.")
     require("Arabic in-game integration: not implemented" in guide,
             "Template guide must preserve the Arabic integration warning.")
 
