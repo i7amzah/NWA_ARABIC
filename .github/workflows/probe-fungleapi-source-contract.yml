@@ -1,0 +1,49 @@
+name: Probe pinned FungleAPI source contract
+
+on:
+  push:
+    paths:
+      - "BuildProbe/FungleApiSourceContract.csproj"
+      - "BuildProbe/FungleApiSourceContract.cs"
+      - "BuildProbe/NuGet.Config"
+      - ".github/workflows/probe-fungleapi-source-contract.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-contract:
+    runs-on: windows-latest
+    steps:
+      - name: Check out NWA Arabic
+        uses: actions/checkout@v4
+
+      - name: Check out pinned FungleAPI source
+        uses: actions/checkout@v4
+        with:
+          repository: OBit508/FungleAPI
+          ref: 95402669e0d7068b195b8e6c882bc39100d7289f
+          path: FungleAPI-source
+
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 6.0.x
+
+      - name: Restore pinned FungleAPI source
+        run: dotnet restore FungleAPI-source/FungleAPI.csproj
+
+      - name: Build pinned FungleAPI source
+        run: dotnet build FungleAPI-source/FungleAPI.csproj --configuration Release --no-restore
+
+      - name: Restore NWA compile-only source contract
+        run: dotnet restore BuildProbe/FungleApiSourceContract.csproj -p:FungleApiAssemblyPath="$env:GITHUB_WORKSPACE/FungleAPI-source/bin/Release/net6.0/FungleAPI.dll"
+
+      - name: Compile NWA registration and API contract
+        run: dotnet build BuildProbe/FungleApiSourceContract.csproj --configuration Release --no-restore -p:FungleApiAssemblyPath="$env:GITHUB_WORKSPACE/FungleAPI-source/bin/Release/net6.0/FungleAPI.dll"
+
+      - name: State probe boundary
+        run: |
+          "Source commit: 95402669e0d7068b195b8e6c882bc39100d7289f" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "This job compiles against the pinned FungleAPI source and target-era package references only. It does not launch Among Us, create runtime sprites, or verify multiplayer rendering." | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
