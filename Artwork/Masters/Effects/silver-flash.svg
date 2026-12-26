@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">NWA Silver Flash — Visual Master</title>
+<desc id="desc">Transparent silver starburst master. Static artwork only; not an animated runtime effect.</desc>
+<g fill="none" stroke="#dfe4e9" stroke-linecap="round">
+<path d="M256 38V160 M256 352V474 M38 256H160 M352 256H474 M102 102L188 188 M324 324L410 410 M410 102L324 188 M188 324L102 410" stroke-width="16"/>
+<path d="M256 125L292 220L387 256L292 292L256 387L220 292L125 256L220 220Z" fill="#aeb7c1" stroke="#f6f8fa" stroke-width="10"/>
+</g>
+</svg>
