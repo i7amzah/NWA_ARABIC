@@ -1,0 +1,11 @@
+{
+  "effects": [
+    {"id":"NWA_FX_METALLIC","name":"Silver Flash","description":"وميض فضي قصير وغير مزعج"},
+    {"id":"NWA_FX_ENERGY","name":"Light Pulse","description":"نبضة ضوئية ناعمة"},
+    {"id":"NWA_FX_SMOKE","name":"Gray Smoke","description":"سحابة رمادية كرتونية"},
+    {"id":"NWA_FX_DIGITAL","name":"Digital Dissolve","description":"تلاشي رقمي قصير"},
+    {"id":"NWA_FX_CROWN","name":"NWA Crown","description":"ظهور شعار التاج لفترة وجيزة"}
+  ],
+  "non_graphic": true,
+  "must_not_reveal_role": true
+}
