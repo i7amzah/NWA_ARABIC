@@ -25,7 +25,9 @@ This mod is not affiliated with Among Us or Innersloth LLC, and the content cont
 - `Cosmetics/Effects/`: تعريفات المؤثرات البصرية.
 - `Artwork/Concepts/`: تسعة رسومات SVG أصلية للأطقم والمؤثرات.
 - `Artwork/Masters/Outfits/`: نسخ بصرية نظيفة للأطقم الأربعة، مع الحفاظ على رسومات المفاهيم الأصلية.
-- `Docs/OUTFIT-VISUAL-MASTERS.md`: يشرح ما أزيل من لوحات العرض وما يلزم قبل تصدير ملفات اللعبة.\n- `Docs/COSMETIC-IMAGE-DIMENSION-EVIDENCE.md`: يفرّق بين مواصفات Corsac ومواصفات FungleAPI ويمنع اعتماد أبعاد غير مثبتة.
+- `Docs/OUTFIT-VISUAL-MASTERS.md`: يشرح ما أزيل من لوحات العرض وما يلزم قبل تصدير ملفات اللعبة.
+- `Docs/OUTFIT-ARTWORK-PRODUCTION-CHECKLIST.md`: حالة إنتاج الرسومات وقائمة قبول كل طقم.
+- `Docs/COSMETIC-IMAGE-DIMENSION-EVIDENCE.md`: يفرّق بين مواصفات Corsac ومواصفات FungleAPI ويمنع اعتماد أبعاد غير مثبتة.
 - `Artwork/asset-manifest.json`: سجل الأصول ومعرّفاتها ومساراتها.
 - `Tools/validate_artwork.py`: فحص سلامة الرسومات وملف الأصول.
 - `Localization/mappings/`: ربط مفاتيح NWA بمعرّفات نصوص اللعبة بعد التحقق منها.
@@ -55,7 +57,8 @@ This mod is not affiliated with Among Us or Innersloth LLC, and the content cont
 - تمت إضافة قالب نقطة دخول للمود وقالب تسجيل الأطقم في `Examples/FungleAPI/`؛ كلاهما مسودة مصدرية غير مبنية.
 - أضيفت ملاحظات تشغيل القوالب ومتطلبات الصور، ووثيقة `Docs/ARABIC-LOCALIZATION-INTEGRATION.md` التي توضح فجوة رمز اللغة `ar` واختلاف بنية JSON عن محمّل FungleAPI.
 - فحص كود FungleAPI كشف عن مسار مبدئي للأطقم الكاملة عبر `CustomSkin`؛ التقييم موثق في `Docs/FUNGLEAPI-PIPELINE-ASSESSMENT.md`، ولم يُعتمد الإطار نهائياً بعد.
-- الأصول الحالية رسومات مصدرية/مفاهيمية وليست ملفات تركيب جاهزة للعبة.\n- أبعاد صور Corsac المنشورة لا تُستخدم كإعداد تصدير لأطقم FungleAPI؛ لم تُعتمد أبعاد أو PPU أو Pivot قبل وجود عينة مطابقة للنسخة المستهدفة.
+- الأصول الحالية رسومات مصدرية/مفاهيمية وليست ملفات تركيب جاهزة للعبة.
+- أبعاد صور Corsac المنشورة لا تُستخدم كإعداد تصدير لأطقم FungleAPI؛ لم تُعتمد أبعاد أو PPU أو Pivot قبل وجود عينة مطابقة للنسخة المستهدفة.
 - أضيف تقييم لمسار لغة مخصصة عبر LanguageAdder في `Docs/CUSTOM-ARABIC-LANGUAGE-BACKEND.md`؛ لم يثبت تشكيل العربية أو RTL بعد.
 - أضيف قالب ربط لجميع مفاتيح المصدر الـ78، لكن أسماء `StringNames` بقيت فارغة عمداً حتى استخراج جرد مطابق للنسخة المستهدفة.
 - توافق إطار المود مع Steam Build ID `26576233` لم يتم التحقق منه بعد؛ لذلك لا توجد حزمة تثبيت نهائية.
