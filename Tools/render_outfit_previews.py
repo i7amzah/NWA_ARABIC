@@ -7,6 +7,7 @@ or verified Among Us runtime assets.
 from __future__ import annotations
 
 import argparse
+import struct
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,6 +18,25 @@ OUTFITS = (
     ("NWA_OUTFIT_004", "gray-edition.svg"),
 )
 PREVIEW_SIZE = 1024
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+
+
+def validate_preview_png(path: Path) -> None:
+    """Reject missing, truncated, non-PNG, or incorrectly sized preview outputs."""
+    try:
+        with path.open("rb") as stream:
+            header = stream.read(24)
+    except OSError as exc:
+        raise RuntimeError(f"Cannot read rendered preview: {path}") from exc
+
+    if len(header) != 24 or header[:8] != PNG_SIGNATURE or header[12:16] != b"IHDR":
+        raise RuntimeError(f"Renderer output is not a valid PNG header: {path}")
+
+    width, height = struct.unpack(">II", header[16:24])
+    if (width, height) != (PREVIEW_SIZE, PREVIEW_SIZE):
+        raise RuntimeError(
+            f"Preview has unexpected dimensions {width}x{height}: {path}"
+        )
 
 
 def render_previews(output_dir: Path, renderer=None) -> list[Path]:
@@ -44,6 +64,7 @@ def render_previews(output_dir: Path, renderer=None) -> list[Path]:
         )
         if not destination.is_file() or destination.stat().st_size == 0:
             raise RuntimeError(f"Renderer did not create a valid preview: {destination}")
+        validate_preview_png(destination)
         outputs.append(destination)
     return outputs
 
