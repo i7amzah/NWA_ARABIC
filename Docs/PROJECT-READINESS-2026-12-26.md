@@ -4,6 +4,10 @@
 **Target:** Among Us Steam App ID `945360`, Build ID `26576233`  
 **Repository:** `i7amzah/NWA_ARABIC`
 
+## Current release direction
+
+The current project decision is to keep the game in **English** for this phase. Arabic localization is postponed; existing Arabic catalogs and RTL fixtures remain preparation/reference material only and must not be treated as an active in-game language feature. Revisit localization after the English-first foundation is ready and the original LanguageAdder dump is available.
+
 ## Current verified progress
 
 | Area | Result | Evidence / boundary |
@@ -18,7 +22,9 @@
 
 ## Work that can proceed only with new evidence or a target game environment
 
-### Arabic runtime integration
+### Deferred: Arabic runtime integration
+
+This is not part of the current English-first phase. Keep localization files intact, but do not activate or advertise Arabic in-game support yet.
 - Obtain the unmodified English LanguageAdder `Translation.json` dump generated from the target build.
 - Record the LanguageAdder version and the actual installed Steam Build ID.
 - Review each candidate mapping against the exact English string and its UI call site.
