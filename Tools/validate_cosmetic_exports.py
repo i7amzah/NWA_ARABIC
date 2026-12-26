@@ -46,6 +46,9 @@ def png_info(path: Path) -> tuple[int, int, int]:
     seen_trns = False
     palette_entries = 0
     palette_has_alpha = False
+    palette_transparency = b""
+    transparent_gray_sample = None
+    transparent_rgb_sample = None
     compressed_image_data = bytearray()
     width = height = bit_depth = color_type = 0
 
@@ -101,6 +104,7 @@ def png_info(path: Path) -> tuple[int, int, int]:
             if color_type == 3:
                 if not seen_plte or chunk_length == 0 or chunk_length > palette_entries:
                     raise ValueError("palette PNG has an invalid tRNS chunk")
+                palette_transparency = chunk_data
                 palette_has_alpha = any(value != 255 for value in chunk_data)
             elif color_type == 0:
                 if chunk_length != 2:
@@ -108,12 +112,14 @@ def png_info(path: Path) -> tuple[int, int, int]:
                 sample = struct.unpack(">H", chunk_data)[0]
                 if bit_depth < 16 and sample >= (1 << bit_depth):
                     raise ValueError("grayscale PNG tRNS sample exceeds its bit depth")
+                transparent_gray_sample = sample
             elif color_type == 2:
                 if chunk_length != 6:
                     raise ValueError("truecolor PNG tRNS must contain 6 bytes")
                 samples = struct.unpack(">HHH", chunk_data)
                 if bit_depth < 16 and any(sample >= (1 << bit_depth) for sample in samples):
                     raise ValueError("truecolor PNG tRNS sample exceeds its bit depth")
+                transparent_rgb_sample = samples
             seen_trns = True
         elif chunk_type == b"IDAT":
             if idat_ended:
@@ -163,7 +169,7 @@ def png_info(path: Path) -> tuple[int, int, int]:
         if pass_width == 0 or pass_height == 0:
             continue
         row_bytes = (pass_width * bits_per_pixel + 7) // 8
-        scanline_layout.append((pass_height, row_bytes))
+        scanline_layout.append((pass_width, pass_height, row_bytes))
         expected_decompressed_size += pass_height * (row_bytes + 1)
 
     decompressor = zlib.decompressobj()
@@ -179,17 +185,93 @@ def png_info(path: Path) -> tuple[int, int, int]:
     if len(decoded) != expected_decompressed_size:
         raise ValueError("PNG decoded pixel data length does not match its dimensions")
 
+    def paeth_predictor(left: int, up: int, upper_left: int) -> int:
+        estimate = left + up - upper_left
+        left_distance = abs(estimate - left)
+        up_distance = abs(estimate - up)
+        upper_left_distance = abs(estimate - upper_left)
+        if left_distance <= up_distance and left_distance <= upper_left_distance:
+            return left
+        if up_distance <= upper_left_distance:
+            return up
+        return upper_left
+
+    bytes_per_pixel = max(1, (bits_per_pixel + 7) // 8)
+    bytes_per_sample = 2 if bit_depth == 16 else 1
+    has_transparency = False
     cursor = 0
-    for pass_height, row_bytes in scanline_layout:
+    for pass_width, pass_height, row_bytes in scanline_layout:
+        previous_row = bytearray(row_bytes)
         for _ in range(pass_height):
             filter_type = decoded[cursor]
+            cursor += 1
             if filter_type > 4:
                 raise ValueError(f"PNG row uses invalid filter type {filter_type}")
-            cursor += row_bytes + 1
+            row = bytearray(decoded[cursor:cursor + row_bytes])
+            cursor += row_bytes
+            for index in range(row_bytes):
+                left = row[index - bytes_per_pixel] if index >= bytes_per_pixel else 0
+                up = previous_row[index]
+                upper_left = previous_row[index - bytes_per_pixel] if index >= bytes_per_pixel else 0
+                if filter_type == 1:
+                    predictor = left
+                elif filter_type == 2:
+                    predictor = up
+                elif filter_type == 3:
+                    predictor = (left + up) // 2
+                elif filter_type == 4:
+                    predictor = paeth_predictor(left, up, upper_left)
+                else:
+                    predictor = 0
+                row[index] = (row[index] + predictor) & 0xFF
 
-    # PNG color types 4 and 6 always carry alpha; palette transparency is tRNS.
-    has_alpha = color_type in (4, 6) or (color_type == 3 and palette_has_alpha)
-    return width, height, int(has_alpha)
+            if color_type in (4, 6):
+                alpha_offset = (1 if color_type == 4 else 3) * bytes_per_sample
+                for pixel_index in range(pass_width):
+                    start = pixel_index * bytes_per_pixel + alpha_offset
+                    alpha = row[start] if bit_depth == 8 else (row[start] << 8) | row[start + 1]
+                    if alpha < ((1 << bit_depth) - 1):
+                        has_transparency = True
+                        break
+            elif color_type == 3 and palette_transparency:
+                for pixel_index in range(pass_width):
+                    bit_offset = pixel_index * bit_depth
+                    shift = 8 - bit_depth - (bit_offset % 8)
+                    palette_index = (row[bit_offset // 8] >> shift) & ((1 << bit_depth) - 1)
+                    if palette_index < len(palette_transparency) and palette_transparency[palette_index] < 255:
+                        has_transparency = True
+                        break
+            elif color_type == 0 and transparent_gray_sample is not None:
+                for pixel_index in range(pass_width):
+                    if bit_depth == 16:
+                        sample = struct.unpack(">H", row[pixel_index * 2:pixel_index * 2 + 2])[0]
+                    elif bit_depth == 8:
+                        sample = row[pixel_index]
+                    else:
+                        bit_offset = pixel_index * bit_depth
+                        shift = 8 - bit_depth - (bit_offset % 8)
+                        sample = (row[bit_offset // 8] >> shift) & ((1 << bit_depth) - 1)
+                    if sample == transparent_gray_sample:
+                        has_transparency = True
+                        break
+            elif color_type == 2 and transparent_rgb_sample is not None:
+                for pixel_index in range(pass_width):
+                    start = pixel_index * bytes_per_pixel
+                    if bit_depth == 16:
+                        samples = struct.unpack(">HHH", row[start:start + 6])
+                    else:
+                        samples = tuple(row[start:start + 3])
+                    if samples == transparent_rgb_sample:
+                        has_transparency = True
+                        break
+
+            previous_row = row
+
+    # This reports alpha/transparency support separately from actual transparent pixels.
+    has_alpha = color_type in (4, 6) or (color_type == 3 and palette_has_alpha) or (
+        color_type in (0, 2) and (transparent_gray_sample is not None or transparent_rgb_sample is not None)
+    )
+    return width, height, int(has_alpha), int(has_transparency)
 
 
 def validate() -> list[str]:
@@ -208,6 +290,8 @@ def validate() -> list[str]:
     rules = manifest.get("verified_export_rules", {})
     if rules.get("format") != "PNG" or rules.get("alpha_required") is not True:
         errors.append("export rules must specify PNG with alpha")
+    if rules.get("transparent_pixels_required") is not True:
+        errors.append("export rules must require actual transparent pixels")
     # These are intentionally unknown. Never silently substitute another
     # framework's dimensions or guessed Unity import settings.
     for key in ("width", "height", "pixels_per_unit", "pivot", "animation_layout"):
@@ -253,7 +337,7 @@ def validate() -> list[str]:
             errors.append(f"{asset_id}: runtime export must be PNG")
             continue
         try:
-            width, height, has_alpha = png_info(candidate)
+            width, height, has_alpha, has_transparency = png_info(candidate)
         except (OSError, ValueError) as exc:
             errors.append(f"{asset_id}: {exc}")
             continue
@@ -264,7 +348,9 @@ def validate() -> list[str]:
         if rules.get("height") is not None and height != rules["height"]:
             errors.append(f"{asset_id}: height does not match verified export rules")
         if rules.get("alpha_required") is True and not has_alpha:
-            errors.append(f"{asset_id}: PNG does not contain an alpha channel")
+            errors.append(f"{asset_id}: PNG does not contain alpha/transparency support")
+        if rules.get("transparent_pixels_required") is True and not has_transparency:
+            errors.append(f"{asset_id}: PNG has no actually transparent pixels")
         expected_hash = item.get("sha256")
         actual_hash = hashlib.sha256(candidate.read_bytes()).hexdigest()
         if not isinstance(expected_hash, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_hash):
