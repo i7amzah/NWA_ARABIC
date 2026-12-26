@@ -32,6 +32,7 @@ internal static class LocalizationApiCompileProbe
         => translatedText.ResetText();
 
     // Keep the IL2CPP collection type: it is not a System.Collections.Generic.IEnumerable.
+    // This exact return signature is part of the compile-time compatibility check.
     internal static Il2CppSystem.Collections.Generic.List<global::ITranslatedText> ReadActiveTexts(
         global::TranslationController controller)
         => controller.ActiveTexts;
