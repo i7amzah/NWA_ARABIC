@@ -32,6 +32,20 @@ class MasterTransparencyTests(unittest.TestCase):
             [],
         )
 
+    def test_allows_full_canvas_rect_with_zero_opacity(self):
+        self.assertEqual(
+            self.validate(
+                '<svg xmlns="http://www.w3.org/2000/svg"><rect width="512" height="512" fill="#fff" opacity="0"/></svg>'
+            ),
+            [],
+        )
+
+    def test_reports_invalid_rectangle_geometry_without_crashing(self):
+        errors = self.validate(
+            '<svg xmlns="http://www.w3.org/2000/svg"><rect width="not-a-number" height="512" fill="#fff"/></svg>'
+        )
+        self.assertTrue(any("must be numeric" in error for error in errors))
+
     def test_rejects_embedded_raster_images(self):
         errors = self.validate(
             '<svg xmlns="http://www.w3.org/2000/svg"><image href="data:image/png;base64,AAAA"/></svg>'
