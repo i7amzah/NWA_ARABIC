@@ -8,6 +8,8 @@ This plan separates work that can be completed in repository automation from wor
 
 Latest pinned FungleAPI source-contract check: [run 52022197285](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52022197285), commit `4a6d0b4570503dcfdb413ed08b5fb8e3ce338a4e` — **success**. This is a compile/source-contract check only, not an in-game load test.
 
+Latest repository validation: [run 52022656092](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52022656092) — **success**. Package-only metadata inspection was previously verified in [run 51986223638](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51986223638), with 121 assemblies scanned and metadata-only output.
+
 ## 1. Repository validation
 
 Status: **automated checks passing**
@@ -20,7 +22,7 @@ Status: **automated checks passing**
 - FungleAPI template safety checks.
 - Python unit tests.
 
-Latest confirmed validation run: GitHub Actions run [52022314959](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52022314959) for commit `7ab4a2641d4065a8446e2adbbe50971ffdb2e0d4`, conclusion **success**. The preview-rendering tests validate the generated PNG signature and exact 1024 × 1024 output dimensions in addition to checking that outputs stay in the requested output directory.
+Latest confirmed validation run: GitHub Actions run [52022656092](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52022656092), conclusion **success**. The preview-rendering tests validate the generated PNG signature and exact 1024 × 1024 output dimensions in addition to checking that outputs stay in the requested output directory.
 
 ## 2. Translation mapping (deferred)
 
@@ -65,6 +67,8 @@ All four must remain role-neutral. The current export manifest records each runt
 
 Required work:
 1. Verify the exact framework release and identity of its game references against Build ID `26576233`. The `2026.9.29` package label matches a third-party manifest's game-version label for this build, but this does not prove exact depot assembly identity or runtime compatibility.
+
+   Package metadata inspection and compile-only property checks are complete; the remaining gap is independent verification against the actual target Steam depot and runtime.
 2. Confirm supported cosmetic types and the exact sprite/animation contract from a matching working example.
 3. Export transparent PNG assets only after those requirements are evidenced.
 4. Record dimensions, alpha, pivot, animation layout, and SHA-256 for each export.
