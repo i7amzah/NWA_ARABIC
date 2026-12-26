@@ -1,0 +1,32 @@
+// TEMPLATE ONLY — not a compiled plugin.
+// This entry point follows the public FungleAPI README and sample plugin.
+// Confirm the exact framework/game versions and add the matching references
+// before creating a buildable project.
+
+using BepInEx;
+using BepInEx.Unity.IL2CPP;
+using FungleAPI.Api;
+using FungleAPI.PluginLoading;
+
+namespace NWAArabic
+{
+    [BepInProcess("Among Us.exe")]
+    [BepInPlugin("i7amzah.nwa.arabic", "NWA Arabic", "0.1.0")]
+    [BepInDependency(FungleApiPlugin.ModId)]
+    public sealed class NWAArabicPlugin : BasePlugin, IFungleBasePlugin
+    {
+        public static ModPlugin Plugin => FunglePlugin<NWAArabicPlugin>.Plugin;
+
+        public override void Load()
+        {
+            // Keep early initialization minimal. FungleAPI recommends using
+            // FullyLoaded() for work that depends on its registered systems.
+            Log.LogInfo("NWA Arabic plugin entry point loaded.");
+        }
+
+        public void FullyLoaded()
+        {
+            Log.LogInfo("NWA Arabic: FungleAPI registration completed.");
+        }
+    }
+}
