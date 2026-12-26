@@ -12,7 +12,7 @@ The current project decision is to keep the game in **English** for this phase. 
 
 | Area | Result | Evidence / boundary |
 |---|---|---|
-| Localization, artwork, and FungleAPI template validation | Passed | [Workflow 52025437785](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52025437785). Includes guards for the instance-owned cached `RegisteredSkins` array, consistent getter/setter, bounded FungleAPI ecosystem-example audit, and FungleAPI template safety; repository/source checks only. |
+| Localization, artwork, and FungleAPI template validation | Passed | [Workflow 52025437785](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52025437785) covers the broader source/template checks. The expanded artwork workflow [52027117738](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52027117738) also passed all nine steps, including SVG/master validation, preview references, export manifest, PNG tests, transparency tests, and outfit-catalog/role-neutral tests. Repository/source checks only. |
 | Pinned FungleAPI source build | Passed | [Workflow 51998193625](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51998193625). Upstream source restored and built. |
 | NWA FungleAPI registration/API contract | Passed | [Run 52022197285](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52022197285), commit `4a6d0b4570503dcfdb413ed08b5fb8e3ce338a4e`. Compile-only contract; it is not loaded by Among Us. The pinned source registration lifecycle is traced in `Docs/FUNGLEAPI-CUSTOM-SKIN-REFERENCE-AUDIT.md`. |
 | Steam package and metadata probe | Passed | [Workflow 51986223638](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51986223638). Metadata/package evidence only. |
