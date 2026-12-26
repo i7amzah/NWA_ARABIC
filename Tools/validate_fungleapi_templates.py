@@ -70,6 +70,12 @@ def main() -> int:
             "Template guide must clearly state that these files are not compiled.")
     require("Build 26576233 compatibility: unverified" in guide,
             "Template guide must preserve the target-build compatibility warning.")
+    require("Deferred sprite queue timing" in guide,
+            "Template guide must document when the LateAsset queue is consumed.")
+    require("clears the queue" in guide and "returns null" in guide,
+            "Template guide must preserve queue-clear and nullable LateSprite behavior.")
+    require("source.Asset can be null" in cosmetics,
+            "Cosmetics callback must preserve the nullable LateSprite warning.")
     require("Arabic in-game integration: not implemented" in guide,
             "Template guide must preserve the Arabic integration warning.")
 
