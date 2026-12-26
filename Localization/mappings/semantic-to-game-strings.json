@@ -322,6 +322,38 @@
     "error.try_again": {
       "game_string_name": null,
       "review_status": "unverified"
+    },
+    "lobby.available": {
+      "game_string_name": "AvailableGamesLabel",
+      "review_status": "verified"
+    },
+    "settings.data": {
+      "game_string_name": "SettingsData",
+      "review_status": "verified"
+    },
+    "settings.on": {
+      "game_string_name": "SettingsOn",
+      "review_status": "verified"
+    },
+    "settings.off": {
+      "game_string_name": "SettingsOff",
+      "review_status": "verified"
+    },
+    "game.settings": {
+      "game_string_name": "GameSettings",
+      "review_status": "verified"
+    },
+    "game.recommended_settings": {
+      "game_string_name": "GameRecommendedSettings",
+      "review_status": "verified"
+    },
+    "game.custom_settings": {
+      "game_string_name": "GameCustomSettings",
+      "review_status": "verified"
+    },
+    "common.return_to_game": {
+      "game_string_name": "ReturnToGame",
+      "review_status": "verified"
     }
   }
 }
