@@ -1,5 +1,6 @@
 // Compile-only API contract for Steam Build ID 26576233 and the pinned FungleAPI source snapshot.
 // Never loaded by Among Us; compilation does not establish runtime or multiplayer compatibility.
+using System;
 using BepInEx;
 using BepInEx.Unity.IL2CPP;
 using FungleAPI.Api;
@@ -39,7 +40,11 @@ public sealed class ContractCosmetics : ModCosmetics
     }
 
     private static LateSprite MakeLateSprite(string embeddedResourceName, float verifiedPixelsPerUnit)
-        => new(embeddedResourceName, verifiedPixelsPerUnit);
+    {
+        if (verifiedPixelsPerUnit <= 0f)
+            throw new ArgumentOutOfRangeException(nameof(verifiedPixelsPerUnit), "PPU must come from a verified reference asset.");
+        return new LateSprite(embeddedResourceName, verifiedPixelsPerUnit);
+    }
 
     private static Sprite ReadIdleFrame(SkinViewData view) => view.IdleFrame;
     private static void WriteIdleFrame(SkinViewData view, Sprite sprite) => view.IdleFrame = sprite;
