@@ -213,3 +213,27 @@ The complete validation run for the partial data export passed:
 
 The next technical gate is a source-string inventory produced by LanguageAdder/StringNamesUtils from the exact target game build, followed by checking the actual display values and call sites. The metadata-only enum list is sufficient to confirm identifier presence, but not sufficient to promote candidate mappings. Runtime Arabic shaping and RTL remain separate gates.
 
+
+### LanguageAdder dump inspection workflow
+
+The upstream LanguageAdder implementation was reviewed. Its example-file generator iterates all `StringNames` values and calls `TranslationController.Instance.GetString(stringName)`, then writes the resulting English values to the generated example JSON. This is the missing evidence needed to compare our semantic mappings with actual game-provided English strings.
+
+References:
+- LanguageAdder release v1.4.4: https://github.com/ModLaboratory/LanguageAdder/releases/tag/v1.4.4
+- Release notes identify the x64 Steam line beginning with Among Us v19.0 / v2026.9.29.
+- Generator implementation: https://github.com/ModLaboratory/LanguageAdder/blob/main/sources/LanguageManager.cs
+- The F1 example-generation behavior is also described in the upstream README.
+
+A new offline inspector is available:
+`Tools/inspect_languageadder_dump.py`
+
+It accepts an English LanguageAdder dump, the explicit target Build ID confirmation, and emits a JSON review report. It compares observed game English text against our canonical English semantic catalog, but **never promotes mappings automatically**. Even exact text matches still require review of the UI call site and context. The dump itself does not contain a trustworthy Build ID, so the command-line build confirmation is an operator assertion, not independent provenance.
+
+Example command, once a verified dump exists:
+
+```bash
+python Tools/inspect_languageadder_dump.py --inventory /path/to/Translation.json --target-build-id 26576233 --output Docs/languageadder-dump-review.json
+```
+
+Important limitation: this repository has no exact-build LanguageAdder dump yet. The upstream release documentation indicates how to generate one in-game; it cannot be recreated faithfully from the enum-name inventory alone. The upstream source project's current project file references an older game-library package, so the release binary's stated x64 compatibility and the source project's package version are kept as separate evidence. No game installation, F1 dump, runtime language selection, or RTL rendering is claimed here.
+
