@@ -42,10 +42,16 @@ Pinned source permalinks:
 - [ModCosmetics.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/ModCosmetics.cs)
 - [CosmeticManager.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/CosmeticManager.cs)
 - [AssetLoader.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Assets/AssetLoader.cs)
+- [LateSprite.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Assets/Late/LateSprite.cs)
+- [LateAsset.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Assets/Late/LateAsset.cs)
 
 This is useful evidence about the current helper implementation, not proof that the current master branch matches the target game build.
 
-## 3. What this does and does not settle
+## 3. Concrete example availability
+
+A code search of the pinned public FungleAPI snapshot for a concrete `new CustomSkin(...)` registration did not return a complete working mod implementation. The inspected framework files define the constructor and registration pipeline, but do not show a full, verified NWA-like skin configuration with all required `SkinViewData` fields. This is a bounded search result, not proof that no external example exists. No external example has been promoted into the template because its framework/game version would first need to match the target.
+
+## 4. What this does and does not settle
 
 | Property | Source-level finding | NWA decision |
 |---|---|---|
@@ -58,7 +64,7 @@ This is useful evidence about the current helper implementation, not proof that 
 | Animation | No required frame layout established by the inspected skin class | Keep unset |
 | Build compatibility | Not established by reading master source | Unverified |
 
-## 4. Next evidence gate
+## 5. Next evidence gate
 
 Before exporting final runtime images or writing a compiled plugin:
 
@@ -69,6 +75,6 @@ Before exporting final runtime images or writing a compiled plugin:
 - Keep all four NWA outfits role-neutral and cosmetic-only.
 - Do not include proprietary Among Us assets or binaries in this repository.
 
-## 5. Scope boundary
+## 6. Scope boundary
 
 This audit concerns cosmetic outfit registration only. It does not implement gameplay changes, role logic, or weapon/attack effects. The four NWA source designs remain separate from NWA • IMPOSTOR.
