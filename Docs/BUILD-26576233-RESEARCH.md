@@ -36,6 +36,12 @@ This distinction matters when comparing third-party package versions with the ta
 
 Therefore the next required discovery is not to guess a TextMeshPro dependency. It is to obtain reliable target-build assembly/type evidence and identify the actual text component at the menu, lobby, meeting, results, and input-field call sites.
 
+## Package-only CI build route
+
+A separate public IL2CPP mod project documents a Steam target that restores `AmongUs.GameLibs.Steam 2026.9.29`, generates Steam interop references through `BepInEx.IL2CPP.MSBuild`, and compiles without a local Steam installation. Its Steam project file is pinned in [Docs/STEAM-PACKAGE-ONLY-BUILD-PROBE.md](STEAM-PACKAGE-ONLY-BUILD-PROBE.md).
+
+This is useful because it offers a way to investigate package-level type metadata in CI without asking the user to install the game. It is not yet an NWA build result, and it does not prove the package metadata matches the exact target depot. The next step is an isolated NWA CI probe; the production skin callback remains untouched.
+
 ## GameLibs package-version cross-check
 
 A third-party public mod deployment manifest maps the exact Windows depot manifest and Steam Build ID under review to the game version label `2026.9.29`:
