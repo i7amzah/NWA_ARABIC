@@ -18,7 +18,7 @@ Status: **automated checks passing**
 - FungleAPI template safety checks.
 - Python unit tests.
 
-Latest confirmed validation run before this document: GitHub Actions run `51992933311`, job conclusion `success`; all listed steps completed successfully.
+Latest confirmed validation run: GitHub Actions run `51993943237` for commit `89ecb967d5a1f7a001d4b5bf9ef4112e6b2a5604`, conclusion `success`. The preview-rendering tests now validate the generated PNG signature and exact 1024 × 1024 output dimensions in addition to checking that outputs stay in the requested output directory.
 
 ## 2. Translation mapping
 
