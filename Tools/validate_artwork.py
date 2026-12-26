@@ -137,10 +137,10 @@ def validate_manifest() -> list[str]:
     return errors
 
 
-def validate_outfit_catalog() -> list[str]:
+def validate_outfit_catalog(catalog_path: Path | None = None, manifest_path: Path | None = None) -> list[str]:
     """Keep the public outfit catalog aligned with the artwork manifest."""
-    catalog_path = ROOT / "Cosmetics" / "Outfits" / "outfits.json"
-    manifest_path = ROOT / "Artwork" / "asset-manifest.json"
+    catalog_path = catalog_path or (ROOT / "Cosmetics" / "Outfits" / "outfits.json")
+    manifest_path = manifest_path or (ROOT / "Artwork" / "asset-manifest.json")
     try:
         catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
