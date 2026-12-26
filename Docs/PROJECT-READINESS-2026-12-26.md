@@ -1,6 +1,6 @@
 # NWA Arabic — Project Readiness
 
-**Recorded:** 2026-12-27 (refreshed after workflow 52023231360)  
+**Recorded:** 2026-12-27 (refreshed after workflow 52024200678)  
 **Target:** Among Us Steam App ID `945360`, Build ID `26576233`  
 **Repository:** `i7amzah/NWA_ARABIC`
 
@@ -12,9 +12,9 @@ The current project decision is to keep the game in **English** for this phase. 
 
 | Area | Result | Evidence / boundary |
 |---|---|---|
-| Localization and artwork automated validation | Passed | [Workflow 52023231360](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52023231360). Latest repository validation including RTL adapter contract compilation; source/catalog/manifest/fixture checks only. |
+| Localization, artwork, and FungleAPI template validation | Passed | [Workflow 52024200678](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52024200678). Includes the FungleAPI template safety validator; repository/source checks only. |
 | Pinned FungleAPI source build | Passed | [Workflow 51998193625](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51998193625). Upstream source restored and built. |
-| NWA FungleAPI registration/API contract | Passed | [Latest run 52022197285](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52022197285), commit `4a6d0b4570503dcfdb413ed08b5fb8e3ce338a4e`. Compile-only contract; it is not loaded by Among Us. |
+| NWA FungleAPI registration/API contract | Passed | [Run 52022197285](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52022197285), commit `4a6d0b4570503dcfdb413ed08b5fb8e3ce338a4e`. Compile-only contract; it is not loaded by Among Us. The pinned source registration lifecycle is now traced in `Docs/FUNGLEAPI-CUSTOM-SKIN-REFERENCE-AUDIT.md`. |
 | Steam package and metadata probe | Passed | [Workflow 51986223638](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51986223638). Metadata/package evidence only. |
 | Outfit/effect visual masters | Present | Four outfit masters and five effect concepts in SVG. They are not game-ready sprites. |
 | Localization source catalog | Present | 86 bilingual keys; mapping statuses remain split into verified, candidate, and unverified. |
