@@ -69,3 +69,7 @@ The FungleAPI repository includes a GNU GPL-3.0 license. Before selecting it as 
 - `RoleEffectAnimationPatch.cs`: https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/Patches/RoleEffectAnimationPatch.cs
 - `FungleAPI.csproj`: https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/FungleAPI.csproj
 - Innersloth mod policy: https://www.innersloth.com/among-us-mod-policy/
+
+## Asset loading follow-up
+
+The pinned source-level behavior of embedded image loading, `LateSprite` lazy resolution, and `CustomSkin.Initialize()` is recorded separately in [FungleAPI Asset Loading Contract](FUNGLEAPI-ASSET-LOADING-CONTRACT.md). That audit documents implementation details only; it does not approve runtime image settings or establish target-build runtime compatibility.
