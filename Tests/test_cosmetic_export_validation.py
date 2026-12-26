@@ -68,6 +68,42 @@ class CosmeticExportValidationTests(unittest.TestCase):
             path.write_bytes(make_png(2, 2, 3, palette_alpha=b"\x80"))
             self.assertEqual(VALIDATOR.png_info(path), (2, 2, 1, 1))
 
+    def test_transparent_pixels_are_detected_after_each_png_filter(self):
+        with tempfile.TemporaryDirectory() as directory:
+            ihdr = struct.pack(">IIBBBBB", 2, 2, 8, 6, 0, 0, 0)
+            previous = bytes(8)
+            current = b"\\x00\\x00\\x00\\xff\\x00\\x00\\x00\\x00"
+            for filter_type in range(5):
+                encoded = bytearray()
+                for index, value in enumerate(current):
+                    left = current[index - 4] if index >= 4 else 0
+                    up = previous[index]
+                    upper_left = previous[index - 4] if index >= 4 else 0
+                    if filter_type == 0:
+                        predictor = 0
+                    elif filter_type == 1:
+                        predictor = left
+                    elif filter_type == 2:
+                        predictor = up
+                    elif filter_type == 3:
+                        predictor = (left + up) // 2
+                    else:
+                        estimate = left + up - upper_left
+                        distances = (abs(estimate - left), abs(estimate - up), abs(estimate - upper_left))
+                        predictor = (left, up, upper_left)[distances.index(min(distances))]
+                    encoded.append((value - predictor) & 0xFF)
+                raw = b"\\x00" + previous + bytes([filter_type]) + bytes(encoded)
+                content = (
+                    VALIDATOR.PNG_SIGNATURE
+                    + png_chunk(b"IHDR", ihdr)
+                    + png_chunk(b"IDAT", zlib.compress(raw))
+                    + png_chunk(b"IEND", b"")
+                )
+                path = Path(directory) / f"filter-{filter_type}.png"
+                path.write_bytes(content)
+                with self.subTest(filter_type=filter_type):
+                    self.assertEqual(VALIDATOR.png_info(path), (2, 2, 1, 1))
+
     def test_opaque_rgba_png_has_alpha_channel_but_no_transparent_pixels(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "opaque-rgba.png"
