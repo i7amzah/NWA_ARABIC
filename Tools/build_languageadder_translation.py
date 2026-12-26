@@ -41,6 +41,10 @@ def main() -> int:
     if set(ar) != set(en):
         print("ERROR: Arabic and English source catalogs have different keys.")
         return 2
+    target = mapping.get("target")
+    if not isinstance(target, dict) or target.get("steam_app_id") != 945360 or str(target.get("steam_build_id")) != "26576233":
+        print("ERROR: mapping target must explicitly match Steam App 945360 / Build 26576233.")
+        return 2
     entries = mapping.get("mappings")
     if not isinstance(entries, dict) or set(entries) != set(ar):
         print("ERROR: mapping keys must exactly match the source catalog.")
@@ -57,7 +61,13 @@ def main() -> int:
 
     for semantic_id, source_value in ar.items():
         record = entries[semantic_id]
-        game_name = record.get("game_string_name") if isinstance(record, dict) else None
+        if not isinstance(record, dict):
+            errors.append(f"{semantic_id}: mapping record must be an object")
+            continue
+        game_name = record.get("game_string_name")
+        if game_name and record.get("review_status") != "verified":
+            errors.append(f"{semantic_id}: populated mapping must have review_status='verified'")
+            continue
         if not game_name:
             unmapped.append(semantic_id)
             continue
