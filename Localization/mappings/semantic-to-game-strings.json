@@ -5,11 +5,11 @@
     "steam_app_id": 945360,
     "steam_build_id": "26576233"
   },
-  "status": "unmapped_scaffold",
+  "status": "partially_mapped_verified_identifier_subset",
   "source_catalog": "Localization/ar/strings.json",
   "reference_catalog": "Localization/en/strings.json",
-  "game_string_inventory": null,
-  "note": "Every game_string_name is null until confirmed against the exact target-build StringNames inventory. Do not guess identifiers.",
+  "game_string_inventory": "BuildProbe metadata output from workflow 51985415192 (filtered StringNames subset)",
+  "note": "Non-null identifiers were observed exactly in the target package StringNames enum and mapped to semantically matching source keys. Null entries remain unverified. Dynamic/parameterized strings are not mapped until placeholder and formatting behavior is inspected.",
   "mappings": {
     "menu.play": {
       "game_string_name": null,
@@ -36,8 +36,8 @@
       "review_status": "unverified"
     },
     "menu.leave": {
-      "game_string_name": null,
-      "review_status": "unverified"
+      "game_string_name": "LeaveGame",
+      "review_status": "verified"
     },
     "menu.account": {
       "game_string_name": null,
@@ -76,8 +76,8 @@
       "review_status": "unverified"
     },
     "common.apply": {
-      "game_string_name": null,
-      "review_status": "unverified"
+      "game_string_name": "SettingsApply",
+      "review_status": "verified"
     },
     "common.search": {
       "game_string_name": null,
@@ -88,12 +88,12 @@
       "review_status": "unverified"
     },
     "lobby.create": {
-      "game_string_name": null,
-      "review_status": "unverified"
+      "game_string_name": "CreateGameButton",
+      "review_status": "verified"
     },
     "lobby.find": {
-      "game_string_name": null,
-      "review_status": "unverified"
+      "game_string_name": "FindGameButton",
+      "review_status": "verified"
     },
     "lobby.private": {
       "game_string_name": null,
@@ -140,32 +140,32 @@
       "review_status": "unverified"
     },
     "settings.general": {
-      "game_string_name": null,
-      "review_status": "unverified"
+      "game_string_name": "SettingsGeneral",
+      "review_status": "verified"
     },
     "settings.graphics": {
-      "game_string_name": null,
-      "review_status": "unverified"
+      "game_string_name": "SettingsGraphics",
+      "review_status": "verified"
     },
     "settings.audio": {
-      "game_string_name": null,
-      "review_status": "unverified"
+      "game_string_name": "SettingsSound",
+      "review_status": "verified"
     },
     "settings.language": {
-      "game_string_name": null,
-      "review_status": "unverified"
+      "game_string_name": "SettingsLanguage",
+      "review_status": "verified"
     },
     "settings.controls": {
-      "game_string_name": null,
-      "review_status": "unverified"
+      "game_string_name": "SettingsControls",
+      "review_status": "verified"
     },
     "settings.accessibility": {
       "game_string_name": null,
       "review_status": "unverified"
     },
     "settings.fullscreen": {
-      "game_string_name": null,
-      "review_status": "unverified"
+      "game_string_name": "SettingsFullscreen",
+      "review_status": "verified"
     },
     "settings.vsync": {
       "game_string_name": null,
@@ -176,28 +176,28 @@
       "review_status": "unverified"
     },
     "settings.music": {
-      "game_string_name": null,
-      "review_status": "unverified"
+      "game_string_name": "SettingsMusic",
+      "review_status": "verified"
     },
     "settings.effects": {
-      "game_string_name": null,
-      "review_status": "unverified"
+      "game_string_name": "SettingsSFX",
+      "review_status": "verified"
     },
     "customize.color": {
-      "game_string_name": null,
-      "review_status": "unverified"
+      "game_string_name": "PlayerColor",
+      "review_status": "verified"
     },
     "customize.hat": {
-      "game_string_name": null,
-      "review_status": "unverified"
+      "game_string_name": "PlayerHat",
+      "review_status": "verified"
     },
     "customize.skin": {
-      "game_string_name": null,
-      "review_status": "unverified"
+      "game_string_name": "PlayerSkin",
+      "review_status": "verified"
     },
     "customize.pet": {
-      "game_string_name": null,
-      "review_status": "unverified"
+      "game_string_name": "PlayerPet",
+      "review_status": "verified"
     },
     "customize.nameplate": {
       "game_string_name": null,
@@ -268,12 +268,12 @@
       "review_status": "unverified"
     },
     "game.crew": {
-      "game_string_name": null,
-      "review_status": "unverified"
+      "game_string_name": "Crewmate",
+      "review_status": "verified"
     },
     "game.impostor": {
-      "game_string_name": null,
-      "review_status": "unverified"
+      "game_string_name": "Impostor",
+      "review_status": "verified"
     },
     "game.ghost": {
       "game_string_name": null,
