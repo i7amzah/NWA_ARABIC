@@ -1,10 +1,12 @@
 # NWA Arabic — Remaining Work Execution Plan
 
 **Target:** Among Us Steam App ID `945360`, Build ID `26576233`  
-**Last reviewed:** 2026-12-26  
+**Last reviewed:** 2026-12-27  
 **Overall status:** In progress; not a game-ready release.
 
-This plan separates work that can be completed in repository automation from work that requires verified target-build evidence or an actual game runtime. A green CI run proves repository checks pass; it does not prove that the mod works inside Among Us.
+This plan separates work that can be completed in repository automation from work that requires verified target-build evidence or an actual game runtime. The current phase is English-first; Arabic localization/RTL is deferred and is not a blocker for English-only progress. A green CI run proves repository checks pass; it does not prove that the mod works inside Among Us.
+
+Latest pinned FungleAPI source-contract check: [run 52012914204](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52012914204), commit `660151c178e0a0288fca4214563df16a703f7410` — **success**. This is a compile/source-contract check only, not an in-game load test.
 
 ## 1. Repository validation
 
@@ -20,9 +22,9 @@ Status: **automated checks passing**
 
 Latest confirmed validation run: GitHub Actions run `51993943237` for commit `89ecb967d5a1f7a001d4b5bf9ef4112e6b2a5604`, conclusion `success`. The preview-rendering tests now validate the generated PNG signature and exact 1024 × 1024 output dimensions in addition to checking that outputs stay in the requested output directory.
 
-## 2. Translation mapping
+## 2. Translation mapping (deferred)
 
-Status: **partial; do not promote candidates automatically**
+Status: **paused for the English-first phase; do not promote candidates automatically**
 
 The mapping catalog contains 86 semantic entries. The current reviewed distribution is 26 `verified`, 35 `candidate`, and 25 `unverified`.
 
@@ -35,9 +37,9 @@ Next actions:
 
 A matching enum identifier alone is not proof of the displayed source string or runtime coverage.
 
-## 3. Arabic runtime and RTL
+## 3. Arabic runtime and RTL (deferred)
 
-Status: **not implemented/visually verified in target game**
+Status: **not implemented/visually verified in target game; intentionally out of scope for the current English-first phase**
 
 Required work:
 1. Verify the exact target-build text component and patch point.
