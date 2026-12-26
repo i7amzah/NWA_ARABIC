@@ -89,13 +89,16 @@ Until these are available, the safe progress is source-contract validation and a
 
 ## 7. Target game-build and compile-reference alignment
 
-A further version gap was confirmed during the follow-up review:
+A remaining game-reference identity question was clarified during the follow-up review:
 
 - The NWA compile probes currently reference `AmongUs.GameLibs.Steam` version `2026.9.29`.
 - The public Steam branch for Among Us Build ID `26576233` was updated on 2 December 2026.
 - The referenced NuGet package listing identifies version `2026.9.29` as updated on 29 September 2026.
+- A separate third-party deployment manifest maps Build ID `26576233` to game-version label `2026.9.29`.
 
-Therefore, the successful source-contract workflow is **not** a compile against verified game libraries for Build ID `26576233`. It proves only that the pinned FungleAPI source and NWA contract compile together using the currently pinned 2026.9.29 package references. The package/build alignment remains unverified.
+The matching version label is useful corroboration; the later SteamDB update timestamp alone does **not** prove that the package is for a different game version. However, the label match still does not prove that the package's generated assemblies and IL2CPP references are identical to those from the target Steam depot, or that the pinned FungleAPI source was tested in that exact runtime.
+
+Therefore, the successful source-contract workflow is **not** a compile against independently verified target-depot assemblies for Build ID `26576233`. It proves only that the pinned FungleAPI source and NWA contract compile together using the pinned `2026.9.29` package references. Exact package/depot identity and runtime compatibility remain unverified.
 
 Do not change the package version by guessing. Before treating the compile probe as target-build evidence, identify a package or locally obtained, legitimately installed game reference set that is demonstrably built from Build ID `26576233`, update the probe references deliberately, and rerun the compile contract. Runtime and multiplayer checks remain separate.
 
