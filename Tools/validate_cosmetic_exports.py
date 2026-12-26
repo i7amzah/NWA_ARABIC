@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the NWA cosmetic export manifest and any declared PNG exports.
+"""Validate the NWA cosmetic export manifest and declared PNG exports.
 
 Uses only the Python standard library. Unknown game-specific dimensions remain
 unset until verified against the target framework/build.
@@ -11,6 +11,7 @@ import json
 import re
 import struct
 import sys
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,19 +21,108 @@ EXPECTED_IDS = {
     "NWA_OUTFIT_003", "NWA_OUTFIT_004",
 }
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+LEGAL_BIT_DEPTHS = {
+    0: {1, 2, 4, 8, 16},
+    2: {8, 16},
+    3: {1, 2, 4, 8},
+    4: {8, 16},
+    6: {8, 16},
+}
 
 
 def png_info(path: Path) -> tuple[int, int, int]:
+    """Parse and checksum a complete PNG; return width, height, alpha flag."""
     data = path.read_bytes()
-    if len(data) < 29 or data[:8] != PNG_SIGNATURE:
-        raise ValueError("not a valid PNG header")
-    if data[12:16] != b"IHDR":
-        raise ValueError("PNG is missing its IHDR chunk")
-    width, height, bit_depth, color_type = struct.unpack(">IIBB", data[16:26])
-    if width <= 0 or height <= 0:
-        raise ValueError("PNG dimensions must be positive")
-    # PNG color types 4 and 6 contain alpha; palette PNG (3) may use tRNS.
-    has_alpha = color_type in (4, 6) or (color_type == 3 and b"tRNS" in data)
+    if len(data) < 8 or data[:8] != PNG_SIGNATURE:
+        raise ValueError("not a PNG file")
+
+    offset = 8
+    chunk_index = 0
+    seen_ihdr = False
+    seen_idat = False
+    idat_ended = False
+    seen_iend = False
+    seen_plte = False
+    palette_has_alpha = False
+    width = height = bit_depth = color_type = 0
+
+    while offset < len(data):
+        if len(data) - offset < 12:
+            raise ValueError("truncated PNG chunk")
+        chunk_length = struct.unpack(">I", data[offset:offset + 4])[0]
+        chunk_type = data[offset + 4:offset + 8]
+        chunk_end = offset + 12 + chunk_length
+        if chunk_end > len(data):
+            raise ValueError("truncated PNG chunk data")
+        chunk_data = data[offset + 8:offset + 8 + chunk_length]
+        stored_crc = struct.unpack(">I", data[offset + 8 + chunk_length:chunk_end])[0]
+        actual_crc = zlib.crc32(chunk_type + chunk_data) & 0xFFFFFFFF
+        if stored_crc != actual_crc:
+            raise ValueError(f"PNG {chunk_type.decode('ascii', 'replace')} CRC mismatch")
+
+        if chunk_index == 0:
+            if chunk_type != b"IHDR" or chunk_length != 13:
+                raise ValueError("PNG must begin with a 13-byte IHDR chunk")
+            width, height, bit_depth, color_type, compression, filtering, interlace = struct.unpack(
+                ">IIBBBBB", chunk_data
+            )
+            if width <= 0 or height <= 0:
+                raise ValueError("PNG dimensions must be positive")
+            if color_type not in LEGAL_BIT_DEPTHS or bit_depth not in LEGAL_BIT_DEPTHS[color_type]:
+                raise ValueError("PNG has an invalid color type / bit depth combination")
+            if compression != 0 or filtering != 0 or interlace not in (0, 1):
+                raise ValueError("PNG uses unsupported or invalid IHDR method values")
+            seen_ihdr = True
+        elif chunk_type == b"IHDR":
+            raise ValueError("PNG contains more than one IHDR chunk")
+        elif chunk_type == b"PLTE":
+            if seen_plte or seen_idat or chunk_length == 0 or chunk_length % 3 or chunk_length > 768:
+                raise ValueError("PNG has an invalid PLTE chunk")
+            if color_type in (0, 4):
+                raise ValueError("grayscale PNG must not contain PLTE")
+            seen_plte = True
+        elif chunk_type == b"tRNS":
+            if seen_idat or color_type in (4, 6):
+                raise ValueError("PNG has an invalid tRNS placement or color type")
+            if color_type == 3:
+                if not seen_plte or chunk_length == 0 or chunk_length > chunk_length:
+                    raise ValueError("palette PNG has an invalid tRNS chunk")
+                palette_has_alpha = any(value != 255 for value in chunk_data)
+            elif color_type == 0 and chunk_length != 2:
+                raise ValueError("grayscale PNG tRNS must contain 2 bytes")
+            elif color_type == 2 and chunk_length != 6:
+                raise ValueError("truecolor PNG tRNS must contain 6 bytes")
+        elif chunk_type == b"IDAT":
+            if idat_ended:
+                raise ValueError("PNG IDAT chunks must be consecutive")
+            if color_type == 3 and not seen_plte:
+                raise ValueError("palette PNG is missing PLTE before IDAT")
+            seen_idat = True
+        elif chunk_type == b"IEND":
+            if chunk_length != 0 or not seen_idat:
+                raise ValueError("PNG has an invalid IEND or is missing IDAT")
+            seen_iend = True
+            offset = chunk_end
+            if offset != len(data):
+                raise ValueError("PNG contains data after IEND")
+            break
+        else:
+            if seen_idat:
+                idat_ended = True
+            # Unknown critical chunks (uppercase first byte) are not safe to ignore.
+            if chunk_type[0] & 0x20 == 0 and chunk_type not in (b"PLTE",):
+                raise ValueError(f"PNG contains unknown critical chunk {chunk_type!r}")
+
+        if seen_idat and chunk_type != b"IDAT":
+            idat_ended = True
+        offset = chunk_end
+        chunk_index += 1
+
+    if not (seen_ihdr and seen_idat and seen_iend):
+        raise ValueError("PNG is incomplete: required IHDR, IDAT, or IEND chunk missing")
+
+    # PNG color types 4 and 6 always carry alpha; palette transparency is tRNS.
+    has_alpha = color_type in (4, 6) or (color_type == 3 and palette_has_alpha)
     return width, height, int(has_alpha)
 
 
