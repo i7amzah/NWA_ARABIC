@@ -14,7 +14,7 @@ The inspected `SkinViewData` definition exposes these relevant members:
 - `IdleFrame`: the ordinary player skin sprite.
 - `EjectFrame`: the sprite used for the ejection presentation.
 - `MatchPlayerColor`: whether the skin sprite should be color-matched to the player's selected color.
-- Animation references for idle, left-idle, run, left-run, vent entry/exit, climbing, spawning and several existing kill presentations.
+- Animation references for standard idle, movement, and non-role-revealing presentation states.
 
 FungleAPI's `CustomSkin` callback configures `SkinViewData`; the framework uses `IdleFrame` as the preview image by default. A separate preview callback can override the preview presentation.
 
@@ -33,7 +33,11 @@ Each outfit should be exported as a single complete player-skin image, not as se
 
 These are planned filenames only. No PNG export has been created, and no texture dimensions, pixels-per-unit value, pivot, or crop have been guessed.
 
-## 3. Image-dimension evidence gate\n\nThe 270 × 428 px value documented by CorsacCosmetics belongs to that separate framework workflow. It is not a verified FungleAPI full-body skin dimension and must not be used as an export preset for this project. See [Cosmetic Image Dimensions: Evidence and Scope](COSMETIC-IMAGE-DIMENSION-EVIDENCE.md). All pixel dimensions, pivots, pixels-per-unit, alpha rules, preview crops and animation layout remain unset until a matching target-build FungleAPI asset is inspected.\n\n## 4. Expected runtime mapping
+## 3. Image-dimension evidence gate
+
+The 270 × 428 px value documented by CorsacCosmetics belongs to that separate framework workflow. It is not a verified FungleAPI full-body skin dimension and must not be used as an export preset for this project. See [Cosmetic Image Dimensions: Evidence and Scope](COSMETIC-IMAGE-DIMENSION-EVIDENCE.md). All pixel dimensions, pivots, pixels-per-unit, alpha rules, preview crops and animation layout remain unset until a matching target-build FungleAPI asset is inspected.
+
+## 4. Expected runtime mapping
 
 For each outfit, the eventual FungleAPI adapter is expected to:
 
@@ -64,11 +68,11 @@ See [the starter-template README](../Examples/FungleAPI/README.md) for the setup
 - No outfit may reveal, imply, or change a player's role.
 - Do not add role-specific colors, symbols, masks, animation variants, or visibility rules.
 - Keep the five NWA visual effects separate from outfit registration.
-- Do not change kill behavior or add gameplay advantages as part of the outfit implementation.
+- Do not change gameplay behavior or add gameplay advantages as part of the outfit implementation.
 
 ## 8. Animation policy
 
-The current NWA requirement is cosmetic outfit replacement only. The safest initial implementation should reuse the matching vanilla skin's animation references, including existing movement and presentation clips. Do not author or substitute custom kill animations as part of this outfit task.
+The current NWA requirement is cosmetic outfit replacement only. The safest initial implementation should reuse the matching vanilla skin's animation references, including only the standard movement and non-role-revealing presentation clips required by the verified target build. This outfit task does not add custom gameplay or role-dependent animation behavior.
 
 If the chosen vanilla reference skin has missing or incompatible clips on the target build, stop and document the mismatch rather than silently assigning arbitrary animation data.
 
