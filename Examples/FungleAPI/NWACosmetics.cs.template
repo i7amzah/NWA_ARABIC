@@ -8,7 +8,6 @@
 using FungleAPI.Assets.Late;
 using FungleAPI.Cosmetics;
 using FungleAPI.Translation;
-using UnityEngine;
 
 namespace NWAArabic.Cosmetics
 {
@@ -54,23 +53,15 @@ namespace NWAArabic.Cosmetics
 
         private static void ConfigureSkin(SkinViewData view, LateSprite source)
         {
-            Sprite sprite = source.Asset;
-
-            // LateSprite assets may not be ready when this callback runs.
-            // Leave the view untouched rather than assigning a null sprite.
-            // The final plugin must also report this condition through its
-            // verified logging path; this template does not assume one.
-            if (sprite == null)
-                return;
-
-            view.IdleFrame = sprite;
-            view.EjectFrame = sprite;
-            view.MatchPlayerColor = false;
-
-            // REQUIRED BEFORE BUILD:
-            // Copy compatible movement/vent/spawn animation references from a
-            // verified vanilla skin on the exact supported game build.
-            // Do not add role-specific animation or visibility behavior.
+            // Intentionally left unconfigured.
+            // The only available SkinViewData field inventory comes from a
+            // different source snapshot, not Steam Build ID 26576233.
+            // Do not assign IdleFrame, EjectFrame, MatchPlayerColor, or any
+            // animation member until the exact target-build contract and a
+            // matching working skin example have been verified.
+            //
+            // This callback is a registration placeholder only. The leading
+            // #error keeps this template out of compilable projects.
         }
     }
 }
