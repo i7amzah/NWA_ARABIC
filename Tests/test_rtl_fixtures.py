@@ -28,8 +28,8 @@ class RtlFixtureTests(unittest.TestCase):
 
     def test_multiline_fixture_uses_real_newline(self):
         case = next(case for case in self.data["cases"] if case["id"] == "multiline")
-        self.assertIn("\\n", case["text"])
-        self.assertNotIn("\\\\n", case["text"])
+        self.assertIn("\n", case["text"])
+        self.assertNotIn("\\n", case["text"])
 
     def test_fixture_does_not_claim_runtime_validation(self):
         self.data["purpose"] = "These fixtures prove rendering."
