@@ -43,6 +43,7 @@ def png_info(path: Path) -> tuple[int, int, int]:
     idat_ended = False
     seen_iend = False
     seen_plte = False
+    palette_entries = 0
     palette_has_alpha = False
     width = height = bit_depth = color_type = 0
 
@@ -81,11 +82,12 @@ def png_info(path: Path) -> tuple[int, int, int]:
             if color_type in (0, 4):
                 raise ValueError("grayscale PNG must not contain PLTE")
             seen_plte = True
+            palette_entries = chunk_length // 3
         elif chunk_type == b"tRNS":
             if seen_idat or color_type in (4, 6):
                 raise ValueError("PNG has an invalid tRNS placement or color type")
             if color_type == 3:
-                if not seen_plte or chunk_length == 0 or chunk_length > chunk_length:
+                if not seen_plte or chunk_length == 0 or chunk_length > palette_entries:
                     raise ValueError("palette PNG has an invalid tRNS chunk")
                 palette_has_alpha = any(value != 255 for value in chunk_data)
             elif color_type == 0 and chunk_length != 2:
