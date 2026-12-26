@@ -22,6 +22,29 @@ def tokens(value):
     return sorted(TOKEN.findall(value))
 
 
+def check_catalogs(ar, en):
+    """Return (errors, notices) for two semantic-keyed translation dictionaries."""
+    errors = []
+    notices = []
+    if not isinstance(ar, dict) or not isinstance(en, dict):
+        return ["translation catalogs must be JSON objects"], notices
+    if set(ar) != set(en):
+        return ["Arabic and English key sets differ."], notices
+
+    for key in sorted(ar):
+        av, ev = ar[key], en[key]
+        if not isinstance(av, str) or not isinstance(ev, str):
+            errors.append(f"{key}: values must be strings")
+            continue
+        if tokens(av) != tokens(ev):
+            errors.append(f"{key}: placeholder mismatch; EN={tokens(ev)!r}, AR={tokens(av)!r}")
+        if any(unicodedata.category(ch) in {"Cc", "Cs"} and ch not in "\\n\\t" for ch in av):
+            errors.append(f"{key}: Arabic value contains a control or surrogate character")
+        if av and not any("\\u0600" <= ch <= "\\u06ff" for ch in av):
+            notices.append(f"{key}: no Arabic-block character (may be a proper noun, number, or symbol)")
+    return errors, notices
+
+
 def main():
     try:
         ar = load(AR)["strings"]
@@ -30,22 +53,9 @@ def main():
         print(f"ERROR: {exc}")
         return 1
 
-    if set(ar) != set(en):
-        print("ERROR: Arabic and English key sets differ.")
-        return 1
-
-    errors = []
-    for key in sorted(ar):
-        av, ev = ar[key], en[key]
-        if not isinstance(av, str) or not isinstance(ev, str):
-            errors.append(f"{key}: values must be strings")
-            continue
-        if tokens(av) != tokens(ev):
-            errors.append(f"{key}: placeholder mismatch; EN={tokens(ev)!r}, AR={tokens(av)!r}")
-        if any(unicodedata.category(ch) in {"Cc", "Cs"} and ch not in "\n\t" for ch in av):
-            errors.append(f"{key}: Arabic value contains a control or surrogate character")
-        if av and not any("\u0600" <= ch <= "\u06ff" for ch in av):
-            print(f"NOTICE: {key}: no Arabic-block character (may be a proper noun, number, or symbol)")
+    errors, notices = check_catalogs(ar, en)
+    for notice in notices:
+        print(f"NOTICE: {notice}")
 
     if errors:
         print("ERROR: translation QA failed:")
