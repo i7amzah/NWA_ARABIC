@@ -38,9 +38,9 @@ def check_catalogs(ar, en):
             continue
         if tokens(av) != tokens(ev):
             errors.append(f"{key}: placeholder mismatch; EN={tokens(ev)!r}, AR={tokens(av)!r}")
-        if any(unicodedata.category(ch) in {"Cc", "Cs"} and ch not in "\\n\\t" for ch in av):
+        if any(unicodedata.category(ch) in {"Cc", "Cs"} and ch not in "\n\t" for ch in av):
             errors.append(f"{key}: Arabic value contains a control or surrogate character")
-        if av and not any("\\u0600" <= ch <= "\\u06ff" for ch in av):
+        if av and not any("\u0600" <= ch <= "\u06ff" for ch in av):
             notices.append(f"{key}: no Arabic-block character (may be a proper noun, number, or symbol)")
     return errors, notices
 
