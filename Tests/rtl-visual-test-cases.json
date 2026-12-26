@@ -79,7 +79,7 @@
     {
       "id": "multiline",
       "category": "layout",
-      "text": "العودة إلى القائمة\\nالإعدادات",
+      "text": "العودة إلى القائمة\nالإعدادات",
       "checks": [
         "line_order_is_readable",
         "no_line_overlap"
