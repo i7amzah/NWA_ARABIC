@@ -50,6 +50,10 @@ def validate(data: object) -> list[str]:
             errors.append(f"{case_id}: text is required")
         if not isinstance(case.get("checks"), list) or not case["checks"] or not all(isinstance(x, str) and x for x in case["checks"]):
             errors.append(f"{case_id}: checks must be a non-empty string array")
+        if case_id == "multiline" and isinstance(case.get("text"), str) and "\\n" in case["text"]:
+            errors.append("multiline: use an actual newline character, not a literal backslash-n sequence")
+        if case_id == "multiline" and isinstance(case.get("text"), str) and "\n" not in case["text"]:
+            errors.append("multiline: fixture must contain at least one actual newline")
     missing = REQUIRED_IDS - seen
     if missing:
         errors.append("missing required cases: " + ", ".join(sorted(missing)))
