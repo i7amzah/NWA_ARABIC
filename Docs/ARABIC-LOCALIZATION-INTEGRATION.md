@@ -14,6 +14,18 @@ The reviewed revision is `95402669e0d7068b195b8e6c882bc39100d7289f`.
 3. The NWA source file `Localization/ar/strings.json` currently uses project metadata and a nested `strings` object. That structure is useful as the project's source catalog, but it is **not directly compatible** with the inspected FungleAPI loader's expected flat translator-property layout.
 4. `Translator.AddTranslation` stores text under a `SupportedLangs` enum key. `Translator.GetString` compares those keys with the game's current `languageID`, then returns the default text if no matching entry exists.
 
+## 2026-12-26 target-package metadata result
+
+A follow-up metadata probe now includes the target package's `SupportedLangs` enum:
+
+- Workflow: https://github.com/i7amzah/NWA_ARABIC/actions/runs/51981167666
+- Commit inspected: `a1ee491febd26f070a9bff525a931e0aacc15878`
+- Package: `AmongUs.GameLibs.Steam 2026.9.29`
+- Generated interop: `1.4.6-ci.426`
+- Result: the enum contains exactly these named entries in the inspected metadata: `English`, `Latam`, `Brazilian`, `Portuguese`, `Korean`, `Russian`, `Dutch`, `Filipino`, `French`, `German`, `Italian`, `Japanese`, `Spanish`, `SChinese`, `TChinese`, and `Irish`. There is no `Arabic` member.
+
+This is direct evidence that the inspected package-generated target API does not expose a built-in Arabic enum member. It does not prove the exact installed Steam depot bytes are identical to this package. The built-in FungleAPI language-registration route therefore remains blocked for this target package; do not invent an enum value or cast an unused integer.
+
 ## Consequence
 
 Adding only `"ar"` to a JSON file will not activate Arabic in this FungleAPI revision. Two independent integration requirements remain:
