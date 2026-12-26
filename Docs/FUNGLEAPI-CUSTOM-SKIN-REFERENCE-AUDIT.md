@@ -24,7 +24,7 @@ The inspected `Assets/Late/LateSprite.cs` confirms that the sprite is loaded laz
 
 A source search located a concrete custom-skin implementation in [TheBetterRoles `CustomHatManager.cs`](https://github.com/D1GQ/TheBetterRoles/blob/d152c60aa6e2b25613e668dfbf8bbf78d5b8b6a1/src/Managers/CustomHatManager.cs), with related data and image-loading code:
 
-- [`CustomSkinData.cs`](https://github.com/D1GQ/TheBetterRoles/blob/d152c60aa6e2b2e668dfbf8bbf78d5b8b6a1/src/Network/Configs/CustomSkinData.cs) (same reviewed repository revision: `d152c60aa6e2b25613e668dfbf8bbf78d5b8b6a1`)
+- [`CustomSkinData.cs`](https://github.com/D1GQ/TheBetterRoles/blob/d152c60aa6e2b25613e668dfbf8bbf78d5b8b6a1/src/Network/Configs/CustomSkinData.cs) (same reviewed repository revision: `d152c60aa6e2b25613e668dfbf8bbf78d5b8b6a1`)
 - [`Utils.cs`](https://github.com/D1GQ/TheBetterRoles/blob/d152c60aa6e2b25613e668dfbf8bbf78d5b8b6a1/src/Helpers/Utils.cs) (same reviewed repository revision)
 
 The inspected implementation provides useful *comparative evidence*:
