@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <OutputType>Exe</OutputType>
     <TargetFramework>net6.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
@@ -14,5 +15,6 @@
     <PackageReference Include="Il2CppInterop.Runtime" Version="1.4.6-ci.426" PrivateAssets="all" ExcludeAssets="runtime;native" />
     <PackageReference Include="Il2CppInterop.HarmonySupport" Version="1.4.6-ci.426" PrivateAssets="all" ExcludeAssets="runtime;native" />
     <PackageReference Include="BepInEx.IL2CPP.MSBuild" Version="2.1.0-rc.1" PrivateAssets="all" ExcludeAssets="runtime" />
+    <PackageReference Include="System.Reflection.Metadata" Version="6.0.0" PrivateAssets="all" />
   </ItemGroup>
 </Project>
