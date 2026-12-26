@@ -1,11 +1,37 @@
 {
   "effects": [
-    {"id":"NWA_FX_METALLIC","name":"Silver Flash","description":"وميض فضي قصير وغير مزعج"},
-    {"id":"NWA_FX_ENERGY","name":"Light Pulse","description":"نبضة ضوئية ناعمة"},
-    {"id":"NWA_FX_SMOKE","name":"Gray Smoke","description":"سحابة رمادية كرتونية"},
-    {"id":"NWA_FX_DIGITAL","name":"Digital Dissolve","description":"تلاشي رقمي قصير"},
-    {"id":"NWA_FX_CROWN","name":"NWA Crown","description":"ظهور شعار التاج لفترة وجيزة"}
+    {
+      "id": "NWA_FX_METALLIC",
+      "name": "Silver Flash",
+      "description": "وميض فضي قصير وغير مزعج",
+      "status": "concept_only"
+    },
+    {
+      "id": "NWA_FX_ENERGY",
+      "name": "Light Pulse",
+      "description": "نبضة ضوئية ناعمة باللون الفضي والرمادي",
+      "status": "concept_only"
+    },
+    {
+      "id": "NWA_FX_SMOKE",
+      "name": "Gray Smoke",
+      "description": "سحابة رمادية كرتونية خفيفة",
+      "status": "concept_only"
+    },
+    {
+      "id": "NWA_FX_DIGITAL",
+      "name": "Digital Dissolve",
+      "description": "تلاشي رقمي قصير بمربعات رمادية",
+      "status": "concept_only"
+    },
+    {
+      "id": "NWA_FX_CROWN",
+      "name": "NWA Crown",
+      "description": "ظهور شعار تاج NWA لفترة وجيزة",
+      "status": "concept_only"
+    }
   ],
   "non_graphic": true,
-  "must_not_reveal_role": true
+  "must_not_reveal_role": true,
+  "asset_status_note": "Concept descriptions only; timing, animation frames, and game integration await confirmation of the target game build."
 }
