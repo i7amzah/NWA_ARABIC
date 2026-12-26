@@ -35,7 +35,7 @@ The inspected implementation provides useful *comparative evidence*:
 - It loads a referenced stock skin and copies its animation references (idle, run, vent, climb, spawn, and kill-related animation fields) into the custom view data.
 - Its image helper creates a sprite using the loaded texture's full rectangle, a pivot of `(0.53, 0.575)`, and a PPU calculated as `texture.width * 0.375f`.
 
-These values describe that project's implementation only. They are **not** NWA asset specifications and must not be copied as NWA dimensions, pivot, PPU, frame layout, or animation requirements.
+These values describe that project's implementation only. They are not NWA asset specifications and must not be copied as NWA dimensions, pivot, PPU, frame layout, or animation requirements.
 
 ## 3. Why this does not unblock NWA
 
