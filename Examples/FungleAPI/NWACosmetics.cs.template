@@ -13,9 +13,10 @@ namespace NWAArabic.Cosmetics
     // FungleAPI auto-registers a class derived from ModCosmetics.
     public sealed class NWACosmetics : ModCosmetics
     {
-        // These values are provisional placeholders. Do not export assets
-        // using this PPU until a working skin on the target build confirms it.
-        private const float PixelsPerUnitToConfirm = 100f;
+        // PPU is intentionally not selected. The 0f value below is a compile-time
+        // sentinel for this non-build template, not a usable runtime setting.
+        // Replace it only after inspecting a working skin for the exact build.
+        private const float PixelsPerUnitToConfirm = 0f;
 
         private static readonly Translator BlackEditionName =
             new Translator("NWA Black Edition");
