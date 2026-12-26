@@ -1,0 +1,58 @@
+// Compile-only API contract. Never loaded by Among Us and never invokes FungleAPI.
+using BepInEx;
+using BepInEx.Unity.IL2CPP;
+using FungleAPI.Api;
+using FungleAPI.Assets.Late;
+using FungleAPI.Cosmetics;
+using FungleAPI.PluginLoading;
+using FungleAPI.Translation;
+using UnityEngine;
+
+namespace NWAArabic.BuildProbe;
+
+[BepInPlugin("i7amzah.nwa.source-contract", "NWA FungleAPI Source Contract", "0.0.0")]
+[BepInDependency(FungleApiPlugin.ModId)]
+public sealed class ContractPlugin : BasePlugin, IFungleBasePlugin
+{
+    public override void Load() { }
+    public void FullyLoaded() { }
+}
+
+public sealed class ContractCosmetics : ModCosmetics
+{
+    private static readonly Translator BlackEdition = new("NWA Black Edition");
+    private static readonly Translator ReverseEdition = new("NWA Reverse Edition");
+    private static readonly Translator ShadowEdition = new("NWA Shadow Edition");
+    private static readonly Translator GrayEdition = new("NWA Gray Edition");
+
+    public override CustomSkin[] Skins
+    {
+        get => new[]
+        {
+            new CustomSkin(BlackEdition, Configure),
+            new CustomSkin(ReverseEdition, Configure),
+            new CustomSkin(ShadowEdition, Configure),
+            new CustomSkin(GrayEdition, Configure)
+        };
+        protected set => base.Skins = value;
+    }
+
+    private static LateSprite MakeLateSprite(string embeddedResourceName)
+        => new(embeddedResourceName, 0f);
+
+    private static Sprite ReadIdleFrame(SkinViewData view) => view.IdleFrame;
+    private static void WriteIdleFrame(SkinViewData view, Sprite sprite) => view.IdleFrame = sprite;
+    private static Sprite ReadEjectFrame(SkinViewData view) => view.EjectFrame;
+    private static void WriteEjectFrame(SkinViewData view, Sprite sprite) => view.EjectFrame = sprite;
+    private static bool ReadMatchPlayerColor(SkinViewData view) => view.MatchPlayerColor;
+    private static void WriteMatchPlayerColor(SkinViewData view, bool value) => view.MatchPlayerColor = value;
+
+    private static void Configure(SkinViewData view)
+    {
+        // Intentionally empty: target runtime values and image conventions
+        // have not been approved or tested.
+    }
+
+    private static ModPlugin ReadRegisteredPlugin()
+        => FunglePlugin<ContractPlugin>.Plugin;
+}
