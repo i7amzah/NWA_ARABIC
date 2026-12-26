@@ -21,7 +21,7 @@ def png_chunk(chunk_type: bytes, data: bytes) -> bytes:
 def write_valid_png(path: str, width: int = PREVIEW_SIZE, height: int = PREVIEW_SIZE):
     # A valid RGBA PNG with compressed transparent scanlines.
     ihdr = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
-    scanline = b"\\x00" + (b"\\x00" * width * 4)
+    scanline = b"\x00" + (b"\x00" * width * 4)
     image_data = zlib.compress(scanline * height)
     Path(path).write_bytes(
         PNG_SIGNATURE
