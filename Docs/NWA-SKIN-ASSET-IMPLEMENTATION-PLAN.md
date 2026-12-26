@@ -65,11 +65,11 @@ See [the starter-template README](../Examples/FungleAPI/README.md) for the setup
 - Keep the five NWA visual effects separate from outfit registration.
 - Do not change gameplay behavior or add gameplay advantages as part of the outfit implementation.
 
-## 8. Animation policy
+## 8. Animation and field-configuration policy
 
-The current NWA requirement is cosmetic outfit replacement only. The initial configuration allowlist is limited to the visual sprite/color fields documented in [SkinViewData Field Review](SKINVIEWDATA-FIELD-REVIEW.md); other fields remain untouched unless independently verified against the exact target build. The safest initial implementation should reuse the matching vanilla skin's animation references, including only the standard movement and non-role-revealing presentation clips required by the verified target build. This outfit task does not add custom gameplay or role-dependent animation behavior.
+The current NWA requirement is cosmetic outfit replacement only. No `SkinViewData` field is currently approved for assignment: the fields listed in [SkinViewData Field Review](SKINVIEWDATA-FIELD-REVIEW.md) are candidates from a separate source snapshot, not a verified contract for Steam Build ID `26576233`. Do not assign `IdleFrame`, `EjectFrame`, `MatchPlayerColor`, or animation references until their exact target-build declarations and a matching working custom-skin example are verified.
 
-If the chosen vanilla reference skin has missing or incompatible clips on the target build, stop and document the mismatch rather than silently assigning arbitrary animation data.
+After that evidence exists, configure only the minimum fields required for a static, role-neutral outfit. Do not copy animation references from an unrelated build or silently substitute arbitrary data. This outfit task does not add gameplay, role-dependent presentation, or custom animation behavior.
 
 ## 9. Build and distribution constraints
 
@@ -95,7 +95,7 @@ Do not mark any outfit as game-ready until all of these are satisfied:
 ## 11. References inspected
 
 - FungleAPI source snapshot `95402669e0d7068b195b8e6c882bc39100d7289f` (2026-12-12): [CustomSkin.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/CustomSkin.cs), [BaseCosmetic.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/BaseCosmetic.cs), [ModCosmetics.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/ModCosmetics.cs), [CosmeticManager.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/CosmeticManager.cs), and [AssetLoader.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Assets/AssetLoader.cs).
-- FungleAPI `IFungleBasePlugin.cs`: https://github.com/OBit508/FungleAPI/blob/master/PluginLoading/IFungleBasePlugin.cs
+- FungleAPI `IFungleBasePlugin.cs`: https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/PluginLoading/IFungleBasePlugin.cs
 - Public `SkinViewData` definition inspected for field names: https://github.com/AU-Avengers/TownOfUs-Mira-Unity/blob/93b5a7f3f858840a21d7cb203f93aae4e2dc897c/Assets/Among%20Us/Scripts/Assembly-CSharp/SkinViewData.cs
 - Example of loading a custom skin sprite and reusing vanilla animation references: https://github.com/D1GQ/TheBetterRoles/blob/d152c60aa6e2b25613e668dfbf8bbf78d5b8b6a1/src/Managers/CustomHatManager.cs
 - Innersloth mod policy: https://www.innersloth.com/among-us-mod-policy/
