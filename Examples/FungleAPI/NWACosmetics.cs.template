@@ -54,8 +54,13 @@ namespace NWAArabic.Cosmetics
         {
             Sprite sprite = source.Asset;
 
-            // The final implementation must fail safely if the asset is not
-            // loaded. Do not treat this template as runtime-tested code.
+            // LateSprite assets may not be ready when this callback runs.
+            // Leave the view untouched rather than assigning a null sprite.
+            // The final plugin must also report this condition through its
+            // verified logging path; this template does not assume one.
+            if (sprite == null)
+                return;
+
             view.IdleFrame = sprite;
             view.EjectFrame = sprite;
             view.MatchPlayerColor = false;
