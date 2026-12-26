@@ -31,12 +31,12 @@ The source exposes `IdleFrame`, `EjectFrame`, and `MatchPlayerColor` as fields/p
 
 The pinned `LateSprite` constructor requires the caller to provide a `PixelsPerUnit` float. It does not provide a verified NWA default. The source-level contract therefore accepts a caller-supplied `verifiedPixelsPerUnit` value rather than embedding an arbitrary number.
 
-The reviewed asset loader creates an RGBA32 texture and uses a centered pivot. This describes the inspected loader implementation only; it does not establish the correct PPU, image dimensions, atlas layout, or frame sequence for the target game build.
+The reviewed `AssetLoader.LoadSprite` implementation provides more concrete loader behavior:\n\n- It creates a `Texture2D` using `TextureFormat.RGBA32` with mipmaps disabled.\n- It loads the embedded resource bytes through `Texture2D.LoadImage`.\n- Its `readable` argument is inverted for `LoadImage`'s `markNonReadable` parameter: the default `readable = false` requests a non-readable texture after loading.\n- It creates a sprite over the full texture rectangle, with a centered pivot `(0.5, 0.5)`, and passes the caller-supplied PPU to `Sprite.Create`.\n- Unless disabled, the resulting sprite is marked `DontUnload`.\n\n`LateSprite` resolves the resource from the calling plugin assembly by its exact manifest-resource name and forwards the PPU to `AssetLoader.LoadSprite`. Therefore, any eventual PNG must be included as an embedded resource and its resource name must match exactly. The repository has not yet verified a target-build image size, PPU, atlas layout, or frame sequence; those values must not be guessed from this loader code.
 
 ## What this does not establish
 
 - Exact runtime PNG width or height.
-- A valid PPU value for any NWA outfit.
+- A valid PPU value for any NWA outfit.\n- The exact embedded-resource naming convention used by a future NWA project file.
 - Whether every `SkinViewData` field must be assigned for the target build.
 - Whether the game accepts the resulting cosmetic without errors.
 - Whether other players can see the cosmetic in multiplayer.
@@ -45,7 +45,7 @@ The reviewed asset loader creates an RGBA32 texture and uses a centered pivot. T
 ## Required next evidence
 
 1. Obtain a version-matched, working FungleAPI skin sample or inspect a legally installed target-build reference skin.
-2. Record its source build, framework revision, image dimensions, PPU, pivot, frame naming/layout, and all populated `SkinViewData` fields.
+2. Record its source build, framework revision, image dimensions, PPU, pivot, frame naming/layout, exact embedded-resource name, and all populated `SkinViewData` fields.
 3. Adapt one NWA outfit to that verified contract without copying proprietary game artwork.
 4. Test loading, preview, in-game appearance, host/client visibility, and cleanup in a private session.
 5. Only after those tests, change the export manifest from `not_exported` and compatibility status from unverified.
