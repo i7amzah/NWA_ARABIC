@@ -67,6 +67,17 @@ def validate() -> list[str]:
         asset_id = item.get("id", "<missing>")
         status = item.get("status")
         file_value = item.get("file")
+        source_svg = item.get("source_svg")
+        planned_export_path = item.get("planned_export_path")
+        if not isinstance(source_svg, str) or not source_svg.startswith("Artwork/Masters/Outfits/"):
+            errors.append(f"{asset_id}: source_svg must point to an outfit visual master")
+        else:
+            source_path = (ROOT / source_svg).resolve()
+            if not source_path.is_relative_to(ROOT) or not source_path.is_file() or source_path.suffix.lower() != ".svg":
+                errors.append(f"{asset_id}: source SVG is missing, invalid, or escapes repository")
+        expected_export_path = f"Artwork/Exports/Outfits/{asset_id}.png"
+        if planned_export_path != expected_export_path:
+            errors.append(f"{asset_id}: planned_export_path must be {expected_export_path}")
         if status == "not_exported":
             for key in ("file", "width", "height", "sha256"):
                 if item.get(key) is not None:
