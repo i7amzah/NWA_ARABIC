@@ -45,6 +45,13 @@ class TranslationExportIntegrityTests(unittest.TestCase):
             "--output", str(self.root / "out.json"),
         ], capture_output=True, text=True, check=False)
 
+    def test_non_english_dump_rejected(self):
+        self.inventory = {"Base Language": "French", "BackButton": "Retour"}
+        result = self.run_tool()
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("Base Language=English", result.stdout)
+        self.assertFalse((self.root / "out.json").exists())
+
     def test_valid_export(self):
         result = self.run_tool()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
