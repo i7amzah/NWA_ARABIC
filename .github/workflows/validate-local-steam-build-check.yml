@@ -1,0 +1,41 @@
+name: Validate local Steam build check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Tools/inspect_local_steam_build.ps1"
+      - "Docs/LOCAL-STEAM-BUILD-CHECK.md"
+      - ".github/workflows/validate-local-steam-build-check.yml"
+  pull_request:
+    paths:
+      - "Tools/inspect_local_steam_build.ps1"
+      - "Docs/LOCAL-STEAM-BUILD-CHECK.md"
+      - ".github/workflows/validate-local-steam-build-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-script:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Parse PowerShell script
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            "Tools/inspect_local_steam_build.ps1",
+            [ref]$tokens,
+            [ref]$errors
+          ) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_ }
+            exit 1
+          }
+          Write-Host "PowerShell syntax validation passed."
