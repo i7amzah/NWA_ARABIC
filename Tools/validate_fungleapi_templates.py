@@ -53,6 +53,11 @@ def main() -> int:
         require(f"{outfit}Name" in cosmetics,
                 f"Missing display name for {outfit}.")
 
+    require("if (sprite == null)" in cosmetics,
+            "Skin setup must guard against a sprite asset that has not loaded.")
+    require(cosmetics.index("if (sprite == null)") < cosmetics.index("view.IdleFrame = sprite;"),
+            "Null-sprite guard must run before assigning SkinViewData sprites.")
+
     for token in ("view.IdleFrame = sprite;", "view.EjectFrame = sprite;",
                   "view.MatchPlayerColor = false;"):
         require(token in cosmetics, f"Cosmetics template missing expected mapping: {token}")
