@@ -56,6 +56,12 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Compile and test the RTL adapter contract
+        run: dotnet run --project Examples/RTL/AdapterContract/AdapterContract.csproj --configuration Release
       - name: Validate Arabic and English localization
         run: python Tools/validate_localization.py
       - name: Validate Arabic text placeholders and Unicode
