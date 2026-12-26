@@ -4,7 +4,7 @@ on:
   push:
     paths:
       - "BuildProbe/FungleApiSourceContract.csproj"
-      - "BuildProbe/FungleApiSourceContract.cs"
+      - "Examples/FungleAPI/BuildProbe/FungleApiSourceContract.cs"
       - "BuildProbe/NuGet.Config"
       - ".github/workflows/probe-fungleapi-source-contract.yml"
   workflow_dispatch:
