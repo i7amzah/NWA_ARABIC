@@ -37,7 +37,8 @@ def main():
         return 1
 
     used = {}
-    mapped = 0
+    verified = 0
+    candidates = 0
     for key, record in entries.items():
         if not isinstance(record, dict):
             print(f"ERROR: {key}: mapping record must be an object.")
@@ -52,16 +53,20 @@ def main():
         if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", value):
             print(f"ERROR: {key}: invalid StringNames identifier.")
             return 1
-        if status != "verified":
-            print(f"ERROR: {key}: populated mapping must be marked verified.")
+        if status not in {"verified", "candidate"}:
+            print(f"ERROR: {key}: populated mapping must be marked verified or candidate.")
             return 1
         if value in used:
             print(f"ERROR: duplicate game identifier {value}: {used[value]} and {key}")
             return 1
         used[value] = key
-        mapped += 1
+        if status == "verified":
+            verified += 1
+        else:
+            candidates += 1
 
-    print(f"OK: {len(entries)} source IDs covered; {mapped} verified mappings; {len(entries)-mapped} awaiting target-build inventory.")
+    unverified = len(entries) - verified - candidates
+    print(f"OK: {len(entries)} source IDs covered; {verified} verified mappings; {candidates} candidate mappings; {unverified} awaiting target-build inventory/review.")
     return 0
 
 
