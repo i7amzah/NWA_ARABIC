@@ -140,3 +140,26 @@ The full localization/artwork validation workflow passed after the bilingual cat
 
 The 60 unmapped keys remain intentionally unverified. This workflow is source/contract validation and fixture coverage, not a live Among Us launch or visual confirmation of Arabic text in the game.
 
+
+### Complete target-package StringNames inventory (2026-12-26)
+
+The expanded metadata probe completed successfully:
+
+- Workflow: https://github.com/i7amzah/NWA_ARABIC/actions/runs/51986223638
+- Commit inspected: `d0ba84afd5cb04e7c6941c0a59aad05c0ca278ad`
+- Result: package restore, package-only probe build, and metadata inspection all passed.
+- Inventory: `Docs/STRINGNAMES-INVENTORY-BUILD-26576233.json`
+- Count: 1,687 distinct `StringNames` field identifiers from the inspected package-generated target metadata.
+
+This is the complete enum-field inventory exposed by the inspected package, not proof that every identifier is used by a visible screen or that a selected identifier's displayed English text exactly matches the project's semantic label. The package probe does not launch the game.
+
+### Mapping review states
+
+After comparing the semantic source catalog with the complete identifier inventory, the canonical map now separates three states:
+
+- 26 `verified`: exact identifier exists in the inventory and its semantic label has been reviewed.
+- 35 `candidate`: identifier exists, but its displayed source string/call-site still needs review before runtime use.
+- 25 `unverified`: no mapping is assigned.
+
+The mapping validator now accepts and reports these states separately. It still rejects unknown identifiers' malformed names, duplicate enum mappings, and inconsistent catalog key sets. No candidate mapping should be used by a runtime hook until the source string and formatting/call-site contract have been checked.
+
