@@ -33,6 +33,16 @@ The Specimen framework page currently lists Among Us 2024.3.5 as its supported v
 
 Source: https://github.com/EnoPM/Specimen
 
+### FungleAPI — code-level skin support
+
+A source review found a real `CustomSkin` implementation, a `ModCosmetics.Skins` registration property, and a manager patch that adds custom `SkinData` entries to the game's skin list. Its `AssetLoader` can load an embedded image resource as a Unity sprite. The inspected `SkinViewData` fields include `IdleFrame`, `EjectFrame`, `MatchPlayerColor`, and existing animation references.
+
+This makes FungleAPI the current leading candidate for prototyping the four NWA outfits as complete player skins. It is not yet selected or build-verified: the exact Steam Build ID 26576233, image settings, multiplayer visibility and effect/VFX support remain unverified. The reviewed FungleAPI source does not demonstrate a custom VFX registration pipeline.
+
+Detailed notes: [FUNGLEAPI-PIPELINE-ASSESSMENT.md](FUNGLEAPI-PIPELINE-ASSESSMENT.md) and [NWA-SKIN-ASSET-IMPLEMENTATION-PLAN.md](NWA-SKIN-ASSET-IMPLEMENTATION-PLAN.md).
+
+Source: https://github.com/OBit508/FungleAPI
+
 ### Official technical information
 
 Innersloth maintains a public technical-information repository for mod developers. Its documentation distinguishes host-only and all-client mods and explains mod identification/registration. This project should continue to keep gameplay unchanged and treat the planned outfits/effects as local visual cosmetics unless the design is explicitly revised.
