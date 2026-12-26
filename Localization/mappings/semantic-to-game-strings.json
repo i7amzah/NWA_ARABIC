@@ -5,31 +5,31 @@
     "steam_app_id": 945360,
     "steam_build_id": "26576233"
   },
-  "status": "partially_mapped_against_complete_inventory",
+  "status": "partially_mapped_with_candidate_semantics",
   "source_catalog": "Localization/ar/strings.json",
   "reference_catalog": "Localization/en/strings.json",
   "game_string_inventory": "Docs/STRINGNAMES-INVENTORY-BUILD-26576233.json",
-  "note": "Populated identifiers were confirmed present in the complete target-package StringNames metadata inventory. Semantic equivalence is a reviewed mapping hypothesis based on source key labels; dynamic/parameterized text remains unmapped pending call-site and placeholder inspection.",
+  "note": "Verified entries have exact enum identifiers confirmed in the complete target-package inventory and reviewed semantic matches. Candidate entries have confirmed identifiers but still require displayed-source-string/call-site review. Unverified entries have no mapping. No entry establishes runtime coverage or RTL rendering.",
   "mappings": {
     "menu.play": {
       "game_string_name": "PlayLabel",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "menu.online": {
       "game_string_name": "OnlineButton",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "menu.local": {
       "game_string_name": "LocalButton",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "menu.how_to_play": {
       "game_string_name": "HowToPlayButton",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "menu.settings": {
       "game_string_name": "SettingsLabel",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "menu.customize": {
       "game_string_name": null,
@@ -41,35 +41,35 @@
     },
     "menu.account": {
       "game_string_name": "AccountLabel",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "menu.credits": {
       "game_string_name": "CreditsLabel",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "common.confirm": {
       "game_string_name": "Confirm",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "common.cancel": {
       "game_string_name": "Cancel",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "common.back": {
       "game_string_name": "BackButton",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "common.close": {
       "game_string_name": "Close",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "common.continue": {
       "game_string_name": "Continue",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "common.loading": {
       "game_string_name": "Loading",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "common.save": {
       "game_string_name": null,
@@ -97,31 +97,31 @@
     },
     "lobby.private": {
       "game_string_name": "PrivateHeader",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "lobby.public": {
       "game_string_name": "PublicHeader",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "lobby.code": {
       "game_string_name": "RoomCodeLabel",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "lobby.enter_code": {
       "game_string_name": "EnterCode",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "lobby.waiting": {
       "game_string_name": "WaitingForPlayers",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "lobby.start": {
       "game_string_name": "StartLabel",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "lobby.host": {
       "game_string_name": "HostNounLabel",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "lobby.map": {
       "game_string_name": null,
@@ -169,7 +169,7 @@
     },
     "settings.vsync": {
       "game_string_name": "SettingsVSync",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "settings.volume": {
       "game_string_name": null,
@@ -201,23 +201,23 @@
     },
     "customize.nameplate": {
       "game_string_name": "NamePlate",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "customize.equip": {
       "game_string_name": "EquipLabel",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "meeting.title": {
       "game_string_name": "EmergencyMeeting",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "meeting.report": {
       "game_string_name": "ReportButton",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "meeting.discuss": {
       "game_string_name": "DiscussLabel",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "meeting.vote": {
       "game_string_name": null,
@@ -225,7 +225,7 @@
     },
     "meeting.skip": {
       "game_string_name": "SkipVoteLabel",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "meeting.voting_ends": {
       "game_string_name": null,
@@ -245,7 +245,7 @@
     },
     "game.tasks": {
       "game_string_name": "Tasks",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "game.completed": {
       "game_string_name": null,
@@ -261,7 +261,7 @@
     },
     "game.sabotage": {
       "game_string_name": "SabotageLabel",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "game.fix_sabotage": {
       "game_string_name": null,
@@ -277,7 +277,7 @@
     },
     "game.ghost": {
       "game_string_name": "Ghost",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "game.alive": {
       "game_string_name": null,
@@ -289,11 +289,11 @@
     },
     "result.victory": {
       "game_string_name": "Victory",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "result.defeat": {
       "game_string_name": "Defeat",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "result.crew_win": {
       "game_string_name": null,
@@ -305,7 +305,7 @@
     },
     "error.connection": {
       "game_string_name": "NetworkError",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "error.disconnected": {
       "game_string_name": null,
@@ -317,11 +317,11 @@
     },
     "error.room_full": {
       "game_string_name": "ErrorFullGame",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "error.try_again": {
       "game_string_name": "TryAgain",
-      "review_status": "verified"
+      "review_status": "candidate"
     },
     "lobby.available": {
       "game_string_name": "AvailableGamesLabel",
