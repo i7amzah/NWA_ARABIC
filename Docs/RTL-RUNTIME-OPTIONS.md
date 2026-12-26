@@ -45,6 +45,12 @@ Transforming Arabic strings before assigning them to a plain text component may 
 
 Although the README advertises multiline RTL text, an upstream maintainer has stated that **multiline mixed-direction text (Arabic combined with English/Latin runs) is not supported by the plugin itself** and would require deeper TextMeshPro layout support. Treat mixed Arabic/English multiline strings as a specific blocker test, not as a feature that can be assumed to work. See [upstream issue #70](https://github.com/pnarimani/RTLTMPro/issues/70).
 
+## New public-source TMP evidence
+
+Public Among Us-related generated declarations in AmongUsMenu and SickoMenu include `TMPro.TMP_Text` text getter/setter and alignment APIs. This makes TMP a credible investigation candidate, but does not prove that every target screen uses TMP or that those declarations match Build 26576233. The evidence and its limits are recorded in [TMP-TEXT-EVIDENCE.md](TMP-TEXT-EVIDENCE.md).
+
+**Decision unchanged:** do not add an RTLTMPro dependency or patch until the exact target-build component and version are confirmed.
+
 ## Required discovery before choosing a runtime implementation
 
 1. Identify the actual text components used by the target build's menu, lobby, meeting, results, and input-field UI.
