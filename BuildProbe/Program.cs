@@ -21,11 +21,7 @@ if (!Directory.Exists(cacheRoot))
     return 2;
 }
 
-var targets = new HashSet<string>(StringComparer.Ordinal)
-{
-    "SkinViewData",
-    "SkinData"
-};
+var targets = new HashSet<string>(StringComparer.Ordinal) { "SkinViewData", "SkinData" };
 var found = new HashSet<string>(StringComparer.Ordinal);
 var provider = new TypeNameProvider();
 
@@ -55,6 +51,22 @@ foreach (var assemblyPath in Directory.EnumerateFiles(cacheRoot, "*.dll", Search
             var decoder = new SignatureDecoder<string, object?>(provider, reader, genericContext: null);
             var fieldType = decoder.DecodeFieldSignature(ref signatureReader);
             global::System.Console.WriteLine($"FIELD {fieldType} {reader.GetString(field.Name)}");
+        }
+
+        foreach (var propertyHandle in type.GetProperties())
+        {
+            var property = reader.GetPropertyDefinition(propertyHandle);
+            var signature = property.DecodeSignature(provider, genericContext: null);
+            var parameters = string.Join(", ", signature.ParameterTypes);
+            global::System.Console.WriteLine($"PROPERTY {signature.ReturnType} {reader.GetString(property.Name)}({parameters})");
+        }
+
+        foreach (var methodHandle in type.GetMethods())
+        {
+            var method = reader.GetMethodDefinition(methodHandle);
+            var signature = method.DecodeSignature(provider, genericContext: null);
+            var parameters = string.Join(", ", signature.ParameterTypes);
+            global::System.Console.WriteLine($"METHOD {signature.ReturnType} {reader.GetString(method.Name)}({parameters})");
         }
     }
 }
