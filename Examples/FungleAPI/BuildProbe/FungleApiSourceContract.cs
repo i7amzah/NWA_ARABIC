@@ -38,8 +38,8 @@ public sealed class ContractCosmetics : ModCosmetics
         protected set => base.Skins = value;
     }
 
-    private static LateSprite MakeLateSprite(string embeddedResourceName)
-        => new(embeddedResourceName, 0f);
+    private static LateSprite MakeLateSprite(string embeddedResourceName, float verifiedPixelsPerUnit)
+        => new(embeddedResourceName, verifiedPixelsPerUnit);
 
     private static Sprite ReadIdleFrame(SkinViewData view) => view.IdleFrame;
     private static void WriteIdleFrame(SkinViewData view, Sprite sprite) => view.IdleFrame = sprite;
