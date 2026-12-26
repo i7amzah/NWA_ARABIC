@@ -31,6 +31,7 @@ This mod is not affiliated with Among Us or Innersloth LLC, and the content cont
 - `Docs/FUNGLEAPI-CUSTOM-SKIN-IMPLEMENTATION-AUDIT.md`: تدقيق مصدر FungleAPI لمسار تسجيل الأطقم وتحميل الصور وحدود ما يمكن استنتاجه.
 - `Docs/SKINVIEWDATA-FIELD-REVIEW.md`: مراجعة حقول SkinViewData وتحديد الحقول البصرية المسموح اعتمادها مبدئيًا دون تفعيل خصائص مرتبطة بالأدوار أو اللعب.
 - `Docs/OUTFIT-EXPORT-MAPPING.md`: ربط كل طقم بملف SVG الأصلي ومسار PNG المخطط له، مع قائمة فحص مستقلة قبل اعتماده.
+- `Docs/FUNGLEAPI-TARGET-BUILD-COMPATIBILITY-REVIEW.md`: مقارنة إصدار FungleAPI ومكتبات اللعبة مع Build ID المستهدف وتوثيق سبب إبقاء التوافق غير مؤكد.
 - `Artwork/asset-manifest.json`: سجل الأصول ومعرّفاتها ومساراتها.
 - `Artwork/Exports/export-manifest.json`: سجل منفصل لصادرات PNG؛ يترك الأبعاد وإعدادات Unity غير محددة حتى توثيقها من مسار FungleAPI المطابق.
 - `Tools/validate_artwork.py`: فحص سلامة الرسومات وملف الأصول.
