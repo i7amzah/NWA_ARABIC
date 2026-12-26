@@ -53,4 +53,4 @@ jobs:
       - name: State probe boundary
         run: |
           "Source commit: 95402669e0d7068b195b8e6c882bc39100d7289f" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
-          "This job compiles against the pinned FungleAPI source and target-era package references only. It does not launch Among Us, create runtime sprites, or verify multiplayer rendering." | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "This job compiles against the pinned FungleAPI source and AmongUs.GameLibs.Steam 2026.9.29 references only. Those references are not verified as matching Steam Build ID 26576233 (updated 2 December 2026). This is compile-only; it does not launch Among Us, create runtime sprites, or verify multiplayer rendering." | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
