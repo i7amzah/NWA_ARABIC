@@ -76,11 +76,36 @@ def validate_manifest() -> list[str]:
     if len(effects) != 5:
         errors.append(f"manifest: expected exactly 5 effects, found {len(effects)}")
 
+    if manifest.get("asset_stage") != "visual_masters":
+        errors.append("manifest: asset_stage must be visual_masters while clean masters exist and runtime exports are unverified")
+
     for effect in effects:
         if effect.get("non_graphic") is not True:
             errors.append(f"manifest: {effect.get('id')} must be marked non_graphic")
         if effect.get("must_not_reveal_role") is not True:
             errors.append(f"manifest: {effect.get('id')} must not reveal a player's role")
+
+    expected_master_paths = {
+        "NWA_OUTFIT_001": "Artwork/Masters/Outfits/black-edition.svg",
+        "NWA_OUTFIT_002": "Artwork/Masters/Outfits/reverse-edition.svg",
+        "NWA_OUTFIT_003": "Artwork/Masters/Outfits/shadow-edition.svg",
+        "NWA_OUTFIT_004": "Artwork/Masters/Outfits/gray-edition.svg",
+    }
+    for outfit in outfits:
+        asset_id = outfit.get("id")
+        master = outfit.get("visual_master")
+        if master != expected_master_paths.get(asset_id):
+            errors.append(f"manifest: {asset_id} has a missing or unexpected visual_master path")
+            continue
+        master_path = (ROOT / master).resolve()
+        if not master_path.is_relative_to(ROOT):
+            errors.append(f"manifest: visual master path escapes the repository: {master}")
+        elif not master_path.is_file():
+            errors.append(f"manifest: visual master file does not exist: {master}")
+        if outfit.get("visual_master_status") != "clean_visual_master_only":
+            errors.append(f"manifest: {asset_id} must remain clean_visual_master_only")
+        if outfit.get("game_export") is not None:
+            errors.append(f"manifest: {asset_id} game_export must remain null until runtime requirements are verified")
 
     assets = outfits + effects
     ids = [asset.get("id") for asset in assets]
