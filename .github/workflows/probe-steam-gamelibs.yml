@@ -28,8 +28,10 @@ jobs:
           dotnet-version: "6.0.x"
       - name: Restore pinned Steam GameLibs and IL2CPP build tooling
         run: dotnet restore BuildProbe/NWASteamPackageProbe.csproj --configfile BuildProbe/NuGet.Config
-      - name: Build package-only probe
+      - name: Build package-only probe and metadata inspector
         run: dotnet build BuildProbe/NWASteamPackageProbe.csproj --configuration Release --no-restore
+      - name: Inspect only SkinViewData and SkinData field metadata
+        run: dotnet BuildProbe/bin/Release/net6.0/NWA.SteamPackageProbe.dll
       - name: Report probe boundary
         shell: pwsh
         run: |
