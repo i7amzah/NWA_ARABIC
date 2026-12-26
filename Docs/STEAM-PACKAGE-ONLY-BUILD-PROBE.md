@@ -41,7 +41,7 @@ The isolated CI-only project now restores the Steam package and interop generato
 The probe's current scope includes:
 
 1. Confirm the package restore succeeds from the documented package feeds.
-2. Record the package version, package content hashes, and generated assembly names.
+2. Confirm the pinned package version from the project file and restore/build log, then record the metadata findings emitted by the inspector. The current probe does not calculate package-content hashes or emit a complete generated-assembly inventory.
 3. Locate the candidate `SkinViewData` type without hard-coding a namespace guess.
 4. Record its declared fields, field types, and nullability/interop representation where metadata exposes them.
 5. Record the `SkinData` members needed for registration.
