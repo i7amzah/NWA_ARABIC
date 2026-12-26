@@ -61,6 +61,7 @@ This mod is not affiliated with Among Us or Innersloth LLC, and the content cont
 - `Installer/`: تصميم حزمة التثبيت والإزالة بعد تحديد صيغة اللعبة.
 - `Docs/`: التوافق والاختبارات وسجل التغييرات.
 - `Docs/NWA-COSMETIC-EFFECTS-INTEGRATION-STATUS.md`: حالة ربط المؤثرات الخمسة وحدود ما يثبته تدقيق FungleAPI الحالي.
+- `Docs/EFFECTS-PRODUCTION-CHECKLIST.md`: قائمة إنتاج وفحص المؤثرات الخمسة، مع شروط الحياد بين الأدوار والتنظيف الآمن واختبارات تعدد اللاعبين.
 
 ## الحالة الحالية
 - تم إعداد أربعة تصاميم أطقم وخمسة تصاميم مؤثرات بصيغة SVG قابلة للتعديل.
