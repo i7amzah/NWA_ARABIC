@@ -1,15 +1,15 @@
 # FungleAPI Pipeline Assessment
 
-**Review date:** 2026-12-26  
+**Review date:** 2026-12-27  
 **Repository reviewed:** https://github.com/OBit508/FungleAPI  
 **Project target:** Among Us Steam App ID 945360, Build ID 26576233  
-**Assessment status:** Promising research candidate; not selected or build-verified.
+**Assessment status:** Promising research candidate; pinned source-contract build passed; game compatibility remains unverified.
 
 ## Executive result
 
 FungleAPI is a stronger candidate for NWA's outfit work than the previously reviewed hats-only pipelines. Its public source contains a `CustomSkin` implementation and a registration path that inserts custom `SkinData` entries into the game's skin list. This is direct code evidence for a custom player-skin slot, rather than an inference from the README's broad phrase "custom cosmetics."
 
-This does **not** yet prove that FungleAPI works with Steam Build 26576233, that its multiplayer synchronization is suitable for NWA, or that the existing SVG concept art can be exported directly into its required Unity assets.
+This does **not** prove that FungleAPI works in the running game on Steam Build 26576233, that its multiplayer synchronization is suitable for NWA, or that the existing SVG concept art can be exported directly into its required Unity assets. A compile-only source-contract workflow has since built the pinned FungleAPI source and compiled NWA's registration/API contract successfully; its exact scope is recorded below.
 
 ## Source evidence reviewed
 
@@ -25,7 +25,7 @@ The source-level observations below refer to the pinned commit above, not a movi
 | `Cosmetics/Patches/RoleEffectAnimationPatch.cs` | Applies custom color data to the existing role-effect animation renderer. | This is color handling, not evidence of a custom effect-animation or custom VFX registration API. |
 | `FungleAPI.csproj` | Targets .NET 6, references BepInEx IL2CPP 6.0.0-be.735 and `AmongUs.GameLibs.Steam` 2026.9.29. | Useful target-era build metadata, but not an exact Steam Build ID compatibility declaration. |
 
-## Feature fit
+## Compile-only source-contract verification\n\nOn 2026-12-26, GitHub Actions run [52018604741](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52018604741) completed successfully. It checked out the pinned FungleAPI source commit `95402669e0d7068b195b8e6c882bc39100d7289f`, restored and built that source, then restored and compiled NWA's compile-only contract against it. The contract covers the `BasePlugin` / `IFungleBasePlugin` shape, `ModCosmetics`, four `CustomSkin` registrations, `LateSprite`, selected `SkinViewData` members, and the plugin reference.\n\n**What this establishes:** the tested source API and selected declarations compile together in that CI environment.\n\n**What this does not establish:** target Steam Build ID `26576233` runtime compatibility, successful game launch, actual sprite creation/loading, correct in-game appearance, client synchronization, or multiplayer visibility. The workflow intentionally performs no game launch or runtime test.\n\n## Feature fit
 
 | NWA requirement | Assessment | Notes |
 |---|---|---|
@@ -52,7 +52,7 @@ The FungleAPI repository includes a GNU GPL-3.0 license. Before selecting it as 
 
 ## Evidence still required
 
-- A FungleAPI release or reproducible build that explicitly matches Steam Build 26576233.
+- Runtime evidence that the pinned FungleAPI revision works with Steam Build 26576233; the source-contract build is not runtime evidence.
 - A working example of a custom skin using the current framework revision, including source assets and configuration.
 - Exact texture/atlas dimensions, frame layout, alpha, pivots, naming and preview requirements.
 - Evidence of how custom skin IDs and assets are synchronized or made visible to other modded clients.
