@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "project": "NWA Arabic",
+  "asset_stage": "concept_source",
+  "target_game": {
+    "steam_app_id": 945360,
+    "steam_build_id": 26576233,
+    "branch": "public",
+    "compatibility_verified": false
+  },
+  "rules": {
+    "all_outfits_available_to_all_roles": true,
+    "role_revealing_visuals": false,
+    "effects_non_graphic": true,
+    "gameplay_changes": false
+  },
+  "outfits": [
+    {
+      "id": "NWA_OUTFIT_001",
+      "name": "Black Edition",
+      "source": "Artwork/Concepts/Outfits/black-edition.svg",
+      "source_format": "SVG",
+      "source_viewBox": "0 0 512 512",
+      "status": "concept_only",
+      "brief": "NWA crown cap, black mask, gray NWA shirt, gray trousers with black accents, matching backpack.",
+      "game_export": null
+    },
+    {
+      "id": "NWA_OUTFIT_002",
+      "name": "Reverse Edition",
+      "source": "Artwork/Concepts/Outfits/reverse-edition.svg",
+      "source_format": "SVG",
+      "source_viewBox": "0 0 512 512",
+      "status": "concept_only",
+      "brief": "Gray cap, mask and backpack; black shirt and trousers with gray accents.",
+      "game_export": null
+    },
+    {
+      "id": "NWA_OUTFIT_003",
+      "name": "Shadow Edition",
+      "source": "Artwork/Concepts/Outfits/shadow-edition.svg",
+      "source_format": "SVG",
+      "source_viewBox": "0 0 512 512",
+      "status": "concept_only",
+      "brief": "Black hoodie with gray details, NWA crown/logo, front pocket, matching trousers and backpack.",
+      "game_export": null
+    },
+    {
+      "id": "NWA_OUTFIT_004",
+      "name": "Gray Edition",
+      "source": "Artwork/Concepts/Outfits/gray-edition.svg",
+      "source_format": "SVG",
+      "source_viewBox": "0 0 512 512",
+      "status": "concept_only",
+      "brief": "Gray hoodie and backpack with black accents and NWA logo.",
+      "game_export": null
+    }
+  ],
+  "effects": [
+    {
+      "id": "NWA_FX_METALLIC",
+      "name": "Silver Flash",
+      "source": "Artwork/Concepts/Effects/silver-flash.svg",
+      "source_format": "SVG",
+      "source_viewBox": "0 0 512 512",
+      "status": "concept_only",
+      "non_graphic": true,
+      "must_not_reveal_role": true,
+      "brief": "Short, subtle silver flash.",
+      "game_export": null
+    },
+    {
+      "id": "NWA_FX_ENERGY",
+      "name": "Light Pulse",
+      "source": "Artwork/Concepts/Effects/light-pulse.svg",
+      "source_format": "SVG",
+      "source_viewBox": "0 0 512 512",
+      "status": "concept_only",
+      "non_graphic": true,
+      "must_not_reveal_role": true,
+      "brief": "Soft silver-gray pulse.",
+      "game_export": null
+    },
+    {
+      "id": "NWA_FX_SMOKE",
+      "name": "Gray Smoke",
+      "source": "Artwork/Concepts/Effects/gray-smoke.svg",
+      "source_format": "SVG",
+      "source_viewBox": "0 0 512 512",
+      "status": "concept_only",
+      "non_graphic": true,
+      "must_not_reveal_role": true,
+      "brief": "Light cartoon-style gray cloud.",
+      "game_export": null
+    },
+    {
+      "id": "NWA_FX_DIGITAL",
+      "name": "Digital Dissolve",
+      "source": "Artwork/Concepts/Effects/digital-dissolve.svg",
+      "source_format": "SVG",
+      "source_viewBox": "0 0 512 512",
+      "status": "concept_only",
+      "non_graphic": true,
+      "must_not_reveal_role": true,
+      "brief": "Brief gray pixel-style dissolve.",
+      "game_export": null
+    },
+    {
+      "id": "NWA_FX_CROWN",
+      "name": "NWA Crown",
+      "source": "Artwork/Concepts/Effects/nwa-crown.svg",
+      "source_format": "SVG",
+      "source_viewBox": "0 0 512 512",
+      "status": "concept_only",
+      "non_graphic": true,
+      "must_not_reveal_role": true,
+      "brief": "Brief appearance of the original NWA crown emblem.",
+      "game_export": null
+    }
+  ],
+  "export_gate": [
+    "Verify a mod framework against Steam Build ID 26576233.",
+    "Document the framework's supported custom cosmetic asset formats and atlas rules.",
+    "Export original artwork only; do not include proprietary Among Us assets.",
+    "Record exported dimensions, format, pivots, animation frames, and SHA-256 checksums.",
+    "Test rendering and role-neutral visibility in a private session."
+  ]
+}
