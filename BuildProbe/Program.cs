@@ -37,12 +37,37 @@ foreach (var assemblyPath in Directory.EnumerateFiles(cacheRoot, "*.dll", Search
     {
         var type = reader.GetTypeDefinition(handle);
         var name = reader.GetString(type.Name);
-        if (!targets.Contains(name))
+        var isLocalizationCandidate =
+            name.Contains("Language", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("Translation", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("TextTranslator", StringComparison.OrdinalIgnoreCase);
+        if (!targets.Contains(name) && !isLocalizationCandidate)
             continue;
 
-        found.Add(name);
+        if (targets.Contains(name))
+            found.Add(name);
         var ns = reader.GetString(type.Namespace);
-        global::System.Console.WriteLine($"TYPE {Path.GetFileName(assemblyPath)}::{(string.IsNullOrEmpty(ns) ? name : ns + "." + name)}");
+        var fullTypeName = string.IsNullOrEmpty(ns) ? name : ns + "." + name;
+        global::System.Console.WriteLine($"{(isLocalizationCandidate ? "CANDIDATE_TYPE" : "TYPE")} {Path.GetFileName(assemblyPath)}::{fullTypeName}");
+
+        if (isLocalizationCandidate)
+        {
+            foreach (var propertyHandle in type.GetProperties())
+            {
+                var property = reader.GetPropertyDefinition(propertyHandle);
+                var signature = property.DecodeSignature(provider, genericContext: null);
+                var parameters = string.Join(", ", signature.ParameterTypes);
+                global::System.Console.WriteLine($"CANDIDATE_PROPERTY {fullTypeName}::{reader.GetString(property.Name)} : {signature.ReturnType}({parameters})");
+            }
+            foreach (var methodHandle in type.GetMethods())
+            {
+                var method = reader.GetMethodDefinition(methodHandle);
+                var signature = method.DecodeSignature(provider, genericContext: null);
+                var parameters = string.Join(", ", signature.ParameterTypes);
+                global::System.Console.WriteLine($"CANDIDATE_METHOD {fullTypeName}::{reader.GetString(method.Name)} : {signature.ReturnType}({parameters})");
+            }
+            continue;
+        }
 
         foreach (var fieldHandle in type.GetFields())
         {
