@@ -60,5 +60,7 @@ jobs:
         run: python Tools/validate_fungleapi_templates.py
       - name: Validate semantic-to-game string mapping
         run: python Tools/validate_string_mapping.py
+      - name: Validate RTL visual-test fixture coverage
+        run: python Tools/validate_rtl_fixtures.py
       - name: Test safe LanguageAdder translation generator
         run: python -m unittest discover -s Tests -p "test_*.py"
