@@ -43,7 +43,7 @@ The probe's current scope includes:
 1. Confirm the package restore succeeds from the documented package feeds.
 2. Confirm the pinned package version from the project file and restore/build log, then record the metadata findings emitted by the inspector. The current probe does not calculate package-content hashes or emit a complete generated-assembly inventory.
 3. Locate the candidate `SkinViewData` type without hard-coding a namespace guess.
-4. Record its declared fields, field types, and nullability/interop representation where metadata exposes them.
+4. Record declared field, property, and method signatures as emitted by the inspector. The current inspector does not perform nullable-reference-annotation analysis.
 5. Record the `SkinData` members needed for registration.
 6. Compare the results against the pinned FungleAPI source's actual member accesses.
 7. Keep the NWA plugin callback unchanged until the probe demonstrates the required fields and a minimal sample can compile.
