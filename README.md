@@ -4,6 +4,12 @@
 
 > هذه نسخة تأسيسية للمشروع وليست موداً جاهزاً للتثبيت. يلزم فحص ملفات نسخة لعبة مرخّصة ومتوافقة قبل ربط ملفات التعريب أو الأطقم داخل اللعبة.
 
+## تنويه حقوقي مطلوب عند نشر المود
+
+This mod is not affiliated with Among Us or Innersloth LLC, and the content contained therein is not endorsed or otherwise sponsored by Innersloth LLC. Portions of the materials contained herein are property of Innersloth LLC. © Innersloth LLC.
+
+أي إصدار منشور يجب أن يعرض ختم المود المطلوب أثناء اللعب، وفق سياسة Innersloth. لا تضع ملفات اللعبة الأصلية ضمن الحزمة.
+
 ## مبادئ المشروع
 - عدم تضمين ملفات اللعبة الأصلية أو إعادة توزيعها.
 - إبقاء NWA Arabic مستقلاً عن NWA • IMPOSTOR.
