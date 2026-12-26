@@ -42,7 +42,7 @@ def validate_file(path: Path) -> list[str]:
         errors.append(f"{path.relative_to(ROOT)}: expected viewBox 0 0 512 512")
 
     source = path.read_text(encoding="utf-8")
-    if re.search(r"<script\b|\bon[a-z]+\s*=|javascript:|https?://", source, re.I):
+    if re.search(r"""<script\b|\bon[a-z]+\s*=|javascript:|(?:href|xlink:href)\s*=\s*["']https?://""", source, re.I):
         errors.append(f"{path.relative_to(ROOT)}: scripts, event handlers, and external URLs are not allowed")
     if not any(node.tag == SVG_NS + "title" and (node.text or "").strip() for node in root):
         errors.append(f"{path.relative_to(ROOT)}: missing accessible title")
