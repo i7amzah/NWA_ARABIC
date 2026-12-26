@@ -36,6 +36,8 @@ def main() -> int:
     ):
         require(token in plugin, f"Plugin template missing expected token: {token}")
 
+    require(cosmetics.startswith("#error NWA cosmetics template is intentionally blocked"),
+            "Unverified cosmetics template must remain compile-blocked.")
     require("class NWACosmetics : ModCosmetics" in cosmetics,
             "Cosmetics template must derive from ModCosmetics.")
     require(cosmetics.count("new CustomSkin(") == 4,
