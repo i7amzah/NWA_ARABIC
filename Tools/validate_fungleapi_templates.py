@@ -42,6 +42,10 @@ def main() -> int:
             "Cosmetics template must register exactly four NWA outfits.")
     require(cosmetics.count("new LateSprite(") == 4,
             "Cosmetics template must declare exactly four skin image resources.")
+    require("PixelsPerUnitToConfirm = 0f" in cosmetics,
+            "Unverified PPU must remain an explicit zero sentinel in the non-build template.")
+    require("PixelsPerUnitToConfirm = 100f" not in cosmetics,
+            "Do not reintroduce an unverified PPU value.")
 
     for outfit in OUTFITS:
         require(f"{outfit}Sprite" in cosmetics,
