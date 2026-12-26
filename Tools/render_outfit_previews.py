@@ -19,7 +19,7 @@ OUTFITS = (
     ("NWA_OUTFIT_004", "gray-edition.svg"),
 )
 PREVIEW_SIZE = 1024
-PNG_SIGNATURE = b"\\x89PNG\\r\\n\\x1a\\n"
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 
 def validate_preview_png(path: Path) -> None:
