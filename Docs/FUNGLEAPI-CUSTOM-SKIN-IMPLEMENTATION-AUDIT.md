@@ -26,6 +26,48 @@ Primary source files:
 
 At the pinned source snapshot, `ModCosmetics.Skins` is explicitly typed as `CustomSkin[]`; `CosmeticManager.Add` adds the entries to `AllSkins` and `AllCosmetics`. The first-scene setup initializes each registered `BaseCosmetic`.
 
+## 1A. Automatic discovery and registration lifecycle
+
+The pinned source also makes the plugin discovery sequence explicit:
+
+1. When a plugin implementing `IFungleBasePlugin` is loaded, FungleAPI creates its `ModPlugin` record and calls `AlmostLoaded()`.
+2. When BepInEx finishes loading plugins, FungleAPI calls `ModPluginManager.RegisterTypes()` for each registered mod.
+3. During type processing, the first discovered type assignable to `ModCosmetics` is instantiated through `CosmeticManager.RegisterCosmetics(type, plugin)`. The manager calls `CosmeticManager.Add`, which invokes the cosmetics class's `Initialize()` and collects its `Skins` property.
+4. The collected skins are held in `CosmeticManager.AllSkins` and `AllCosmetics`.
+5. On the first-scene event, FungleAPI's cosmetic setup calls `Initialize()` on each registered cosmetic. For `CustomSkin`, this is where the `SkinData`/ `SkinViewData` objects are created and the supplied configuration callback is invoked.
+6. The `HatManager.Initialize` postfix inserts the resulting custom `SkinData` objects into the game's skin list, ahead of the existing vanilla entries (while retaining the empty skin first).
+
+Two practical conclusions follow from this exact source snapshot:
+- NWA's single `NWACosmetics : ModCosmetics` class matches the framework's auto-discovery shape. The source's `ProcessType` guard only accepts a `ModCosmetics` subtype while the plugin has not yet acquired one; do not split NWA's four outfits across multiple `ModCosmetics` subclasses.
+- The `CustomSkin` callback is not the point where the skin list is first discovered. It is invoked later, during cosmetic initialization on first-scene setup. This is a source-level lifecycle observation, not proof that the pinned framework works with Build ID `26576233`.
+
+Pinned sources:
+- [FungleApiPlugin.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Api/FungleApiPlugin.cs)
+- [ModPluginManager.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/PluginLoading/ModPluginManager.cs)
+- [HatManagerPatch.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/Patches/HatManagerPatch.cs)
+- [Translator.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Translation/Translator.cs)
+
+## 1B. SkinViewData members consumed by the pinned FungleAPI source
+
+A precise distinction is needed between members that the pinned FungleAPI source itself consumes and members approved for NWA's target build.
+
+In `CustomSkin.Initialize()`, the pinned FungleAPI source:
+- invokes the supplied configuration callback with a newly created `SkinViewData`;
+- reads `viewData.MatchPlayerColor` and copies it into `SkinData.PreviewCrewmateColor`;
+- reads `viewData.IdleFrame` and passes it to `SetPreview()`;
+- registers the view data and stores the returned reference in `SkinData.ViewDataRef`.
+
+This confirms that `MatchPlayerColor` and `IdleFrame` are members consumed by this FungleAPI source baseline. It does **not** establish their declarations, semantics, or valid values in Steam Build ID `26576233`. In particular, it does not prove that setting only these two members is sufficient for a valid static skin. `EjectFrame` is not assigned by the inspected `CustomSkin.Initialize()` path; do not infer a required value or copy another mod's value.
+
+| Member | Pinned FungleAPI source fact | NWA target decision |
+|---|---|---|
+| `MatchPlayerColor` | Read after the callback to set preview color behavior | Source-consumed; target semantics/value unverified; do not assign |
+| `IdleFrame` | Read after the callback and passed to preview setup | Source-consumed; target declaration/asset setup unverified; do not assign |
+| `EjectFrame` | Not assigned in the inspected CustomSkin initialization path | Not established as required; do not assign |
+| `ViewDataRef` | Set by FungleAPI after registering the created view data | Framework-managed in this path; do not assign in the NWA callback |
+
+This is a narrower and more accurate result than saying that the FungleAPI source does not name any fields: the source clearly consumes two members, while the target-build contract remains unverified. Keep the NWA callback empty until exact target-build evidence is available.
+
 ## 2. Confirmed image-loading behavior
 
 The inspected `Assets/AssetLoader.cs` contains:
