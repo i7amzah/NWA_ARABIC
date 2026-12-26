@@ -13,7 +13,7 @@ These are source templates only. They are not a compiled plugin and cannot be in
 2. Create a real .NET project and add the matching FungleAPI and BepInEx references for that verified release.
 3. Add the four original PNG skin images as embedded resources using the exact resource names in `NWACosmetics.cs.template`.
 4. Establish the correct image dimensions, pixels-per-unit, transparent padding and preview conventions from a working skin on the same build. The template now uses `0f` only as a non-build sentinel; it is not a usable PPU. Replace it only after inspecting a working skin on the exact target build.
-5. Verify the exact `SkinViewData` contract and a working custom skin for the exact build before assigning any sprite, color, ejection, or animation fields. The current template intentionally leaves its configuration callback empty.
+5. Verify the exact `SkinViewData` contract and a working custom skin for the exact build before assigning any sprite, color, ejection, or animation fields. The current template intentionally leaves its configuration callback empty. `LateSprite` is a lazy wrapper; its `.Asset` getter may return null before the game is running or after a load failure, so a future callback must handle that safely.
 6. Check the `SkinViewData` initialization and preview/ejection behavior, then verify the four outfits in the target game and multiplayer setup.
 7. Preserve the rule that every outfit looks the same regardless of player role.
 
@@ -33,5 +33,6 @@ Do not include Among Us game binaries or proprietary game assets in this reposit
 - Four skin registrations: drafted; configuration callback intentionally empty pending target-build evidence, not compiled.
 - PNG game assets: not exported.
 - Animation references: not configured.
+- Verified end-to-end `CustomSkin` sample for Build 26576233: not located in the inspected public FungleAPI snapshot.
 - Arabic in-game integration: not implemented.
 - Build 26576233 compatibility: unverified.
