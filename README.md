@@ -24,6 +24,8 @@ This mod is not affiliated with Among Us or Innersloth LLC, and the content cont
 - `Cosmetics/Outfits/`: تعريفات الأطقم وأصولها.
 - `Cosmetics/Effects/`: تعريفات المؤثرات البصرية.
 - `Artwork/Concepts/`: تسعة رسومات SVG أصلية للأطقم والمؤثرات.
+- `Artwork/Masters/Outfits/`: نسخ بصرية نظيفة للأطقم الأربعة، مع الحفاظ على رسومات المفاهيم الأصلية.
+- `Docs/OUTFIT-VISUAL-MASTERS.md`: يشرح ما أزيل من لوحات العرض وما يلزم قبل تصدير ملفات اللعبة.
 - `Artwork/asset-manifest.json`: سجل الأصول ومعرّفاتها ومساراتها.
 - `Tools/validate_artwork.py`: فحص سلامة الرسومات وملف الأصول.
 - `Localization/mappings/`: ربط مفاتيح NWA بمعرّفات نصوص اللعبة بعد التحقق منها.
@@ -46,6 +48,7 @@ This mod is not affiliated with Among Us or Innersloth LLC, and the content cont
 
 ## الحالة الحالية
 - تم إعداد أربعة تصاميم أطقم وخمسة تصاميم مؤثرات بصيغة SVG قابلة للتعديل.
+- أضيفت نسخ Visual Masters نظيفة للأطقم الأربعة بعد إزالة عناصر العرض فقط؛ وهي ما تزال أصولاً بصرية وليست ملفات تركيب أو تثبيت للعبة.
 - تمت إضافة سجل موحد للأصول وفحص تلقائي لها ضمن GitHub Actions.
 - تمت إضافة دليل تصدير وتسليم تقني في `Docs/ASSET-EXPORT-HANDOFF.md`.
 - تمت كتابة خطة تنفيذ أصول الأطقم اعتماداً على حقول `SkinViewData` ومسار `CustomSkin` في `Docs/NWA-SKIN-ASSET-IMPLEMENTATION-PLAN.md`.
