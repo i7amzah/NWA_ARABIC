@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import struct
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,22 +19,65 @@ OUTFITS = (
     ("NWA_OUTFIT_004", "gray-edition.svg"),
 )
 PREVIEW_SIZE = 1024
-PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+PNG_SIGNATURE = b"\\x89PNG\\r\\n\\x1a\\n"
 
 
 def validate_preview_png(path: Path) -> None:
-    """Reject missing, truncated, non-PNG, or incorrectly sized preview outputs."""
+    """Reject incomplete or corrupt PNGs and previews with unexpected dimensions."""
     try:
-        with path.open("rb") as stream:
-            header = stream.read(24)
+        data = path.read_bytes()
     except OSError as exc:
         raise RuntimeError(f"Cannot read rendered preview: {path}") from exc
 
-    if len(header) != 24 or header[:8] != PNG_SIGNATURE or header[12:16] != b"IHDR":
-        raise RuntimeError(f"Renderer output is not a valid PNG header: {path}")
+    if not data.startswith(PNG_SIGNATURE):
+        raise RuntimeError(f"Renderer output is not a valid PNG: {path}")
 
-    width, height = struct.unpack(">II", header[16:24])
-    if (width, height) != (PREVIEW_SIZE, PREVIEW_SIZE):
+    offset = len(PNG_SIGNATURE)
+    seen_ihdr = False
+    seen_idat = False
+    seen_iend = False
+    dimensions = None
+
+    while offset < len(data):
+        if len(data) - offset < 12:
+            raise RuntimeError(f"Truncated PNG chunk: {path}")
+
+        length = struct.unpack(">I", data[offset:offset + 4])[0]
+        chunk_type = data[offset + 4:offset + 8]
+        chunk_end = offset + 12 + length
+        if chunk_end > len(data):
+            raise RuntimeError(f"Truncated PNG chunk data: {path}")
+
+        chunk_data = data[offset + 8:offset + 8 + length]
+        expected_crc = struct.unpack(">I", data[offset + 8 + length:chunk_end])[0]
+        actual_crc = zlib.crc32(chunk_type + chunk_data) & 0xFFFFFFFF
+        if actual_crc != expected_crc:
+            raise RuntimeError(f"PNG chunk checksum mismatch: {path}")
+
+        if not seen_ihdr:
+            if chunk_type != b"IHDR" or length != 13:
+                raise RuntimeError(f"PNG is missing a valid IHDR chunk: {path}")
+            dimensions = struct.unpack(">II", chunk_data[:8])
+            seen_ihdr = True
+        elif chunk_type == b"IHDR":
+            raise RuntimeError(f"PNG contains multiple IHDR chunks: {path}")
+
+        if chunk_type == b"IDAT":
+            seen_idat = True
+        if chunk_type == b"IEND":
+            if length != 0:
+                raise RuntimeError(f"PNG IEND chunk is invalid: {path}")
+            seen_iend = True
+            offset = chunk_end
+            break
+
+        offset = chunk_end
+
+    if not (seen_ihdr and seen_idat and seen_iend) or offset != len(data):
+        raise RuntimeError(f"PNG is incomplete or contains trailing data: {path}")
+
+    if dimensions != (PREVIEW_SIZE, PREVIEW_SIZE):
+        width, height = dimensions
         raise RuntimeError(
             f"Preview has unexpected dimensions {width}x{height}: {path}"
         )
