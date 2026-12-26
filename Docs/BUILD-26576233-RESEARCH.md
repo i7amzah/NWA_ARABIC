@@ -38,24 +38,31 @@ Therefore the next required discovery is not to guess a TextMeshPro dependency. 
 
 ## GameLibs package-version cross-check
 
-A second public mod project provides a useful version-label cross-check: AUnlocker's v1.3.2 release explicitly describes compatibility with Among Us `19.0.0` (`2026.9.29`) and records its Steam game-libraries dependency update to `AmongUs.GameLibs.Steam 2026.9.29`. The release notes were published on 2026-10-12. The official v19.0.0 announcement was published on 2026-09-29 and its Steam build was `25134893`.
+A third-party public mod deployment manifest maps the exact Windows depot manifest and Steam Build ID under review to the game version label `2026.9.29`:
 
-The target Build ID `26576233` was moved to the public branch on 2026-12-02, after both the v19.0.0 release and the AUnlocker package update. SteamPeaks labels the December 2 build as an unannounced build with no patch notes. This gives us a concrete chronological reason **not** to treat `AmongUs.GameLibs.Steam 2026.9.29` as a verified match for the target. It may still be a useful nearby baseline, but it does not establish the generated declarations for the December 2 target build.
+- Build ID: `26576233`
+- Windows depot manifest: `689509847792777216`
+- Game version label: `2026.9.29`
+- Major game label: `v19` / Among Us `19.0.0`
+- Manifest release-date field: `2026-09-29`
 
-FungleAPI's pinned project file references `AmongUs.GameLibs.Steam 2026.9.29`. Its source snapshot therefore documents a known package baseline, not evidence that the framework was rebuilt against Build ID `26576233`. Do not use the package version string as a substitute for target-build evidence, and do not copy candidate skin fields from another mod without confirming their declarations and behavior.
+The manifest was updated on 2026-12-24. It is a third-party deployment manifest, not an Innersloth-published build record, so treat this as corroborating version-label evidence rather than definitive proof of binary/API identity.
 
-| Timeline item | Date | Evidence |
+A separate public mod project, ExtremeRoles, pins `AmongUs.GameLibs.Steam` version `2026.9.29` in its project file at the inspected source commit. This provides evidence that an independently maintained mod project uses the same game-library package version as the third-party manifest's label for Build ID `26576233`.
+
+This corrects an earlier overly cautious inference: the fact that SteamDB records a later public-branch update date (2026-12-02) does not by itself mean the game-library package label is from a different game version. The version label matches the manifest mapping. However, the matching string does not prove the package contains the exact target depot's generated metadata, nor that FungleAPI was compiled or tested against that exact build. We still need an exact artifact/API comparison before enabling the NWA runtime template.
+
+| Evidence | What it supports | What it does not prove |
 |---|---|---|
-| Among Us v19.0.0 / Build ID 25134893 | 2026-09-29 | Official update announcement and Steam build history |
-| AUnlocker v1.3.2 using GameLibs 2026.9.29 | 2026-10-12 | Release notes explicitly state compatibility with v19.0.0 |
-| Among Us public Build ID 26576233 | 2026-12-02 | Unannounced public-branch build; no patch notes shown |
+| Third-party manifest maps Build ID `26576233` and manifest `689509847792777216` to `2026.9.29` | Public version-label correspondence | Official Innersloth provenance or exact assembly identity |
+| ExtremeRoles project references `AmongUs.GameLibs.Steam 2026.9.29` | Independent mod project uses the matching package label | FungleAPI compatibility or NWA runtime correctness |
+| FungleAPI pinned source references `AmongUs.GameLibs.Steam 2026.9.29` | FungleAPI source uses the same package label | Proof the pinned FungleAPI source was built/tested against the exact target depot |
 
 References:
-- Official Among Us v19.0.0 announcement: https://store.steampowered.com/oldnews/?appgroupname=Among+Us&appids=945360&feed=steam_community_announcements&l=english
-- Steam build history for Build ID 26576233: https://steampeaks.com/app/945360/among-us/update-history
-- AUnlocker v1.3.2 release notes: https://github.com/AstralKitsune/AUnlocker/discussions/189
-- AUnlocker changelog: https://github.com/AstralKitsune/AUnlocker/blob/main/docs/CHANGELOG.md
-- AmongUs.GameLibs.Steam 2026.9.29 package page: https://nuget.bepinex.dev/packages/AmongUs.GameLibs.Steam
+- Third-party build manifest: https://github.com/Maximilian2022/AmongUs-Mod-Auto-Deploy-Script/blob/67bdba249c8831dc4caa3deb6dc44dfa5b688e5f/config/version_manifest.json
+- Independent mod project dependency: https://github.com/yukieiji/ExtremeRoles/blob/0006459f99b0ef4fb898f5ce01de5803cf41d289/ExtremeRoles/ExtremeRoles.csproj
+- FungleAPI pinned project: https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/FungleAPI.csproj
+
 
 ## IL2CPP compile references versus generated interop
 
