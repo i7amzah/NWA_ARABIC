@@ -55,14 +55,16 @@ def main() -> int:
         require(f"{outfit}Name" in cosmetics,
                 f"Missing display name for {outfit}.")
 
-    require("if (sprite == null)" in cosmetics,
-            "Skin setup must guard against a sprite asset that has not loaded.")
-    require(cosmetics.index("if (sprite == null)") < cosmetics.index("view.IdleFrame = sprite;"),
-            "Null-sprite guard must run before assigning SkinViewData sprites.")
+    require("private static void ConfigureSkin(SkinViewData view, LateSprite source)" in cosmetics,
+            "Cosmetics template must retain the configuration callback seam.")
+    require("Intentionally left unconfigured" in cosmetics,
+            "SkinViewData callback must remain explicitly unconfigured until target-build evidence exists.")
 
-    for token in ("view.IdleFrame = sprite;", "view.EjectFrame = sprite;",
-                  "view.MatchPlayerColor = false;"):
-        require(token in cosmetics, f"Cosmetics template missing expected mapping: {token}")
+    for token in ("view.IdleFrame =", "view.EjectFrame =", "view.MatchPlayerColor ="):
+        require(token not in cosmetics,
+                f"Do not assign unverified SkinViewData field: {token}")
+    require("Animation" not in cosmetics or "animation" not in cosmetics,
+            "Do not add unverified animation configuration to the blocked template.")
 
     require("not a compiled plugin" in guide,
             "Template guide must clearly state that these files are not compiled.")
