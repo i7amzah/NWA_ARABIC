@@ -12,6 +12,8 @@
 
 The public Steam build changed the Among Us content depot on 2026-12-02. SteamDB lists the build as 26576233 and reports changes to the Windows content depot, including Unity asset bundles. Its changed-file listing includes `GameAssembly.dll`, `Among Us_Data/il2cpp_data/Metadata/global-metadata.dat`, Unity asset bundles, and game data files. This is consistent with the IL2CPP build layout described in Among Us modding references, but it does not reveal the exact Unity version, TextMeshPro package/API version, or the UI component used by each screen. A Steam Build ID alone does not identify the game's managed API surface or prove that a particular mod loader/plugin works with it.
 
+SteamDB identifies the Windows content depot as `945361` and lists manifest `689509847792777216` for this public build. Its file listing names `Among Us.exe`, `GameAssembly.dll`, and `Among Us_Data/il2cpp_data/Metadata/global-metadata.dat`; SteamDB notes that file hashes require Steam sign-in. The public listing therefore helps identify the exact depot/manifest to inspect, but it does **not** provide the actual target DLL/metadata bytes or their hashes to this project. The exact `SkinData`/`SkinViewData` declarations for this manifest are still unavailable, so the cosmetic callback must remain unconfigured.
+
 ### What the public build evidence does and does not tell us
 
 | Evidence | Safe conclusion | Not established |
@@ -64,6 +66,7 @@ Innersloth's mod policy says mods are not officially supported, game updates may
 ## Research references
 
 - SteamDB — Among Us Build 26576233: https://steamdb.info/patchnotes/26576233/
+- SteamDB — Windows content depot 945361 and manifest for Build 26576233: https://steamdb.info/depot/945361/
 - Among Us modding wiki — IL2CPP and interop terminology: https://aumodding.dev/guides/developer/first-mod/00-important-terms/
 - BepInExPack AmongUs: https://thunderstore.io/c/among-us/p/BepInEx/BepInExPack_AmongUs/
 - Specimen framework: https://github.com/EnoPM/Specimen
