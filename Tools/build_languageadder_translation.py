@@ -49,12 +49,32 @@ def main() -> int:
     if not isinstance(entries, dict) or set(entries) != set(ar):
         print("ERROR: mapping keys must exactly match the source catalog.")
         return 2
-    if not isinstance(inventory, dict) or not isinstance(inventory.get("Base Language"), str):
-        print("ERROR: inventory must be a LanguageAdder example with a 'Base Language' string.")
+    if not isinstance(inventory, dict):
+        print("ERROR: inventory must be a JSON object.")
         return 2
-
-    game_names = set(inventory) - {"Base Language"}
-    output = {"Base Language": inventory["Base Language"]}
+    if isinstance(inventory.get("Base Language"), str):
+        game_names = set(inventory) - {"Base Language"}
+        base_language = inventory["Base Language"]
+        inventory_kind = "LanguageAdder dump"
+    elif isinstance(inventory.get("enum_fields"), list) and all(
+        isinstance(name, str) and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name)
+        for name in inventory["enum_fields"]
+    ):
+        inventory_target = inventory.get("target", {})
+        if (
+            not isinstance(inventory_target, dict)
+            or inventory_target.get("steam_app_id") != 945360
+            or str(inventory_target.get("steam_build_id")) != "26576233"
+        ):
+            print("ERROR: metadata inventory must explicitly match Steam App 945360 / Build 26576233.")
+            return 2
+        game_names = set(inventory["enum_fields"])
+        base_language = "English"
+        inventory_kind = "target-build metadata inventory"
+    else:
+        print("ERROR: inventory must be a LanguageAdder dump or a target-build enum_fields inventory.")
+        return 2
+    output = {"Base Language": base_language}
     used = {}
     unmapped = []
     errors = []
@@ -106,7 +126,7 @@ def main() -> int:
         json.dump(output, stream, ensure_ascii=False, indent=2)
         stream.write("\n")
 
-    print(f"OK: generated {len(used)} verified Arabic entries; {len(unmapped)} remain unmapped.")
+    print(f"OK: generated {len(used)} verified Arabic entries from {inventory_kind}; {len(unmapped)} remain unmapped.")
     return 0
 
 
