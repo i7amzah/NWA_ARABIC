@@ -72,7 +72,7 @@ class CosmeticExportValidationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             ihdr = struct.pack(">IIBBBBB", 2, 2, 8, 6, 0, 0, 0)
             previous = bytes(8)
-            current = b"\\x00\\x00\\x00\\xff\\x00\\x00\\x00\\x00"
+            current = b"\x00\x00\x00\xff\x00\x00\x00\x00"
             for filter_type in range(5):
                 encoded = bytearray()
                 for index, value in enumerate(current):
@@ -92,7 +92,7 @@ class CosmeticExportValidationTests(unittest.TestCase):
                         distances = (abs(estimate - left), abs(estimate - up), abs(estimate - upper_left))
                         predictor = (left, up, upper_left)[distances.index(min(distances))]
                     encoded.append((value - predictor) & 0xFF)
-                raw = b"\\x00" + previous + bytes([filter_type]) + bytes(encoded)
+                raw = b"\x00" + previous + bytes([filter_type]) + bytes(encoded)
                 content = (
                     VALIDATOR.PNG_SIGNATURE
                     + png_chunk(b"IHDR", ihdr)
@@ -113,7 +113,7 @@ class CosmeticExportValidationTests(unittest.TestCase):
     def test_palette_transparency_table_must_be_used_by_a_pixel(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "unused-palette-alpha.png"
-            path.write_bytes(make_png(2, 2, 3, palette_alpha=b"\\xff"))
+            path.write_bytes(make_png(2, 2, 3, palette_alpha=b"\xff"))
             self.assertEqual(VALIDATOR.png_info(path), (2, 2, 1, 0))
 
     def test_truncated_header_and_missing_iend_are_rejected(self):
@@ -189,10 +189,10 @@ class CosmeticExportValidationTests(unittest.TestCase):
             ihdr = struct.pack(">IIBBBBB", 1, 1, 8, 3, 0, 0, 0)
             chunks = (
                 png_chunk(b"IHDR", ihdr)
-                + png_chunk(b"PLTE", b"\\x00\\x00\\x00")
-                + png_chunk(b"tRNS", b"\\x80")
-                + png_chunk(b"tRNS", b"\\x40")
-                + png_chunk(b"IDAT", zlib.compress(b"\\x00\\x00"))
+                + png_chunk(b"PLTE", b"\x00\x00\x00")
+                + png_chunk(b"tRNS", b"\x80")
+                + png_chunk(b"tRNS", b"\x40")
+                + png_chunk(b"IDAT", zlib.compress(b"\x00\x00"))
                 + png_chunk(b"IEND", b"")
             )
             path.write_bytes(VALIDATOR.PNG_SIGNATURE + chunks)
@@ -212,7 +212,7 @@ class CosmeticExportValidationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "bad-chunk-name.png"
             ihdr = struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0)
-            chunks = png_chunk(b"IHDR", ihdr) + png_chunk(b"IDaT", zlib.compress(b"\\x00\\x00\\x00\\x00\\x00"))
+            chunks = png_chunk(b"IHDR", ihdr) + png_chunk(b"IDaT", zlib.compress(b"\x00\x00\x00\x00\x00"))
             path.write_bytes(VALIDATOR.PNG_SIGNATURE + chunks)
             with self.assertRaisesRegex(ValueError, "reserved lowercase bit"):
                 VALIDATOR.png_info(path)
