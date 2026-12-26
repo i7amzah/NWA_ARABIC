@@ -46,7 +46,7 @@ This narrows the search result: the pinned upstream repository itself supplies t
 
 The pinned `CosmeticManager.Add(ModCosmetics)` implementation reads `modCosmetics.Skins` separately for its null check, `AllSkins.AddRange(...)`, and `AllCosmetics.AddRange(...)`. A property getter that constructs a new array and new `CustomSkin` objects on each access therefore supplies different instances to the two manager lists. The first-scene initialization loop operates on `AllCosmetics`, while `AllSkins` may retain different, uninitialized instances.
 
-The NWA template previously used `get => new[] { new CustomSkin(...), ... }`, which had exactly this unstable-identity pattern. It has now been changed to a single static `RegisteredSkins` array returned unchanged by the getter. This keeps the same four `CustomSkin` instances in both manager lists, without assigning any unverified `SkinViewData` fields or changing the existing compile-time `#error`.
+The NWA template previously used `get => new[] { new CustomSkin(...), ... }`, which had exactly this unstable-identity pattern. It now creates one instance-owned `RegisteredSkins` array and returns that same array from every getter call; the protected setter updates that same backing field, so getter and setter remain consistent. This keeps the same four `CustomSkin` instances in both manager lists, without assigning any unverified `SkinViewData` fields or changing the existing compile-time `#error`.
 
 This is a source-backed structural correction to the registration container. It is not a runtime compatibility or in-game behavior claim.
 
