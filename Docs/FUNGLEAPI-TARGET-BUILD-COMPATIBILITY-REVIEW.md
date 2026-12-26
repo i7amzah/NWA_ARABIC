@@ -15,18 +15,18 @@ Evidence: https://steamdb.info/app/945360/depots/ and https://steamdb.info/patch
 
 The public FungleAPI releases page lists `v0.3.6-3` as the latest release inspected for this review (published 1 November 2026). Its release note says it fixes a crash on game end.
 
-The current upstream `master` project file targets .NET 6 and references:
+The inspected upstream source snapshot is pinned to commit `95402669e0d7068b195b8e6c882bc39100d7289f` (2026-12-12). Its project file at that exact commit targets .NET 6 and references:
 - `AmongUs.GameLibs.Steam` version `2026.9.29`
 - `BepInEx.Unity.IL2CPP` version `6.0.0-be.735`
 - `BepInEx.IL2CPP.MSBuild` version `2.1.0-rc.1`
 
 Evidence:
 - https://github.com/OBit508/FungleAPI/releases
-- https://github.com/OBit508/FungleAPI/blob/master/FungleAPI.csproj
+- https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/FungleAPI.csproj
 
 ## 3. Compatibility conclusion
 
-The public source and release metadata do not establish that FungleAPI `v0.3.6-3` or the inspected master commit was built and tested against Steam Build ID `26576233`.
+The public source and release metadata do not establish that FungleAPI `v0.3.6-3` or the pinned source snapshot `95402669e0d7068b195b8e6c882bc39100d7289f` was built and tested against Steam Build ID `26576233`.
 
 The game-library package version `2026.9.29` is not itself proof of compatibility with the later Steam public build from 2 December 2026. Therefore:
 
