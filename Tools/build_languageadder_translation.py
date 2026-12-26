@@ -69,6 +69,12 @@ def main() -> int:
             print("ERROR: metadata inventory must explicitly match Steam App 945360 / Build 26576233.")
             return 2
         game_names = set(inventory["enum_fields"])
+        if len(game_names) != len(inventory["enum_fields"]):
+            print("ERROR: metadata inventory contains duplicate identifiers.")
+            return 2
+        if type(inventory.get("count")) is not int or inventory["count"] != len(game_names):
+            print("ERROR: metadata inventory count does not match enum fields.")
+            return 2
         base_language = "English"
         inventory_kind = "target-build metadata inventory"
     else:
@@ -85,6 +91,12 @@ def main() -> int:
             errors.append(f"{semantic_id}: mapping record must be an object")
             continue
         game_name = record.get("game_string_name")
+        if game_name is None and record.get("review_status") != "unverified":
+            errors.append(f"{semantic_id}: null mapping must remain unverified")
+            continue
+        if game_name is not None and (not isinstance(game_name, str) or not game_name):
+            errors.append(f"{semantic_id}: invalid empty or non-string mapping")
+            continue
         if game_name and record.get("review_status") != "verified":
             errors.append(f"{semantic_id}: populated mapping must have review_status='verified'")
             continue
