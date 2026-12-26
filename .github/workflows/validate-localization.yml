@@ -15,6 +15,7 @@ on:
       - "Tools/convert_stringnameutils_dump.py"
       - "Tests/**"
       - "Docs/ARABIC-RTL-ACCEPTANCE-CHECKLIST.md"
+      - "Docs/RTL-RUNTIME-OPTIONS.md"
       - "Tools/build_languageadder_translation.py"
       - "Localization/mappings/**"
       - "Examples/FungleAPI/**"
