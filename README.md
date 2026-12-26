@@ -29,7 +29,7 @@ This mod is not affiliated with Among Us or Innersloth LLC, and the content cont
 - `Docs/OUTFIT-ARTWORK-PRODUCTION-CHECKLIST.md`: حالة إنتاج الرسومات وقائمة قبول كل طقم.
 - `Docs/COSMETIC-IMAGE-DIMENSION-EVIDENCE.md`: يفرّق بين مواصفات Corsac ومواصفات FungleAPI ويمنع اعتماد أبعاد غير مثبتة.
 - `Docs/FUNGLEAPI-CUSTOM-SKIN-IMPLEMENTATION-AUDIT.md`: تدقيق مصدر FungleAPI لمسار تسجيل الأطقم وتحميل الصور وحدود ما يمكن استنتاجه.
-- `Docs/SKINVIEWDATA-FIELD-REVIEW.md`: مراجعة حقول SkinViewData وتحديد الحقول البصرية المسموح اعتمادها مبدئيًا دون تفعيل خصائص مرتبطة بالأدوار أو اللعب.
+- `Docs/SKINVIEWDATA-FIELD-REVIEW.md`: جرد حقول SkinViewData المرشحة من مصدر منفصل؛ لا توجد حقول معتمدة للتعيين قبل التحقق من نسخة اللعبة المستهدفة.
 - `Docs/OUTFIT-EXPORT-MAPPING.md`: ربط كل طقم بملف SVG الأصلي ومسار PNG المخطط له، مع قائمة فحص مستقلة قبل اعتماده.
 - `Docs/OUTFIT-VISUAL-REVIEW.md`: مراجعة الفروقات البصرية وإضافة شعار NWA واضح على صدر الأطقم الأربعة.
 - `Docs/RELEASE-COMPLIANCE-CHECKLIST.md`: قائمة التزام سياسة Innersloth ومتطلبات ختم المود وإخلاء المسؤولية قبل أي إصدار.
@@ -64,7 +64,7 @@ This mod is not affiliated with Among Us or Innersloth LLC, and the content cont
 - تمت إضافة سجل موحد للأصول وفحص تلقائي لها ضمن GitHub Actions.
 - تمت إضافة سجل منفصل لصادرات الأطقم وأداة تحقق PNG؛ جميع الأطقم الأربعة ما تزال بحالة `not_exported` إلى أن تثبت مواصفات FungleAPI للنسخة المستهدفة.
 - تمت إضافة دليل تصدير وتسليم تقني في `Docs/ASSET-EXPORT-HANDOFF.md`.
-- تمت كتابة خطة تنفيذ أصول الأطقم اعتماداً على حقول `SkinViewData` ومسار `CustomSkin` في `Docs/NWA-SKIN-ASSET-IMPLEMENTATION-PLAN.md`.
+- تمت كتابة خطة تنفيذ أصول الأطقم اعتماداً على مسار `CustomSkin` المثبت على مستوى المصدر، مع إبقاء حقول `SkinViewData` المرشحة غير معتمدة حتى التحقق من نسخة اللعبة المستهدفة.
 - تمت مراجعة `CustomSkin` و`CosmeticManager` و`AssetLoader` مباشرة من مصدر FungleAPI؛ ثبت أن محمّل الصور ينشئ RGBA32 ويستخدم Pivot مركزيًا، بينما لا يفرض أبعادًا أو قيمة PPU موحدة. التفاصيل في وثيقة التدقيق.
 - تمت إضافة قالب نقطة دخول للمود وقالب تسجيل الأطقم في `Examples/FungleAPI/`؛ كلاهما مسودة مصدرية غير مبنية.
 - أضيفت ملاحظات تشغيل القوالب ومتطلبات الصور، ووثيقة `Docs/ARABIC-LOCALIZATION-INTEGRATION.md` التي توضح فجوة رمز اللغة `ar` واختلاف بنية JSON عن محمّل FungleAPI.
