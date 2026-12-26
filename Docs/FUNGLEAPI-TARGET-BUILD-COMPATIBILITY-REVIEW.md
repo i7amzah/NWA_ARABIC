@@ -1,0 +1,45 @@
+# FungleAPI Release and Target Build Compatibility Review
+
+Status: compatibility is **not verified**. This review records public version evidence only; it does not certify runtime compatibility.
+
+## 1. NWA target
+
+- Steam App ID: `945360`
+- Branch: `public`
+- Build ID: `26576233`
+- SteamDB records this build as updated on 2 December 2026.
+
+Evidence: https://steamdb.info/app/945360/depots/ and https://steamdb.info/patchnotes/26576233/
+
+## 2. FungleAPI version evidence
+
+The public FungleAPI releases page lists `v0.3.6-3` as the latest release inspected for this review (published 1 November 2026). Its release note says it fixes a crash on game end.
+
+The current upstream `master` project file targets .NET 6 and references:
+- `AmongUs.GameLibs.Steam` version `2026.9.29`
+- `BepInEx.Unity.IL2CPP` version `6.0.0-be.735`
+- `BepInEx.IL2CPP.MSBuild` version `2.1.0-rc.1`
+
+Evidence:
+- https://github.com/OBit508/FungleAPI/releases
+- https://github.com/OBit508/FungleAPI/blob/master/FungleAPI.csproj
+
+## 3. Compatibility conclusion
+
+The public source and release metadata do not establish that FungleAPI `v0.3.6-3` or the inspected master commit was built and tested against Steam Build ID `26576233`.
+
+The game-library package version `2026.9.29` is not itself proof of compatibility with the later Steam public build from 2 December 2026. Therefore:
+
+- Keep `compatibility_verified` false in the export manifest.
+- Do not pin the NWA plugin to a claimed compatible framework release yet.
+- Do not compile against a mismatched or assumed set of game assemblies.
+- Keep the four outfit exports and runtime plugin as pending.
+- Re-check the FungleAPI release/tag and its game-library dependency when a matching target-build update or explicit compatibility evidence becomes available.
+
+## 4. Next technical gate
+
+A valid build target requires a documented relationship between the exact FungleAPI tag/commit, its game-library dependency, and the target Steam build. After that, compile the NWA plugin against those exact references and run automated source checks. Runtime and multiplayer visibility remain separate validation gates.
+
+## 5. Scope
+
+This review is limited to compatibility evidence for the visual NWA outfits and Arabic localization project. It does not add gameplay or role logic. The project remains separate from NWA • IMPOSTOR.
