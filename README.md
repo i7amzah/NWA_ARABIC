@@ -34,7 +34,7 @@ This mod is not affiliated with Among Us or Innersloth LLC, and the content cont
 - `Docs/OUTFIT-VISUAL-MASTERS.md`: يشرح ما أزيل من لوحات العرض وما يلزم قبل تصدير ملفات اللعبة.
 - `Docs/OUTFIT-ARTWORK-PRODUCTION-CHECKLIST.md`: حالة إنتاج الرسومات وقائمة قبول كل طقم.
 - `Docs/COSMETIC-IMAGE-DIMENSION-EVIDENCE.md`: يفرّق بين مواصفات Corsac ومواصفات FungleAPI ويمنع اعتماد أبعاد غير مثبتة.
-- `Docs/FUNGLEAPI-CUSTOM-SKIN-IMPLEMENTATION-AUDIT.md`: تدقيق مصدر FungleAPI لمسار تسجيل الأطقم وتحميل الصور وحدود ما يمكن استنتاجه.
+- `Docs/FUNGLEAPI-CUSTOM-SKIN-IMPLEMENTATION-AUDIT.md`: تدقيق مصدر FungleAPI لمسار تسجيل الأطقم وتحميل الصور وحدود ما يمكن استنتاجه.\n- `Docs/FUNGLEAPI-CUSTOM-SKIN-CONTRACT.md`: عقد المصدر المؤكد لـCustomSkin وLateSprite وحقول SkinViewData، مع فصل ما ثبت عن متطلبات اختبار اللعبة.
 - `Docs/SKINVIEWDATA-FIELD-REVIEW.md`: جرد حقول SkinViewData المرشحة من مصدر منفصل؛ لا توجد حقول معتمدة للتعيين قبل التحقق من نسخة اللعبة المستهدفة.
 - `Docs/OUTFIT-EXPORT-MAPPING.md`: ربط كل طقم بملف SVG الأصلي ومسار PNG المخطط له، مع قائمة فحص مستقلة قبل اعتماده.
 - `Docs/OUTFIT-VISUAL-REVIEW.md`: مراجعة الفروقات البصرية وإضافة شعار NWA واضح على صدر الأطقم الأربعة.
