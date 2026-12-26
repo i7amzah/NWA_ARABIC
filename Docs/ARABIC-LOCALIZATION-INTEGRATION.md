@@ -163,3 +163,15 @@ After comparing the semantic source catalog with the complete identifier invento
 
 The mapping validator now accepts and reports these states separately. It still rejects unknown identifiers' malformed names, duplicate enum mappings, and inconsistent catalog key sets. No candidate mapping should be used by a runtime hook until the source string and formatting/call-site contract have been checked.
 
+
+### Validation after complete-inventory mapping update
+
+The validation workflow passed with the complete target inventory and three-state mapping review:
+
+- Workflow: https://github.com/i7amzah/NWA_ARABIC/actions/runs/51986653969
+- Commit tested: `25ec62f090cc44f0db4667953d8f681a76ca61e2`
+- Results: 86 Arabic/English keys; placeholder and Unicode checks passed; all 86 source IDs are covered by the mapping file; 26 verified mappings, 35 candidate mappings, and 25 still unverified; 12 RTL visual fixtures structurally complete; 39 tests passed.
+- The mapping validator now also checks every populated identifier against the saved 1,687-name target-package inventory.
+
+The 35 candidate mappings are not approved for runtime use until their actual source strings and call sites are inspected. The 25 unverified entries remain unmapped. Passing validation does not test a live game session or RTL rendering.
+
