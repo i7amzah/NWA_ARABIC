@@ -82,6 +82,14 @@
     "error.disconnected": "انقطع الاتصال",
     "error.invalid_code": "رمز الغرفة غير صالح",
     "error.room_full": "الغرفة ممتلئة",
-    "error.try_again": "حاول مرة أخرى"
+    "error.try_again": "حاول مرة أخرى",
+    "lobby.available": "الغرف المتاحة",
+    "settings.data": "البيانات",
+    "settings.on": "تشغيل",
+    "settings.off": "إيقاف",
+    "game.settings": "إعدادات اللعبة",
+    "game.recommended_settings": "الإعدادات الموصى بها",
+    "game.custom_settings": "إعدادات مخصصة",
+    "common.return_to_game": "العودة إلى اللعبة"
   }
 }
