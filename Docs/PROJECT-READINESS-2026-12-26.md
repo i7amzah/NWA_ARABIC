@@ -1,6 +1,6 @@
 # NWA Arabic — Project Readiness
 
-**Recorded:** 2026-12-27 (refreshed after workflow 52025046522)  
+**Recorded:** 2026-12-27 (refreshed after workflow 52025146109)  
 **Target:** Among Us Steam App ID `945360`, Build ID `26576233`  
 **Repository:** `i7amzah/NWA_ARABIC`
 
@@ -12,13 +12,13 @@ The current project decision is to keep the game in **English** for this phase. 
 
 | Area | Result | Evidence / boundary |
 |---|---|---|
-| Localization, artwork, and FungleAPI template validation | Passed | [Workflow 52025046522](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52025046522). Includes guards for the instance-owned cached `RegisteredSkins` array, consistent getter/setter, and FungleAPI template safety; repository/source checks only. |
+| Localization, artwork, and FungleAPI template validation | Passed | [Workflow 52025146109](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52025146109). Includes guards for the instance-owned cached `RegisteredSkins` array, consistent getter/setter, and FungleAPI template safety; repository/source checks only. |
 | Pinned FungleAPI source build | Passed | [Workflow 51998193625](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51998193625). Upstream source restored and built. |
 | NWA FungleAPI registration/API contract | Passed | [Run 52022197285](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52022197285), commit `4a6d0b4570503dcfdb413ed08b5fb8e3ce338a4e`. Compile-only contract; it is not loaded by Among Us. The pinned source registration lifecycle is traced in `Docs/FUNGLEAPI-CUSTOM-SKIN-REFERENCE-AUDIT.md`. |
 | Steam package and metadata probe | Passed | [Workflow 51986223638](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51986223638). Metadata/package evidence only. |
 | Outfit/effect visual masters | Present | Four outfit masters and five effect concepts in SVG. They are not game-ready sprites. |
 | Localization source catalog | Present | 86 bilingual keys; mapping statuses remain split into verified, candidate, and unverified. |
-| RTL source/fixture validation | Passed (contract only) | Workflow 52024503736 compiled/tests the adapter contract; actual in-game Arabic shaping/layout remains unverified and Arabic is deferred. |
+| RTL source/fixture validation | Passed (contract only) | Workflow 52025146109 compiled/tests the adapter contract; actual in-game Arabic shaping/layout remains unverified and Arabic is deferred. |
 
 ## Work that can proceed only with new evidence or a target game environment
 
@@ -40,7 +40,7 @@ The current FungleAPI snapshot and inspected target package do not expose a buil
 - Compile the actual runtime plugin and test all four outfits in a private game session.
 - Confirm each outfit looks the same for every role and is visible to other clients.
 
-The source contract proves that the current API references compile against the pinned FungleAPI source snapshot. The template now caches one `RegisteredSkins` array so the pinned manager's `AllSkins` and `AllCosmetics` lists receive the same `CustomSkin` instances. This is statically guarded in workflow 52024910742; it does not prove runtime loading or rendering. The export manifest correctly remains `not_exported`.
+The source contract proves that the current API references compile against the pinned FungleAPI source snapshot. The template now caches one `RegisteredSkins` array so the pinned manager's `AllSkins` and `AllCosmetics` lists receive the same `CustomSkin` instances. This is statically guarded in workflow 52025146109; it does not prove runtime loading or rendering. The export manifest correctly remains `not_exported`.
 
 ### Five visual effects
 - Identify a documented, version-matched, role-neutral cosmetic event/renderer API.
