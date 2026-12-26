@@ -38,14 +38,24 @@ Therefore the next required discovery is not to guess a TextMeshPro dependency. 
 
 ## GameLibs package-version cross-check
 
-A second public mod project provides a useful version-label cross-check: AUnlocker's v1.3.2 release explicitly describes compatibility with Among Us `19.0.0` (`2026.9.29`) and records its Steam game-libraries dependency update to `AmongUs.GameLibs.Steam 2026.9.29`. The NuGet package page independently identifies `2026.9.29` as a Steam game-libraries package.
+A second public mod project provides a useful version-label cross-check: AUnlocker's v1.3.2 release explicitly describes compatibility with Among Us `19.0.0` (`2026.9.29`) and records its Steam game-libraries dependency update to `AmongUs.GameLibs.Steam 2026.9.29`. The release notes were published on 2026-10-12. The official v19.0.0 announcement was published on 2026-09-29 and its Steam build was `25134893`.
 
-This supports the limited statement that the package version is associated in community release notes with game version 19.0.0. It does **not** prove that the package's generated declarations match the later public-branch Build ID `26576233` / December 2 depot update. Do not use the package version string as a substitute for target-build evidence, and do not copy candidate skin fields from another mod without confirming their declarations and behavior.
+The target Build ID `26576233` was moved to the public branch on 2026-12-02, after both the v19.0.0 release and the AUnlocker package update. SteamPeaks labels the December 2 build as an unannounced build with no patch notes. This gives us a concrete chronological reason **not** to treat `AmongUs.GameLibs.Steam 2026.9.29` as a verified match for the target. It may still be a useful nearby baseline, but it does not establish the generated declarations for the December 2 target build.
+
+FungleAPI's pinned project file references `AmongUs.GameLibs.Steam 2026.9.29`. Its source snapshot therefore documents a known package baseline, not evidence that the framework was rebuilt against Build ID `26576233`. Do not use the package version string as a substitute for target-build evidence, and do not copy candidate skin fields from another mod without confirming their declarations and behavior.
+
+| Timeline item | Date | Evidence |
+|---|---|---|
+| Among Us v19.0.0 / Build ID 25134893 | 2026-09-29 | Official update announcement and Steam build history |
+| AUnlocker v1.3.2 using GameLibs 2026.9.29 | 2026-10-12 | Release notes explicitly state compatibility with v19.0.0 |
+| Among Us public Build ID 26576233 | 2026-12-02 | Unannounced public-branch build; no patch notes shown |
 
 References:
+- Official Among Us v19.0.0 announcement: https://store.steampowered.com/oldnews/?appgroupname=Among+Us&appids=945360&feed=steam_community_announcements&l=english
+- Steam build history for Build ID 26576233: https://steampeaks.com/app/945360/among-us/update-history
 - AUnlocker v1.3.2 release notes: https://github.com/AstralKitsune/AUnlocker/discussions/189
-- AmongUs.GameLibs.Steam 2026.9.29 package page: https://nuget.bepinex.dev/packages/AmongUs.GameLibs.Steam
 - AUnlocker changelog: https://github.com/AstralKitsune/AUnlocker/blob/main/docs/CHANGELOG.md
+- AmongUs.GameLibs.Steam 2026.9.29 package page: https://nuget.bepinex.dev/packages/AmongUs.GameLibs.Steam
 
 ## Text-component investigation
 
