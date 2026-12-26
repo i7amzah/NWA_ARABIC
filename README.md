@@ -25,6 +25,7 @@ This mod is not affiliated with Among Us or Innersloth LLC, and the content cont
 - `Cosmetics/Effects/`: تعريفات المؤثرات البصرية.
 - `Artwork/Concepts/`: تسعة رسومات SVG أصلية للأطقم والمؤثرات.
 - `Artwork/Masters/Outfits/`: نسخ بصرية نظيفة للأطقم الأربعة، مع الحفاظ على رسومات المفاهيم الأصلية.
+- `Artwork/Masters/Effects/`: خمسة أصول SVG نظيفة وشفافة للمؤثرات، وليست ملفات تشغيل جاهزة.
 - `Docs/OUTFIT-VISUAL-MASTERS.md`: يشرح ما أزيل من لوحات العرض وما يلزم قبل تصدير ملفات اللعبة.
 - `Docs/OUTFIT-ARTWORK-PRODUCTION-CHECKLIST.md`: حالة إنتاج الرسومات وقائمة قبول كل طقم.
 - `Docs/COSMETIC-IMAGE-DIMENSION-EVIDENCE.md`: يفرّق بين مواصفات Corsac ومواصفات FungleAPI ويمنع اعتماد أبعاد غير مثبتة.
@@ -62,6 +63,7 @@ This mod is not affiliated with Among Us or Innersloth LLC, and the content cont
 - `Docs/`: التوافق والاختبارات وسجل التغييرات.
 - `Docs/NWA-COSMETIC-EFFECTS-INTEGRATION-STATUS.md`: حالة ربط المؤثرات الخمسة وحدود ما يثبته تدقيق FungleAPI الحالي.
 - `Docs/EFFECTS-PRODUCTION-CHECKLIST.md`: قائمة إنتاج وفحص المؤثرات الخمسة، مع شروط الحياد بين الأدوار والتنظيف الآمن واختبارات تعدد اللاعبين.
+- `Docs/EFFECTS-VISUAL-MASTERS.md`: ربط رسومات المفاهيم بالأصول النظيفة وشروط التصدير اللاحقة.
 
 ## الحالة الحالية
 - تم إعداد أربعة تصاميم أطقم وخمسة تصاميم مؤثرات بصيغة SVG قابلة للتعديل.
