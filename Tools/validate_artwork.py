@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import sys
 import xml.etree.ElementTree as ET
+import json
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTFITS = ROOT / "Artwork" / "Concepts" / "Outfits"
@@ -49,8 +50,51 @@ def validate_file(path: Path) -> list[str]:
     return errors
 
 
-def main() -> int:
+
+def validate_manifest() -> list[str]:
+    manifest_path = ROOT / "Artwork" / "asset-manifest.json"
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return [f"Artwork/asset-manifest.json: invalid or unreadable JSON ({exc})"]
+
     errors = []
+    rules = manifest.get("rules", {})
+    if rules.get("all_outfits_available_to_all_roles") is not True:
+        errors.append("manifest: outfits must be available to all roles")
+    if rules.get("role_revealing_visuals") is not False:
+        errors.append("manifest: role-revealing visuals must be disabled")
+    if rules.get("effects_non_graphic") is not True:
+        errors.append("manifest: effects must be marked non-graphic")
+
+    assets = manifest.get("outfits", []) + manifest.get("effects", [])
+    ids = [asset.get("id") for asset in assets]
+    if len(ids) != len(set(ids)) or any(not item for item in ids):
+        errors.append("manifest: asset IDs must be present and unique")
+
+    for asset in assets:
+        source = asset.get("source")
+        if not source:
+            errors.append(f"manifest: missing source path for {asset.get('id', '<unknown>')}")
+            continue
+        source_path = ROOT / source
+        if not source_path.is_file():
+            errors.append(f"manifest: source file does not exist: {source}")
+        if asset.get("status") != "concept_only":
+            errors.append(f"manifest: {asset.get('id')} must remain concept_only until export is verified")
+        if asset.get("game_export") is not None:
+            errors.append(f"manifest: game_export must remain null until framework specifications are confirmed")
+
+    target = manifest.get("target_game", {})
+    if target.get("steam_app_id") != 945360 or target.get("steam_build_id") != 26576233:
+        errors.append("manifest: target Steam App ID or Build ID does not match the project target")
+    if target.get("compatibility_verified") is not False:
+        errors.append("manifest: compatibility must remain unverified until tested")
+
+    return errors
+
+def main() -> int:
+    errors = validate_manifest()
     checked = 0
     for folder, expected in EXPECTED.items():
         actual = {p.name for p in folder.glob("*.svg")}
