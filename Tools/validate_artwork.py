@@ -67,7 +67,20 @@ def validate_manifest() -> list[str]:
     if rules.get("effects_non_graphic") is not True:
         errors.append("manifest: effects must be marked non-graphic")
 
-    assets = manifest.get("outfits", []) + manifest.get("effects", [])
+    outfits = manifest.get("outfits", [])
+    effects = manifest.get("effects", [])
+    if len(outfits) != 4:
+        errors.append(f"manifest: expected exactly 4 outfits, found {len(outfits)}")
+    if len(effects) != 5:
+        errors.append(f"manifest: expected exactly 5 effects, found {len(effects)}")
+
+    for effect in effects:
+        if effect.get("non_graphic") is not True:
+            errors.append(f"manifest: {effect.get('id')} must be marked non_graphic")
+        if effect.get("must_not_reveal_role") is not True:
+            errors.append(f"manifest: {effect.get('id')} must not reveal a player's role")
+
+    assets = outfits + effects
     ids = [asset.get("id") for asset in assets]
     if len(ids) != len(set(ids)) or any(not item for item in ids):
         errors.append("manifest: asset IDs must be present and unique")
@@ -77,7 +90,10 @@ def validate_manifest() -> list[str]:
         if not source:
             errors.append(f"manifest: missing source path for {asset.get('id', '<unknown>')}")
             continue
-        source_path = ROOT / source
+        source_path = (ROOT / source).resolve()
+        if not source_path.is_relative_to(ROOT):
+            errors.append(f"manifest: source path escapes the repository: {source}")
+            continue
         if not source_path.is_file():
             errors.append(f"manifest: source file does not exist: {source}")
         if asset.get("status") != "concept_only":
