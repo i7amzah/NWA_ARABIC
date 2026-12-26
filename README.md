@@ -34,6 +34,7 @@ This mod is not affiliated with Among Us or Innersloth LLC, and the content cont
 - `Tools/validate_rtl_fixtures.py`: يتحقق من اكتمال حالات الاختبار فقط، ولا يدّعي فحص شكل النص داخل اللعبة.
 - `Docs/ARABIC-RTL-ACCEPTANCE-CHECKLIST.md`: قائمة اختبار التشكيل والاتجاه والخط والواجهات قبل اعتماد التعريب.
 - `Docs/RTL-RUNTIME-OPTIONS.md`: تقييم تقني لمسار RTL وحدود النموذج التجريبي.
+- `Examples/RTL/`: قالب طبقة عرض قابلة للتوصيل بمعالج RTL بعد التحقق؛ ليس ربطًا فعليًا باللعبة.
 - `Tools/convert_stringnameutils_dump.py`: يحوّل جرد StringNames بصيغة JSON إلى صيغة الإدخال القياسية بعد توفيره من نسخة متوافقة.
 - `Tools/build_languageadder_translation.py`: يولّد ملف ترجمة فقط من معرّفات مؤكدة وموجودة في جرد النسخة المستهدفة.
 - `Docs/STRINGNAMEUTILS-INVENTORY-ASSESSMENT.md`: يشرح مسار استخراج المعرّفات وحدود توافق الأداة.
