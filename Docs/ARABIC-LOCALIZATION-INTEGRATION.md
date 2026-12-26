@@ -188,3 +188,16 @@ A non-installable partial data file is now generated at `Localization/generated/
 
 This file is a **partial translation data artifact only**. It is not a plugin, does not add an Arabic language option by itself, does not prove the English source values or call sites, and does not validate Arabic shaping/RTL or exact Build ID runtime compatibility. Do not install it as a complete translation pack.
 
+
+### Validation of partial data generation
+
+The updated generator and partial data artifact passed the repository validation workflow:
+
+- Workflow: https://github.com/i7amzah/NWA_ARABIC/actions/runs/51986949310
+- Commit tested: `e253dd15277f57b4808dce5450bc6f054ccd55fa`
+- 41 unit tests passed.
+- The generator accepts either a LanguageAdder-generated example dump or the exact-target metadata inventory, and rejects metadata inventories for a different App ID / Build ID.
+- All existing catalog, placeholder, mapping, artwork, RTL fixture, and template checks passed.
+
+The generated partial data file remains a data-only milestone. It is not a mod, not an installer, and not proof that the target game displays Arabic correctly.
+
