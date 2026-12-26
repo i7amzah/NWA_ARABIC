@@ -20,6 +20,21 @@ The inspected `Cosmetics/BaseCosmetic.cs` shows that the default preview path st
 
 The inspected `Assets/Late/LateSprite.cs` confirms that the sprite is loaded lazily from an embedded assembly resource using the supplied pixels-per-unit value. The source does not establish a universal texture size or pixels-per-unit value for NWA assets.
 
+## 1.1. Pinned FungleAPI registration lifecycle traced end to end
+
+The pinned source now establishes the framework-side discovery path, not just the `CustomSkin` constructor:
+
+1. The dependent plugin implements `IFungleBasePlugin`. Its default `UseAutoRegistration` value is `true`.
+2. FungleAPI observes the plugin load, creates its `ModPlugin` record, and calls `ModPluginManager.Register(...)` to collect the plugin assembly's types.
+3. During `RegisterTypes()`, the manager discovers a type assignable to `ModCosmetics` and passes it to `CosmeticManager.RegisterCosmetics(type, plugin)`.
+4. `RegisterCosmetics` constructs that cosmetics class and calls `CosmeticManager.Add(...)`. The manager collects its `Skins` array into `AllSkins`.
+5. On the first-scene event, `CosmeticManager.SetCosmetics(...)` iterates `AllCosmetics` and calls `Initialize()` on each `CustomSkin`.
+6. `CustomSkin.Initialize()` creates the data/view-data objects, invokes the configuration callback, sets the preview from `IdleFrame`, and registers the view data.
+
+The same source shows that `IFungleBasePlugin.FullyLoaded()` is called after type registration, whereas cosmetic `Initialize()` is deferred to the first-scene event. This supports keeping the plugin's early `Load()` minimal and avoiding assumptions that skin data already exists inside `FullyLoaded()`.
+
+This is a source-level lifecycle trace for the pinned FungleAPI commit only. It does not supply a working skin callback, prove the target game build, or approve any sprite field values. The NWA template's compile guard remains required.
+
 ## 2. External implementation located: TheBetterRoles
 
 A source search located a concrete custom-skin implementation in [TheBetterRoles `CustomHatManager.cs`](https://github.com/D1GQ/TheBetterRoles/blob/d152c60aa6e2b25613e668dfbf8bbf78d5b8b6a1/src/Managers/CustomHatManager.cs), with related data and image-loading code:
