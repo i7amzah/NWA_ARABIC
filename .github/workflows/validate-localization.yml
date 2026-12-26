@@ -35,6 +35,7 @@ on:
       - "Tools/validate_string_mapping.py"
       - "Tools/validate_translation_text.py"
       - "Tools/validate_rtl_fixtures.py"
+      - "Tools/validate_callsite_evidence.py"
       - "Tools/convert_stringnameutils_dump.py"
       - "Tools/build_languageadder_translation.py"
       - "Tools/inspect_languageadder_dump.py"
@@ -82,5 +83,3 @@ jobs:
         run: python Tools/validate_callsite_evidence.py
       - name: Test safe LanguageAdder translation generator
         run: python -m unittest discover -s Tests -p "test_*.py"
-
-      - "Tools/validate_callsite_evidence.py"
