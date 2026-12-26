@@ -1,0 +1,19 @@
+{
+  "language_name": "English reference",
+  "language_code": "en",
+  "direction": "ltr",
+  "strings": {
+    "menu.play": "Play",
+    "menu.settings": "Settings",
+    "menu.customize": "Customize",
+    "menu.leave": "Leave",
+    "common.confirm": "Confirm",
+    "common.cancel": "Cancel",
+    "common.back": "Back",
+    "meeting.title": "Emergency Meeting",
+    "meeting.vote": "Vote",
+    "meeting.skip": "Skip Vote",
+    "result.victory": "Victory",
+    "result.defeat": "Defeat"
+  }
+}
