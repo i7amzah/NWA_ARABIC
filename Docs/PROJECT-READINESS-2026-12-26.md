@@ -1,6 +1,6 @@
 # NWA Arabic — Project Readiness
 
-**Recorded:** 2026-12-26  
+**Recorded:** 2026-12-27  
 **Target:** Among Us Steam App ID `945360`, Build ID `26576233`  
 **Repository:** `i7amzah/NWA_ARABIC`
 
@@ -14,7 +14,7 @@ The current project decision is to keep the game in **English** for this phase. 
 |---|---|---|
 | Localization and artwork automated validation | Passed | [Workflow 51998193620](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51998193620). Source/catalog/manifest/fixture checks only. |
 | Pinned FungleAPI source build | Passed | [Workflow 51998193625](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51998193625). Upstream source restored and built. |
-| NWA FungleAPI registration/API contract | Passed | Same source-contract workflow. Compile-only contract; it is not loaded by Among Us. |
+| NWA FungleAPI registration/API contract | Passed | [Latest run 52012914204](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52012914204), commit `660151c178e0a0288fca4214563df16a703f7410`. Compile-only contract; it is not loaded by Among Us. |
 | Steam package and metadata probe | Passed | [Workflow 51986223638](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51986223638). Metadata/package evidence only. |
 | Outfit/effect visual masters | Present | Four outfit masters and five effect concepts in SVG. They are not game-ready sprites. |
 | Localization source catalog | Present | 86 bilingual keys; mapping statuses remain split into verified, candidate, and unverified. |
@@ -55,14 +55,10 @@ The reviewed FungleAPI source does not currently establish a general custom VFX 
 - Package only original NWA assets and project-owned code; do not redistribute proprietary game files or third-party binaries.
 - Produce an installer/archive and user instructions only after the runtime tests pass.
 
-## Required user-provided input
+## Deferred user input for a future Arabic phase
 
-The one file that cannot be safely recreated from the repository is the original English LanguageAdder dump:
-
-`Translation.json`
-
-Follow [Docs/LANGUAGEADDER-ENGLISH-DUMP-HANDOFF.md](LANGUAGEADDER-ENGLISH-DUMP-HANDOFF.md). Keep the dump unmodified. A build ID supplied as text is not independent proof of its origin.
+The original English LanguageAdder dump `Translation.json` is required only if/when Arabic localization is resumed. It is not a blocker for the current English-first phase. Follow [Docs/LANGUAGEADDER-ENGLISH-DUMP-HANDOFF.md](LANGUAGEADDER-ENGLISH-DUMP-HANDOFF.md) when that phase is reopened; keep the dump unmodified and verify its provenance.
 
 ## Release decision
 
-**Not ready for public installation.** Automated validation and the compile-only FungleAPI source contract pass, but runtime plugin loading, in-game Arabic rendering, game-ready outfit exports, custom effects, and multiplayer behavior have not been verified. Do not label the project as a finished mod until these gates pass.
+**Not ready for public installation.** The latest repository/source-contract checks pass, but the actual runtime plugin has not been loaded in the target game, the four outfits are not exported as verified game-ready sprites, the five effects have no verified role-neutral integration API, and multiplayer behavior has not been tested. Arabic localization is intentionally deferred and is not a release gate for the current English-first phase. Do not label the project as a finished mod until the runtime, cosmetic, and multiplayer gates pass.
