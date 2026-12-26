@@ -8,6 +8,8 @@ on:
       - "Cosmetics/Outfits/outfits.json"
       - "Tools/validate_artwork.py"
       - "Tools/validate_artwork_preview.py"
+      - "Tools/validate_cosmetic_exports.py"
+      - "Tests/test_cosmetic_export_validation.py"
       - ".github/workflows/validate-artwork.yml"
   pull_request:
     paths:
@@ -38,3 +40,9 @@ jobs:
 
       - name: Validate all preview gallery image references
         run: python Tools/validate_artwork_preview.py
+
+      - name: Validate cosmetic export manifest
+        run: python Tools/validate_cosmetic_exports.py
+
+      - name: Test PNG export validation and manifest safeguards
+        run: python -m unittest discover -s Tests -p "test_cosmetic_export_validation.py" -v
