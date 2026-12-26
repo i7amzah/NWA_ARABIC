@@ -6,8 +6,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / "Examples/FungleAPI/NWAArabicPlugin.cs.template"
-COSMETICS = ROOT / "Examples/FUNGLEAPI/NWACosmetics.cs.template"
-GUIDE = ROOT / "Examples/FUNGLEAPI/README.md"
+COSMETICS = ROOT / "Examples/FungleAPI/NWACosmetics.cs.template"
+GUIDE = ROOT / "Examples/FungleAPI/README.md"
 AUDIT = ROOT / "Docs/FUNGLEAPI-CUSTOM-SKIN-IMPLEMENTATION-AUDIT.md"
 SKIN_PLAN = ROOT / "Docs/NWA-SKIN-ASSET-IMPLEMENTATION-PLAN.md"
 FIELD_REVIEW = ROOT / "Docs/SKINVIEWDATA-FIELD-REVIEW.md"
@@ -79,6 +79,13 @@ def main() -> int:
 
     require(len(resource_names) == len(set(resource_names)),
             "Embedded skin resource names must be unique.")
+
+    require("private static readonly CustomSkin[] RegisteredSkins" in cosmetics,
+            "CustomSkin instances must be cached in one stable registration array.")
+    require("get => RegisteredSkins;" in cosmetics,
+            "Skins getter must return the same cached array on every read.")
+    require("get => new[]" not in cosmetics,
+            "Skins getter must not allocate a fresh array on each access.")
 
     require("private static void ConfigureSkin(SkinViewData view, LateSprite source)" in cosmetics,
             "Cosmetics template must retain the configuration callback seam.")
