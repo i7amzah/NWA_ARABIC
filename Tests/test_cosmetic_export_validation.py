@@ -25,6 +25,20 @@ class CosmeticExportValidationTests(unittest.TestCase):
     def test_current_manifest_is_valid_and_exports_remain_unexported(self):
         self.assertEqual(VALIDATOR.validate(), [])
 
+    def test_each_outfit_maps_to_an_existing_visual_master_and_unique_export_path(self):
+        import json
+        manifest_path = Path(__file__).resolve().parents[1] / "Artwork" / "Exports" / "export-manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        source_paths = []
+        export_paths = []
+        for outfit in manifest["outfits"]:
+            source = Path(__file__).resolve().parents[1] / outfit["source_svg"]
+            self.assertTrue(source.is_file(), outfit["source_svg"])
+            source_paths.append(outfit["source_svg"])
+            export_paths.append(outfit["planned_export_path"])
+        self.assertEqual(len(source_paths), len(set(source_paths)))
+        self.assertEqual(len(export_paths), len(set(export_paths)))
+
     def test_rgba_png_dimensions_and_alpha_are_detected(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "rgba.png"
