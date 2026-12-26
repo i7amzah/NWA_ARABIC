@@ -8,11 +8,11 @@ This plan separates work that can be completed in repository automation from wor
 
 Latest pinned FungleAPI source-contract check: [run 52022197285](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52022197285), commit `4a6d0b4570503dcfdb413ed08b5fb8e3ce338a4e` — **success**. This is a compile/source-contract check only, not an in-game load test.
 
-Latest completed repository validation: [run 52024618334](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52024618334) — **success**, including the FungleAPI template safety validator, RTL adapter compile/test contract, cosmetic PNG export manifest, and Python unit tests. A subsequent validator change adds regression checks for the clarified cosmetics initialization lifecycle and is awaiting its own CI result. Package-only metadata inspection was previously verified in [run 51986223638](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51986223638), with 121 assemblies scanned and metadata-only output.
+Latest completed repository validation: [run 52024910742](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52024910742) — **success**, including the stable skin-instance identity guard, FungleAPI template safety validator, RTL adapter compile/test contract, cosmetic PNG export manifest, and Python unit tests. Package-only metadata inspection was previously verified in [run 51986223638](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51986223638), with 121 assemblies scanned and metadata-only output.
 
 ## 1. Repository validation
 
-Status: **automated checks passing on the latest completed run; newer guard change pending validation**
+Status: **automated checks passing on the latest completed run**
 
 - Localization catalogs and placeholder/Unicode validation.
 - Semantic mapping structure and target inventory validation.
@@ -22,7 +22,7 @@ Status: **automated checks passing on the latest completed run; newer guard chan
 - FungleAPI template safety checks.
 - Python unit tests.
 
-Latest completed validation run: GitHub Actions run [52024618334](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52024618334), conclusion **success**. The preview-rendering tests validate the generated PNG signature and exact 1024 × 1024 output dimensions in addition to checking that outputs stay in the requested output directory.
+Latest completed validation run: GitHub Actions run [52024910742](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52024910742), conclusion **success**. The preview-rendering tests validate the generated PNG signature and exact 1024 × 1024 output dimensions in addition to checking that outputs stay in the requested output directory.
 
 ## 2. Translation mapping (deferred)
 
@@ -69,7 +69,7 @@ Required work:
 1. Verify the exact framework release and identity of its game references against Build ID `26576233`. The `2026.9.29` package label matches a third-party manifest's game-version label for this build, but this does not prove exact depot assembly identity or runtime compatibility.
 
    Package metadata inspection and compile-only property checks are complete; the remaining gap is independent verification against the actual target Steam depot and runtime.
-2. Confirm supported cosmetic types and the exact sprite/animation contract from a matching working example. The pinned FungleAPI registration lifecycle is traced in `Docs/FUNGLEAPI-CUSTOM-SKIN-REFERENCE-AUDIT.md`. A complete, non-truncated tree listing of the pinned upstream repository contains the API implementation but no separate working sample project/plugin demonstrating configured `CustomSkin` objects. Public GitHub searches have not surfaced an independent third-party sample using this pinned FungleAPI API. The source trace does establish an important two-stage initialization detail: `CosmeticManager.Add` immediately calls the container's `ModCosmetics.Initialize()` before collecting its `Skins` array; each individual `CustomSkin.Initialize()` runs later on `FirstSceneLoadEvent`. This lifecycle evidence still does not supply the missing working sprite callback or target-build asset contract.
+2. Confirm supported cosmetic types and the exact sprite/animation contract from a matching working example. The pinned FungleAPI registration lifecycle is traced in `Docs/FUNGLEAPI-CUSTOM-SKIN-REFERENCE-AUDIT.md`. A complete, non-truncated tree listing of the pinned upstream repository contains the API implementation but no separate working sample project/plugin demonstrating configured `CustomSkin` objects. Public GitHub searches have not surfaced an independent third-party sample using this pinned FungleAPI API. The source trace also revealed an object-identity requirement: `CosmeticManager.Add` reads the `Skins` property multiple times to populate `AllSkins` and `AllCosmetics`. The template now returns one cached `RegisteredSkins` array so both lists retain the same four `CustomSkin` instances. The validator checks this stable-array pattern in successful workflow 52024910742. This static safeguard still does not supply the missing working sprite callback or target-build asset contract.
 3. Export transparent PNG assets only after those requirements are evidenced.
 4. Record dimensions, alpha, pivot, animation layout, and SHA-256 for each export.
 5. Compile the plugin against the verified API and package resources with deterministic names.
