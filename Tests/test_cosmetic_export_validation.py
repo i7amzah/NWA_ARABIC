@@ -106,6 +106,35 @@ class CosmeticExportValidationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "zlib stream"):
                 VALIDATOR.png_info(path)
 
+    def test_decoded_pixel_data_must_match_ihdr_dimensions(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "short-scanline.png"
+            ihdr = struct.pack(">IIBBBBB", 2, 2, 8, 6, 0, 0, 0)
+            # One pixel row is not enough data for a 2x2 RGBA image.
+            content = (
+                VALIDATOR.PNG_SIGNATURE
+                + png_chunk(b"IHDR", ihdr)
+                + png_chunk(b"IDAT", zlib.compress(b"\\x00\\x00\\x00\\x00\\x00"))
+                + png_chunk(b"IEND", b"")
+            )
+            path.write_bytes(content)
+            with self.assertRaisesRegex(ValueError, "length does not match"):
+                VALIDATOR.png_info(path)
+
+    def test_invalid_scanline_filter_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bad-filter.png"
+            ihdr = struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0)
+            content = (
+                VALIDATOR.PNG_SIGNATURE
+                + png_chunk(b"IHDR", ihdr)
+                + png_chunk(b"IDAT", zlib.compress(b"\\x05\\x00\\x00\\x00\\x00"))
+                + png_chunk(b"IEND", b"")
+            )
+            path.write_bytes(content)
+            with self.assertRaisesRegex(ValueError, "invalid filter type"):
+                VALIDATOR.png_info(path)
+
     def test_invalid_png_signature_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "bad.png"
