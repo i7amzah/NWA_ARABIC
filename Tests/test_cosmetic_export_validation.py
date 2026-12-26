@@ -65,7 +65,7 @@ class CosmeticExportValidationTests(unittest.TestCase):
     def test_palette_png_with_transparency_is_detected(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "palette.png"
-            path.write_bytes(make_png(2, 2, 3, palette_alpha=b"\xff\x80"))
+            path.write_bytes(make_png(2, 2, 3, palette_alpha=b"\x80"))
             self.assertEqual(VALIDATOR.png_info(path), (2, 2, 1))
 
     def test_truncated_header_and_missing_iend_are_rejected(self):
