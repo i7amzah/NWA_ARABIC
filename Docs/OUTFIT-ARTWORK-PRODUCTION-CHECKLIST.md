@@ -90,7 +90,7 @@ For each runtime export, record:
 - Source SVG path and commit.
 - Master-art path and revision.
 - Final file format and pixel dimensions.
-- Alpha/transparency mode.
+- Alpha/transparency mode, including proof that the exported PNG contains actually transparent pixels (an alpha channel filled entirely with opaque values is not sufficient).
 - Pivot/origin and pixels-per-unit, if required.
 - Atlas/frame metadata, if required.
 - SHA-256 checksum.
