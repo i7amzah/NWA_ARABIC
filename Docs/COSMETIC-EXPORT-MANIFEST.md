@@ -6,6 +6,19 @@ The file `Artwork/Exports/export-manifest.json` is the source of truth for the f
 
 All four outfits are `not_exported`. The export contract records PNG with transparency as the intended delivery format, but leaves width, height, pixels-per-unit, pivot, and animation layout unset. These values must come from evidence for the selected framework and target build, not from a different modding pipeline.
 
+## Automated PNG integrity checks
+
+The export validator checks more than the PNG signature and IHDR dimensions. For any future file marked `exported_pending_review`, it also checks:
+
+- Required chunk order and presence of IHDR, IDAT and IEND.
+- Chunk CRC values, legal color-type/bit-depth combinations, and valid IHDR method values.
+- Palette structure and palette transparency bounds where indexed PNG is used.
+- Consecutive IDAT chunks and a complete zlib-compressed image-data stream.
+- Decoded scanline byte count against the declared dimensions, including Adam7 pass sizing.
+- Valid PNG row filter values and an actual alpha channel (including palette transparency).
+
+These checks establish file integrity only. They do not prove that a PNG uses the correct Among Us skin silhouette, texture dimensions, pivot, pixels-per-unit, preview crop, animation frames, or FungleAPI compatibility. Those remain separate evidence and review gates.
+
 ## When an export is eventually added
 
 1. Put the original NWA PNG under `Artwork/Exports/`.
