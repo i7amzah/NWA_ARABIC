@@ -35,6 +35,7 @@ This mod is not affiliated with Among Us or Innersloth LLC, and the content cont
 - `Docs/ARABIC-RTL-ACCEPTANCE-CHECKLIST.md`: قائمة اختبار التشكيل والاتجاه والخط والواجهات قبل اعتماد التعريب.
 - `Docs/RTL-RUNTIME-OPTIONS.md`: تقييم تقني لمسار RTL وحدود النموذج التجريبي.
 - `Docs/TMP-TEXT-EVIDENCE.md`: أدلة عامة على ظهور واجهات TMP في مشاريع Among Us وحدود ما تثبته بالنسبة إلى Build 26576233.
+- `Docs/TARGET-UI-COMPONENT-MATRIX.md`: مصفوفة فحص شاشات اللعبة وأنواع مكوّنات النص المرشحة، مع تمييز ما لم يُتحقق منه على Build 26576233.
 - `Examples/RTL/`: قالب طبقة عرض قابلة للتوصيل بمعالج RTL بعد التحقق؛ ليس ربطًا فعليًا باللعبة.
 - `Examples/RTL/AdapterContract/`: مشروع .NET مستقل يترجم قالب طبقة RTL ويختبر عقده الأساسي دون اعتماد على ملفات اللعبة.
 - `Tools/convert_stringnameutils_dump.py`: يحوّل جرد StringNames بصيغة JSON إلى صيغة الإدخال القياسية بعد توفيره من نسخة متوافقة.
