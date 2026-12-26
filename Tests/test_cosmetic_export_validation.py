@@ -51,6 +51,23 @@ class CosmeticExportValidationTests(unittest.TestCase):
         self.assertEqual(len(source_paths), len(set(source_paths)))
         self.assertEqual(len(export_paths), len(set(export_paths)))
 
+    def test_export_file_must_match_its_planned_manifest_path(self):
+        import copy
+        import json
+        from unittest.mock import patch
+
+        manifest_path = Path(__file__).resolve().parents[1] / "Artwork" / "Exports" / "export-manifest.json"
+        manifest = copy.deepcopy(json.loads(manifest_path.read_text(encoding="utf-8")))
+        manifest["outfits"][0]["status"] = "exported_pending_review"
+        manifest["outfits"][0]["file"] = "Artwork/Exports/Outfits/alternate.png"
+
+        with tempfile.TemporaryDirectory() as directory:
+            temporary_manifest = Path(directory) / "export-manifest.json"
+            temporary_manifest.write_text(json.dumps(manifest), encoding="utf-8")
+            with patch.object(VALIDATOR, "MANIFEST", temporary_manifest):
+                errors = VALIDATOR.validate()
+        self.assertTrue(any("must match its planned_export_path" in error for error in errors))
+
     def test_complete_rgba_png_dimensions_and_alpha_are_detected(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "rgba.png"
