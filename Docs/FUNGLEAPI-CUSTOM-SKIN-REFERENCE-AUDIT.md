@@ -3,14 +3,14 @@
 **Review date:** 2026-12-27  
 **NWA target:** Among Us Steam App ID `945360`, Build ID `26576233`  
 **Reviewed FungleAPI source:** `OBit508/FungleAPI` commit `95402669e0d7068b195b8e6c882bc39100d7289f`  
-**Decision:** Keep the NWA skin runtime template blocked. A useful external Among Us custom-skin implementation has now been located, but it uses a different registration/addressable system and is not proven against NWA's pinned FungleAPI source or target Build ID.
+**Decision:** Keep the NWA skin runtime template blocked. A useful external Among Us custom-skin implementation has been located, but it uses a different registration/addressable system and is not proven against NWA's pinned FungleAPI source or target Build ID.
 
 ## 1. What the pinned FungleAPI source establishes
 
 The inspected `Cosmetics/CustomSkin.cs` shows that:
 
 - `CustomSkin` receives a `StringNames` value and an `Action<SkinViewData>` configuration callback.
-- `Initialize()` creates a `SkinData` and a `SkinViewData`.
+- `CustomSkin.Initialize()` creates a `SkinData` and a `SkinViewData`.
 - It invokes the supplied configuration callback before registering the view data.
 - It copies `SkinViewData.MatchPlayerColor` into `SkinData.PreviewCrewmateColor`.
 - It calls `SetPreview(viewData.IdleFrame)`.
@@ -22,30 +22,37 @@ The inspected `Assets/Late/LateSprite.cs` confirms that the sprite is loaded laz
 
 ## 1.1. Pinned FungleAPI registration lifecycle traced end to end
 
-The pinned source now establishes the framework-side discovery path, not just the `CustomSkin` constructor:
+The pinned source establishes the framework-side discovery path:
 
 1. The dependent plugin implements `IFungleBasePlugin`. Its default `UseAutoRegistration` value is `true`.
 2. FungleAPI observes the plugin load, creates its `ModPlugin` record, and calls `ModPluginManager.Register(...)` to collect the plugin assembly's types.
 3. During `RegisterTypes()`, the manager discovers a type assignable to `ModCosmetics` and passes it to `CosmeticManager.RegisterCosmetics(type, plugin)`.
-4. `RegisterCosmetics` constructs that cosmetics class and calls `CosmeticManager.Add(...)`. The manager collects its `Skins` array into `AllSkins`.
-5. On the first-scene event (`FirstSceneLoadEvent`), `CosmeticManager.SetCosmetics(...)` iterates `AllCosmetics` and calls `Initialize()` on each `CustomSkin`.
-6. `CustomSkin.Initialize()` creates the data/view-data objects, invokes the configuration callback, sets the preview from `IdleFrame`, and registers the view data.
+4. `RegisterCosmetics` constructs that cosmetics class and calls `CosmeticManager.Add(...)`.
+5. **Important distinction:** `CosmeticManager.Add(ModCosmetics)` immediately calls the *container's* `modCosmetics.Initialize()` before it reads and collects the `Skins` array into `AllSkins`. Thus, the `ModCosmetics.Initialize()` override is the source-defined place where a container may prepare its cosmetic arrays before collection. This is distinct from `CustomSkin.Initialize()`.
+6. On the first-scene event (`FirstSceneLoadEvent`), `CosmeticManager.SetCosmetics(...)` iterates `AllCosmetics` and calls `Initialize()` on each individual `CustomSkin`.
+7. `CustomSkin.Initialize()` creates the data/view-data objects, invokes the skin configuration callback, sets the preview from `IdleFrame`, and registers the view data.
 
-The same source shows that `IFungleBasePlugin.FullyLoaded()` is called after type registration, whereas cosmetic `Initialize()` is deferred to the first-scene event. This supports keeping the plugin's early `Load()` minimal and avoiding assumptions that skin data already exists inside `FullyLoaded()`.
+The same source shows that `IFungleBasePlugin.FullyLoaded()` is called after type registration, whereas each individual `CustomSkin.Initialize()` is deferred to the first-scene event. Do not conflate the container's immediate `ModCosmetics.Initialize()` with the later per-skin `CustomSkin.Initialize()`.
 
 This is a source-level lifecycle trace for the pinned FungleAPI commit only. It does not supply a working skin callback, prove the target game build, or approve any sprite field values. The NWA template's compile guard remains required.
+
+## 1.2. Pinned repository tree checked for an upstream working example
+
+The complete Git tree for pinned FungleAPI commit `95402669e0d7068b195b8e6c882bc39100d7289f` was enumerated through the GitHub tree API. The response reported `truncated: false`. Within that complete tree, the cosmetic-related paths consist of the API implementation under `Cosmetics/` (including `CustomSkin.cs`, `ModCosmetics.cs`, `CosmeticManager.cs`, and helper/patch files); there is no separate example/sample project or sample plugin path demonstrating a working `ModCosmetics` subclass with configured `CustomSkin` objects.
+
+This narrows the search result: the pinned upstream repository itself supplies the framework code, but not a ready-made implementation sample. It does not prove that no third-party project exists elsewhere.
 
 ## 2. External implementation located: TheBetterRoles
 
 A source search located a concrete custom-skin implementation in [TheBetterRoles `CustomHatManager.cs`](https://github.com/D1GQ/TheBetterRoles/blob/d152c60aa6e2b25613e668dfbf8bbf78d5b8b6a1/src/Managers/CustomHatManager.cs), with related data and image-loading code:
 
-- [`CustomSkinData.cs`](https://github.com/D1GQ/TheBetterRoles/blob/d152c60aa6e2b25613e668dfbf8bbf78d5b8b6a1/src/Network/Configs/CustomSkinData.cs) (same reviewed repository revision: `d152c60aa6e2b25613e668dfbf8bbf78d5b8b6a1`)
-- [`Utils.cs`](https://github.com/D1GQ/TheBetterRoles/blob/d152c60aa6e2b25613e668dfbf8bbf78d5b8b6a1/src/Helpers/Utils.cs) (same reviewed repository revision)
+- [`CustomSkinData.cs`](https://github.com/D1GQ/TheBetterRoles/blob/d152c60aa6e2b25613e668dfbf8bbf78d5b8b6a1/src/Network/Configs/CustomSkinData.cs)
+- [`Utils.cs`](https://github.com/D1GQ/TheBetterRoles/blob/d152c60aa6e2b25613e668dfbf8bbf78d5b8b6a1/src/Helpers/Utils.cs)
 
 The inspected implementation provides useful *comparative evidence*:
 
 - It creates a `SkinData` and `SkinViewData` as Unity ScriptableObjects.
-- It assigns `IdleFrame`, reuses that sprite for `EjectFrame`, and sets `MatchPlayerColor`.
+- It assigns `IdleFrame`, reuses it for `EjectFrame`, and sets `MatchPlayerColor`.
 - It creates a preview reference separately.
 - It loads a referenced stock skin and copies its animation references (idle, run, vent, climb, spawn, and kill-related animation fields) into the custom view data.
 - Its image helper creates a sprite using the loaded texture's full rectangle, a pivot of `(0.53, 0.575)`, and a PPU calculated as `texture.width * 0.375f`.
@@ -63,7 +70,7 @@ In particular, the external example does not prove:
 - That its sprite PPU, pivot, texture dimensions, or animation setup are appropriate for NWA.
 - That its custom skins are visible to unmodded clients or work in multiplayer.
 
-It is a better comparison reference than a hat/visor example, but it is not a drop-in implementation or a build-matched skin sample.
+It is a comparison reference, not a drop-in implementation or a build-matched skin sample.
 
 ## 4. NWA implementation boundary
 
@@ -82,7 +89,7 @@ Keep `Examples/FUNGLEAPI/NWACosmetics.cs.template` blocked by its existing compi
 
 A suitable NWA reference must establish all of the following:
 
-1. A working `CustomSkin` registration implementation for the same FungleAPI source/version selected for NWA.
+1. A working `CustomSkin` registration implementation for the same FungleAPI source/version selected for NWA, including the container `ModCosmetics.Initialize()` and per-skin configuration lifecycle.
 2. The corresponding original skin artwork or a documented asset-generation source.
 3. Explicit sprite/frame assignments and import settings, including pixels-per-unit and pivot.
 4. A compile result against the target-build game references.
@@ -94,6 +101,9 @@ Until these are available, the safe progress is source-contract validation and a
 
 - [Pinned FungleAPI CustomSkin.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/CustomSkin.cs)
 - [Pinned FungleAPI BaseCosmetic.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/BaseCosmetic.cs)
+- [Pinned FungleAPI ModCosmetics.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/ModCosmetics.cs)
+- [Pinned FungleAPI CosmeticManager.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/CosmeticManager.cs)
+- [Pinned FungleAPI ModPluginManager.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/PluginLoading/ModPluginManager.cs)
 - [Pinned FungleAPI LateSprite.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Assets/Late/LateSprite.cs)
 - [FungleAPI README and credits](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/README.md)
 - [TheBetterRoles custom-skin registration](https://github.com/D1GQ/TheBetterRoles/blob/d152c60aa6e2b25613e668dfbf8bbf78d5b8b6a1/src/Managers/CustomHatManager.cs)
@@ -120,7 +130,6 @@ Evidence:
 - [SteamDB public branch/build record](https://steamdb.info/app/945360/depots/)
 - [SteamDB Build 26576233 update record](https://steamdb.info/patchnotes/26576233/)
 - [BepInEx BaGet package page for AmongUs.GameLibs.Steam](https://nuget.bepinex.dev/packages/AmongUs.GameLibs.Steam)
-
 
 ### Public package availability check (27 December 2026)
 
