@@ -69,3 +69,20 @@ A prototype is acceptable only when it passes the cases in [ARABIC-RTL-ACCEPTANC
 **Do not select or bundle an RTL dependency yet.** First identify the exact text component and version used by Build ID 26576233. If it is compatible TextMeshPro, RTLTMPro can be evaluated in an isolated prototype. If the target uses another text stack, evaluate that stack's supported shaping/bidi path instead.
 
 The target build is not installed or exercised by this repository's automated checks. All current RTL evidence is a test plan, not a runtime result.
+
+## RTLTMPro prototype boundary
+
+The upstream project states that it requires TextMeshPro and provides Arabic/Persian/Hebrew support, rich-text handling, multiline text, and RTL input/dropdown components. Its README also documents behavior that needs deliberate testing, including the `ForceFix` option for strings beginning with Latin characters and possible issues with multiline English when that option is forced.
+
+- Upstream README: https://github.com/pnarimani/RTLTMPro
+- Upstream license: MIT (see the repository's `LICENSE` file).
+
+This makes RTLTMPro a reasonable **isolated prototype candidate**, not a drop-in mod dependency. The game must first be shown to use a compatible TextMeshPro API, and the prototype must test existing game labels and input controls without replacing every component blindly. Do not copy the package into this repository or claim support until those gates pass.
+
+## Safe source-string contract
+
+- Keep `Localization/ar/strings.json` in normal logical Unicode order.
+- Apply shaping/bidi only at the final display boundary, after localization lookup and formatting.
+- Never write processed visual-order strings back into the catalog or cache them as canonical translations.
+- Preserve placeholders and rich-text markup; test mixed Arabic/Latin strings, numbers, and repeated refreshes.
+- If the target UI is not TextMeshPro, do not force RTLTMPro into it; evaluate the actual text component instead.
