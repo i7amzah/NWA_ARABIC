@@ -17,7 +17,7 @@ def png_chunk(kind: bytes, payload: bytes) -> bytes:
     return struct.pack(">I", len(payload)) + kind + payload + struct.pack(">I", checksum)
 
 
-def make_png(width: int, height: int, color_type: int, *, palette_alpha: bytes | None = None) -> bytes:
+def make_png(width: int, height: int, color_type: int, *, palette_alpha: bytes | None = None, alpha: int = 0) -> bytes:
     channels = {2: 3, 3: 1, 6: 4}[color_type]
     ihdr = struct.pack(">IIBBBBB", width, height, 8, color_type, 0, 0, 0)
     chunks = [png_chunk(b"IHDR", ihdr)]
@@ -25,7 +25,7 @@ def make_png(width: int, height: int, color_type: int, *, palette_alpha: bytes |
         chunks.append(png_chunk(b"PLTE", b"\x00\x00\x00"))
         if palette_alpha is not None:
             chunks.append(png_chunk(b"tRNS", palette_alpha))
-    pixel = bytes(channels)
+    pixel = b"\x00\x00\x00" + bytes([alpha]) if color_type == 6 else bytes(channels)
     raw = (b"\x00" + pixel * width) * height
     chunks.append(png_chunk(b"IDAT", zlib.compress(raw)))
     chunks.append(png_chunk(b"IEND", b""))
@@ -54,19 +54,31 @@ class CosmeticExportValidationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "rgba.png"
             path.write_bytes(make_png(8, 6, 6))
-            self.assertEqual(VALIDATOR.png_info(path), (8, 6, 1))
+            self.assertEqual(VALIDATOR.png_info(path), (8, 6, 1, 1))
 
     def test_rgb_png_is_detected_as_without_alpha(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "rgb.png"
             path.write_bytes(make_png(4, 3, 2))
-            self.assertEqual(VALIDATOR.png_info(path), (4, 3, 0))
+            self.assertEqual(VALIDATOR.png_info(path), (4, 3, 0, 0))
 
     def test_palette_png_with_transparency_is_detected(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "palette.png"
             path.write_bytes(make_png(2, 2, 3, palette_alpha=b"\x80"))
-            self.assertEqual(VALIDATOR.png_info(path), (2, 2, 1))
+            self.assertEqual(VALIDATOR.png_info(path), (2, 2, 1, 1))
+
+    def test_opaque_rgba_png_has_alpha_channel_but_no_transparent_pixels(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "opaque-rgba.png"
+            path.write_bytes(make_png(2, 2, 6, alpha=255))
+            self.assertEqual(VALIDATOR.png_info(path), (2, 2, 1, 0))
+
+    def test_palette_transparency_table_must_be_used_by_a_pixel(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "unused-palette-alpha.png"
+            path.write_bytes(make_png(2, 2, 3, palette_alpha=b"\\xff"))
+            self.assertEqual(VALIDATOR.png_info(path), (2, 2, 1, 0))
 
     def test_truncated_header_and_missing_iend_are_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
