@@ -45,6 +45,7 @@ def png_info(path: Path) -> tuple[int, int, int]:
     seen_plte = False
     palette_entries = 0
     palette_has_alpha = False
+    compressed_image_data = bytearray()
     width = height = bit_depth = color_type = 0
 
     while offset < len(data):
@@ -100,6 +101,7 @@ def png_info(path: Path) -> tuple[int, int, int]:
             if color_type == 3 and not seen_plte:
                 raise ValueError("palette PNG is missing PLTE before IDAT")
             seen_idat = True
+            compressed_image_data.extend(chunk_data)
         elif chunk_type == b"IEND":
             if chunk_length != 0 or not seen_idat:
                 raise ValueError("PNG has an invalid IEND or is missing IDAT")
@@ -122,6 +124,15 @@ def png_info(path: Path) -> tuple[int, int, int]:
 
     if not (seen_ihdr and seen_idat and seen_iend):
         raise ValueError("PNG is incomplete: required IHDR, IDAT, or IEND chunk missing")
+
+    decompressor = zlib.decompressobj()
+    try:
+        decompressor.decompress(bytes(compressed_image_data))
+        decompressor.flush()
+    except zlib.error as exc:
+        raise ValueError(f"PNG image data is not a valid zlib stream: {exc}") from exc
+    if not decompressor.eof or decompressor.unused_data or decompressor.unconsumed_tail:
+        raise ValueError("PNG image data stream is incomplete or has trailing data")
 
     # PNG color types 4 and 6 always carry alpha; palette transparency is tRNS.
     has_alpha = color_type in (4, 6) or (color_type == 3 and palette_has_alpha)
