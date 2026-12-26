@@ -31,7 +31,7 @@ internal static class LocalizationApiCompileProbe
     internal static void RefreshTranslatedText(global::TextTranslatorTMP translatedText)
         => translatedText.ResetText();
 
-    internal static global::System.Collections.Generic.IEnumerable<global::ITranslatedText> ReadActiveTexts(
+    internal static Il2CppSystem.Collections.Generic.List<global::ITranslatedText> ReadActiveTexts(
         global::TranslationController controller)
         => controller.ActiveTexts;
 }
