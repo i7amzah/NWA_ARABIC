@@ -160,7 +160,7 @@ def main() -> int:
         "TheOldUs",
         "CustomColor",
         "FungleAPI-Example",
-        "does not configure `CustomSkin`",
+        "neither is a configured `CustomSkin` example",
         "truncated: false",
     ):
         require(token in reference_audit,
