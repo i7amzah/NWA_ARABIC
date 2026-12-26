@@ -245,13 +245,44 @@ def validate_outfit_catalog(catalog_path: Path | None = None, manifest_path: Pat
         return [f"outfit catalog: invalid or unreadable JSON ({exc})"]
 
     errors = []
-    catalog_outfits = catalog.get("outfits", [])
-    manifest_outfits = manifest.get("outfits", [])
-    expected_ids = {item.get("id") for item in manifest_outfits}
-    catalog_ids = [item.get("id") for item in catalog_outfits]
+    if not isinstance(catalog, dict):
+        return ["outfit catalog: root must be a JSON object"]
+    if not isinstance(manifest, dict):
+        return ["outfit catalog: artwork manifest root must be a JSON object"]
+
+    catalog_outfits = catalog.get("outfits")
+    manifest_outfits = manifest.get("outfits")
+    if not isinstance(catalog_outfits, list):
+        errors.append("outfit catalog: outfits must be a JSON array")
+        catalog_outfits = []
+    if not isinstance(manifest_outfits, list):
+        errors.append("outfit catalog: artwork manifest outfits must be a JSON array")
+        manifest_outfits = []
+
+    def valid_entries(entries: list, label: str) -> list[dict]:
+        valid = []
+        for index, item in enumerate(entries):
+            if not isinstance(item, dict):
+                errors.append(f"outfit catalog: {label}[{index}] must be a JSON object")
+            else:
+                valid.append(item)
+        return valid
+
+    catalog_outfits = valid_entries(catalog_outfits, "outfits")
+    manifest_outfits = valid_entries(manifest_outfits, "manifest outfits")
+    expected_ids = {
+        item.get("id") for item in manifest_outfits
+        if isinstance(item.get("id"), str) and item.get("id")
+    }
+    catalog_ids = [
+        item.get("id") for item in catalog_outfits
+        if isinstance(item.get("id"), str) and item.get("id")
+    ]
 
     if len(catalog_outfits) != 4:
         errors.append(f"outfit catalog: expected exactly 4 outfits, found {len(catalog_outfits)}")
+    if len(catalog_ids) != len(catalog_outfits):
+        errors.append("outfit catalog: every outfit must have a nonempty string ID")
     if len(catalog_ids) != len(set(catalog_ids)):
         errors.append("outfit catalog: outfit IDs must be unique")
     if set(catalog_ids) != expected_ids:
@@ -263,10 +294,13 @@ def validate_outfit_catalog(catalog_path: Path | None = None, manifest_path: Pat
     elif len({folder.casefold() for folder in folders}) != len(folders):
         errors.append("outfit catalog: folder names must be unique, ignoring case")
 
-    manifest_by_id = {item.get("id"): item for item in manifest_outfits}
+    manifest_by_id = {
+        item.get("id"): item for item in manifest_outfits
+        if isinstance(item.get("id"), str) and item.get("id")
+    }
     for outfit in catalog_outfits:
         asset_id = outfit.get("id")
-        source = manifest_by_id.get(asset_id)
+        source = manifest_by_id.get(asset_id) if isinstance(asset_id, str) else None
         if source is None:
             continue
         if outfit.get("name") != source.get("name"):
