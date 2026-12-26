@@ -31,11 +31,21 @@ The public NuGet listing also exposes a package named `FungleAPI`, version `1.0.
 Do not mix the package version, GitHub release tag, source commit, and AmongUs.GameLibs dependency version as though they were interchangeable. Before selecting a dependency, record the exact package artifact or source commit, verify its contents/dependency graph, and connect that exact artifact to a game-build-matched compile/test result.
 
 Evidence: [FungleAPI on NuGet](https://www.nuget.org/packages/FungleAPI/1.0.1.7).
+### Target game-version label cross-check
+
+A third-party deployment manifest updated on 24 December 2026 maps Steam Build ID `26576233` and Windows depot manifest `689509847792777216` to game version label `2026.9.29` (Among Us v19 / 19.0.0). Separately, an inspected ExtremeRoles project file references `AmongUs.GameLibs.Steam 2026.9.29`. This means the package label does match the target build's reported game-version label; the later SteamDB public-branch update timestamp alone should not be treated as evidence of a different game version.
+
+These are third-party/public project records, not an official binary identity statement. They improve the version-label match but do not prove that the exact NuGet package contents correspond byte-for-byte to the target depot's generated IL2CPP metadata, or that the pinned FungleAPI source was compiled and tested against that exact manifest.
+
+References:
+- [Third-party target build manifest](https://github.com/Maximilian2022/AmongUs-Mod-Auto-Deploy-Script/blob/67bdba249c8831dc4caa3deb6dc44dfa5b688e5f/config/version_manifest.json)
+- [ExtremeRoles project dependency](https://github.com/yukieiji/ExtremeRoles/blob/0006459f99b0ef4fb898f5ce01de5803cf41d289/ExtremeRoles/ExtremeRoles.csproj)
+
 ## 3. Compatibility conclusion
 
 The public source and release metadata do not establish that FungleAPI `v0.3.6-3` or the pinned source snapshot `95402669e0d7068b195b8e6c882bc39100d7289f` was built and tested against Steam Build ID `26576233`.
 
-The game-library package version `2026.9.29` is not itself proof of compatibility with the later Steam public build from 2 December 2026. Therefore:
+The game-library package version `2026.9.29` matches the third-party manifest's game-version label for Build ID `26576233`, but the matching label is not proof of exact assembly/API identity or FungleAPI runtime compatibility. Therefore:
 
 - Keep `compatibility_verified` false in the export manifest.
 - Do not pin the NWA plugin to a claimed compatible framework release yet.
