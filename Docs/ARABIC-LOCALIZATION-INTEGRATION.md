@@ -175,3 +175,16 @@ The validation workflow passed with the complete target inventory and three-stat
 
 The 35 candidate mappings are not approved for runtime use until their actual source strings and call sites are inspected. The 25 unverified entries remain unmapped. Passing validation does not test a live game session or RTL rendering.
 
+
+### Partial LanguageAdder data export
+
+A non-installable partial data file is now generated at `Localization/generated/LanguageAdder/Translation.partial.json`.
+
+- It contains only the 26 mappings marked `verified`, plus `Base Language: English`.
+- The 35 candidate mappings and 25 unverified semantic keys are excluded.
+- The remaining 60 catalog entries are intentionally not emitted.
+- The export was generated from the canonical Arabic catalog, the reviewed semantic map, and the 1,687-name target-package metadata inventory.
+- The updated generator accepts either a LanguageAdder example dump or the exact-build metadata inventory, and validates target identity and each mapped identifier.
+
+This file is a **partial translation data artifact only**. It is not a plugin, does not add an Arabic language option by itself, does not prove the English source values or call sites, and does not validate Arabic shaping/RTL or exact Build ID runtime compatibility. Do not install it as a complete translation pack.
+
