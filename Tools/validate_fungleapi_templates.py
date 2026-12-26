@@ -11,6 +11,7 @@ GUIDE = ROOT / "Examples/FungleAPI/README.md"
 AUDIT = ROOT / "Docs/FUNGLEAPI-CUSTOM-SKIN-IMPLEMENTATION-AUDIT.md"
 SKIN_PLAN = ROOT / "Docs/NWA-SKIN-ASSET-IMPLEMENTATION-PLAN.md"
 FIELD_REVIEW = ROOT / "Docs/SKINVIEWDATA-FIELD-REVIEW.md"
+REFERENCE_AUDIT = ROOT / "Docs/FUNGLEAPI-CUSTOM-SKIN-REFERENCE-AUDIT.md"
 
 OUTFITS = (
     "BlackEdition",
@@ -31,7 +32,7 @@ def require(condition: bool, message: str) -> None:
         raise AssertionError(message)
 
 def main() -> int:
-    for path in (PLUGIN, COSMETICS, GUIDE, AUDIT, SKIN_PLAN, FIELD_REVIEW):
+    for path in (PLUGIN, COSMETICS, GUIDE, AUDIT, SKIN_PLAN, FIELD_REVIEW, REFERENCE_AUDIT):
         require(path.is_file(), f"Missing required template file: {path.relative_to(ROOT)}")
 
     plugin = PLUGIN.read_text(encoding="utf-8")
@@ -40,6 +41,7 @@ def main() -> int:
     audit = AUDIT.read_text(encoding="utf-8")
     skin_plan = SKIN_PLAN.read_text(encoding="utf-8")
     field_review = FIELD_REVIEW.read_text(encoding="utf-8")
+    reference_audit = REFERENCE_AUDIT.read_text(encoding="utf-8")
 
     for token in (
         "[BepInPlugin(",
@@ -109,6 +111,12 @@ def main() -> int:
             "Field review must retain both independent EjectFrame source references.")
     require("do not establish the target declaration" in field_review,
             "External examples must not be presented as target-build API evidence.")
+    require("Keep the NWA skin runtime template blocked" in reference_audit,
+            "Reference audit must preserve the blocked runtime-template decision.")
+    require("Build ID `26576233`" in reference_audit,
+            "Reference audit must identify the exact target build.")
+    require("No runtime compatibility or game-ready status is claimed" in reference_audit,
+            "Reference audit must not overstate runtime readiness.")
     require("Arabic in-game integration: not implemented" in guide,
             "Template guide must preserve the Arabic integration warning.")
 
