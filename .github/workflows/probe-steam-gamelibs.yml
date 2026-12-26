@@ -1,0 +1,38 @@
+name: Probe Steam GameLibs package compatibility
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "BuildProbe/**"
+      - ".github/workflows/probe-steam-gamelibs.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "BuildProbe/**"
+      - ".github/workflows/probe-steam-gamelibs.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  restore-and-build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "6.0.x"
+      - name: Restore pinned Steam GameLibs and IL2CPP build tooling
+        run: dotnet restore BuildProbe/NWASteamPackageProbe.csproj --configfile BuildProbe/NuGet.Config
+      - name: Build package-only probe
+        run: dotnet build BuildProbe/NWASteamPackageProbe.csproj --configuration Release --no-restore
+      - name: Report probe boundary
+        shell: pwsh
+        run: |
+          Write-Host "Package restore and compile probe completed."
+          Write-Host "This does not test game runtime compatibility."
+          Write-Host "No game files or generated interop assemblies are uploaded as artifacts."
