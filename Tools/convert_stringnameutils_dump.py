@@ -6,9 +6,11 @@ Only use a dump produced by the exact Among Us build being targeted.
 """
 
 import argparse
+import hashlib
 import json
 import re
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 LANGUAGES = (
@@ -26,10 +28,13 @@ def main() -> int:
     parser.add_argument("--base-language", choices=LANGUAGES, default="English")
     parser.add_argument("--output", type=Path, required=True,
                         help="Normalized inventory JSON for the NWA generator")
+    parser.add_argument("--provenance-output", type=Path,
+                        help="Optional JSON sidecar recording source filename, SHA-256, language, and conversion time")
     args = parser.parse_args()
 
     try:
-        source = json.loads(args.dump.read_text(encoding="utf-8-sig"))
+        raw_dump = args.dump.read_bytes()
+        source = json.loads(raw_dump.decode("utf-8-sig"))
     except (OSError, json.JSONDecodeError) as exc:
         print(f"ERROR: unable to read dump: {exc}")
         return 2
@@ -63,6 +68,24 @@ def main() -> int:
         json.dumps(normalized, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
+    if args.provenance_output:
+        provenance = {
+            "source_dump_filename": args.dump.name,
+            "source_dump_sha256": hashlib.sha256(raw_dump).hexdigest(),
+            "base_language": args.base_language,
+            "converted_at_utc": datetime.now(timezone.utc).isoformat(),
+            "target": {
+                "steam_app_id": None,
+                "steam_build_id": None,
+                "note": "Not inferred by this converter; record independently verified target-build provenance separately."
+            },
+        }
+        args.provenance_output.parent.mkdir(parents=True, exist_ok=True)
+        args.provenance_output.write_text(
+            json.dumps(provenance, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        print(f"OK: wrote provenance sidecar to {args.provenance_output}.")
     print(f"OK: normalized {len(normalized) - 1} StringNames entries.")
     print("WARNING: this file is only an inventory; it does not prove target-build compatibility or Arabic RTL support.")
     return 0
