@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from Tools.validate_artwork import validate_master_transparency
+from Tools.validate_artwork import EXPECTED_MASTERS, MASTERS, validate_master_transparency
 
 
 class MasterTransparencyTests(unittest.TestCase):
@@ -11,6 +11,11 @@ class MasterTransparencyTests(unittest.TestCase):
             path = Path(tmp) / "master.svg"
             path.write_text(svg, encoding="utf-8")
             return validate_master_transparency(path)
+
+    def test_all_repository_masters_are_vector_and_transparent(self):
+        for name in sorted(EXPECTED_MASTERS):
+            with self.subTest(master=name):
+                self.assertEqual(validate_master_transparency(MASTERS / name), [])
 
     def test_accepts_vector_master_without_background(self):
         self.assertEqual(
