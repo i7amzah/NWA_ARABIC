@@ -43,6 +43,7 @@ def png_info(path: Path) -> tuple[int, int, int]:
     idat_ended = False
     seen_iend = False
     seen_plte = False
+    seen_trns = False
     palette_entries = 0
     palette_has_alpha = False
     compressed_image_data = bytearray()
@@ -56,6 +57,10 @@ def png_info(path: Path) -> tuple[int, int, int]:
         chunk_end = offset + 12 + chunk_length
         if chunk_end > len(data):
             raise ValueError("truncated PNG chunk data")
+        if any(not (65 <= byte <= 90 or 97 <= byte <= 122) for byte in chunk_type):
+            raise ValueError("PNG chunk type must contain four ASCII letters")
+        if chunk_type[2] & 0x20:
+            raise ValueError("PNG chunk type uses the reserved lowercase bit")
         chunk_data = data[offset + 8:offset + 8 + chunk_length]
         stored_crc = struct.unpack(">I", data[offset + 8 + chunk_length:chunk_end])[0]
         actual_crc = zlib.crc32(chunk_type + chunk_data) & 0xFFFFFFFF
@@ -82,21 +87,34 @@ def png_info(path: Path) -> tuple[int, int, int]:
                 raise ValueError("PNG has an invalid PLTE chunk")
             if color_type in (0, 4):
                 raise ValueError("grayscale PNG must not contain PLTE")
+            if chunk_length // 3 > 256:
+                raise ValueError("PNG palette cannot contain more than 256 entries")
             palette_entries = chunk_length // 3
             if color_type == 3 and palette_entries > (1 << bit_depth):
                 raise ValueError("indexed PNG palette has more entries than its bit depth allows")
             seen_plte = True
         elif chunk_type == b"tRNS":
+            if seen_trns:
+                raise ValueError("PNG contains more than one tRNS chunk")
             if seen_idat or color_type in (4, 6):
                 raise ValueError("PNG has an invalid tRNS placement or color type")
             if color_type == 3:
                 if not seen_plte or chunk_length == 0 or chunk_length > palette_entries:
                     raise ValueError("palette PNG has an invalid tRNS chunk")
                 palette_has_alpha = any(value != 255 for value in chunk_data)
-            elif color_type == 0 and chunk_length != 2:
-                raise ValueError("grayscale PNG tRNS must contain 2 bytes")
-            elif color_type == 2 and chunk_length != 6:
-                raise ValueError("truecolor PNG tRNS must contain 6 bytes")
+            elif color_type == 0:
+                if chunk_length != 2:
+                    raise ValueError("grayscale PNG tRNS must contain 2 bytes")
+                sample = struct.unpack(">H", chunk_data)[0]
+                if bit_depth < 16 and sample >= (1 << bit_depth):
+                    raise ValueError("grayscale PNG tRNS sample exceeds its bit depth")
+            elif color_type == 2:
+                if chunk_length != 6:
+                    raise ValueError("truecolor PNG tRNS must contain 6 bytes")
+                samples = struct.unpack(">HHH", chunk_data)
+                if bit_depth < 16 and any(sample >= (1 << bit_depth) for sample in samples):
+                    raise ValueError("truecolor PNG tRNS sample exceeds its bit depth")
+            seen_trns = True
         elif chunk_type == b"IDAT":
             if idat_ended:
                 raise ValueError("PNG IDAT chunks must be consecutive")
