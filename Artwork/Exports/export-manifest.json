@@ -25,7 +25,9 @@
       "status": "not_exported",
       "width": null,
       "height": null,
-      "sha256": null
+      "sha256": null,
+      "source_svg": "Artwork/Masters/Outfits/black-edition.svg",
+      "planned_export_path": "Artwork/Exports/Outfits/NWA_OUTFIT_001.png"
     },
     {
       "id": "NWA_OUTFIT_002",
@@ -34,7 +36,9 @@
       "status": "not_exported",
       "width": null,
       "height": null,
-      "sha256": null
+      "sha256": null,
+      "source_svg": "Artwork/Masters/Outfits/reverse-edition.svg",
+      "planned_export_path": "Artwork/Exports/Outfits/NWA_OUTFIT_002.png"
     },
     {
       "id": "NWA_OUTFIT_003",
@@ -43,7 +47,9 @@
       "status": "not_exported",
       "width": null,
       "height": null,
-      "sha256": null
+      "sha256": null,
+      "source_svg": "Artwork/Masters/Outfits/shadow-edition.svg",
+      "planned_export_path": "Artwork/Exports/Outfits/NWA_OUTFIT_003.png"
     },
     {
       "id": "NWA_OUTFIT_004",
@@ -52,7 +58,9 @@
       "status": "not_exported",
       "width": null,
       "height": null,
-      "sha256": null
+      "sha256": null,
+      "source_svg": "Artwork/Masters/Outfits/gray-edition.svg",
+      "planned_export_path": "Artwork/Exports/Outfits/NWA_OUTFIT_004.png"
     }
   ],
   "policy": [
