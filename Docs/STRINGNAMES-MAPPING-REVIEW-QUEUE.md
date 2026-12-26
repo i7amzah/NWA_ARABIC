@@ -6,12 +6,12 @@
 
 ## Current counts
 
-- 26 entries marked `verified`.
+- 26 entries marked `verified` (identifier presence and semantic pairing reviewed; exact English dump/call-site evidence still required).
 - 35 entries marked `candidate`.
 - 25 entries marked `unverified`.
 - Total semantic source keys: 86.
 
-**Important status limitation:** `verified` currently means the identifier exists in the inspected target-package enum inventory and the semantic pairing has been reviewed. It does not prove the exact displayed English source string, every UI call site, runtime coverage, or compatibility with the exact installed Steam depot. Candidate entries must not be exported.
+**Important status limitation:** In this queue, `verified` is a provisional mapping-review label: the identifier exists in the inspected target-package enum inventory and its semantic pairing was reviewed. It is not end-to-end verification. The exact English source value, UI call sites, runtime coverage, and compatibility with the exact installed Steam depot remain unproven until checked against a target-build LanguageAdder dump and UI evidence. The export generator currently accepts `verified` records, so do not treat the generated 26-entry partial file as release-ready or proof of correct in-game labels. Candidate entries must not be exported.
 
 ## Candidate mappings — evidence still required
 
