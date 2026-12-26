@@ -56,9 +56,11 @@ namespace NWAArabic.Cosmetics
             // Intentionally left unconfigured.
             // The only available SkinViewData field inventory comes from a
             // different source snapshot, not Steam Build ID 26576233.
-            // Do not assign IdleFrame, EjectFrame, MatchPlayerColor, or any
-            // animation member until the exact target-build contract and a
-            // matching working skin example have been verified.
+            // LateSprite is a lazy wrapper; source.Asset can be null before
+            // the game is running or after a load failure. Do not resolve it
+            // or assign IdleFrame, EjectFrame, MatchPlayerColor, or animation
+            // members until the exact target-build contract and a matching
+            // working skin example have been verified.
             //
             // This callback is a registration placeholder only. The leading
             // #error keeps this template out of compilable projects.
