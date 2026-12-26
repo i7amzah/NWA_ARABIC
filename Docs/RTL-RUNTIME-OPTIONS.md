@@ -86,3 +86,7 @@ This makes RTLTMPro a reasonable **isolated prototype candidate**, not a drop-in
 - Never write processed visual-order strings back into the catalog or cache them as canonical translations.
 - Preserve placeholders and rich-text markup; test mixed Arabic/Latin strings, numbers, and repeated refreshes.
 - If the target UI is not TextMeshPro, do not force RTLTMPro into it; evaluate the actual text component instead.
+
+## Repository adapter template
+
+`Examples/RTL/LocalizedTextPipeline.cs.template` provides a display-boundary interface without bundling an RTL library or hooking any game component. It deliberately returns source text unchanged when no verified adapter is supplied. See `Examples/RTL/README.md` for the call order and constraints. This is architecture scaffolding only; it is not compiled or wired into the game.
