@@ -52,7 +52,13 @@ FungleAPI's `AssetLoader.LoadSprite` reads an embedded image resource and create
 
 Two non-build templates are stored in the repository: [\`Examples/FungleAPI/NWAArabicPlugin.cs.template\`](../Examples/FungleAPI/NWAArabicPlugin.cs.template) is the BepInEx/FungleAPI plugin entry point, and [\`Examples/FungleAPI/NWACosmetics.cs.template\`](../Examples/FungleAPI/NWACosmetics.cs.template) is the cosmetics registration class. It demonstrates the verified FungleAPI shape: a `ModCosmetics` subclass exposes four `CustomSkin` entries, names use FungleAPI's `Translator`, and PNG sprites are loaded through `LateSprite`. The resource names and pixels-per-unit are placeholders, the PNG files do not exist yet, and animation references are deliberately left as a required implementation step. Neither file is included in a build and neither must be treated as installable code.
 
-## 5. Role-neutral visual requirements
+## 5. Arabic localization integration finding
+
+The inspected FungleAPI `TranslationManager.LanguageCodes` source maps several game language codes, but the mapping does not include `ar`. The project's Arabic JSON files therefore cannot be assumed to load through FungleAPI's built-in `Translator` pipeline. Arabic in-game support needs a separate verified localization integration or a framework update that explicitly supports Arabic. The current starter templates use English fallback labels only.
+
+See [the starter-template README](../Examples/FungleAPI/README.md) for the setup checklist and this limitation.
+
+## 6. Role-neutral visual requirements
 
 - All four outfits must be selectable and rendered identically for every player role.
 - No outfit may reveal, imply, or change a player's role.
@@ -60,13 +66,13 @@ Two non-build templates are stored in the repository: [\`Examples/FungleAPI/NWAA
 - Keep the five NWA visual effects separate from outfit registration.
 - Do not change kill behavior or add gameplay advantages as part of the outfit implementation.
 
-## 6. Animation policy
+## 7. Animation policy
 
 The current NWA requirement is cosmetic outfit replacement only. The safest initial implementation should reuse the matching vanilla skin's animation references, including existing movement and presentation clips. Do not author or substitute custom kill animations as part of this outfit task.
 
 If the chosen vanilla reference skin has missing or incompatible clips on the target build, stop and document the mismatch rather than silently assigning arbitrary animation data.
 
-## 7. Build and distribution constraints
+## 8. Build and distribution constraints
 
 - FungleAPI's project file references .NET 6, BepInEx IL2CPP 6.0.0-be.735 and `AmongUs.GameLibs.Steam` 2026.9.29. This is useful metadata but does not prove support for Steam Build ID 26576233.
 - FungleAPI's plugin interface defaults `RequiredOnAllClients` to `true`. Until its runtime behavior is validated, plan conservatively for every player who needs to see the custom cosmetics to use the same compatible mod and asset set.
@@ -74,7 +80,7 @@ If the chosen vanilla reference skin has missing or incompatible clips on the ta
 - Do not package the base game or proprietary game assets.
 - Any public release must retain the project's Innersloth disclaimer and required in-game mod stamp.
 
-## 8. Release gates
+## 9. Release gates
 
 Do not mark any outfit as game-ready until all of these are satisfied:
 
@@ -87,7 +93,7 @@ Do not mark any outfit as game-ready until all of these are satisfied:
 - [ ] Multiplayer visibility and required-client behavior are verified with the intended setup.
 - [ ] No gameplay or role-identification behavior has been introduced.
 
-## 9. References inspected
+## 10. References inspected
 
 - FungleAPI `CustomSkin.cs`: https://github.com/OBit508/FungleAPI/blob/master/Cosmetics/CustomSkin.cs
 - FungleAPI `ModCosmetics.cs`: https://github.com/OBit508/FungleAPI/blob/master/Cosmetics/ModCosmetics.cs
