@@ -1,0 +1,101 @@
+using System.Collections.Immutable;
+using System.Reflection.Metadata;
+using System.Reflection.Metadata.Ecma335;
+using System.Reflection.PortableExecutable;
+
+const string packageId = "AmongUs.GameLibs.Steam";
+const string packageVersion = "2026.9.29";
+const string interopVersion = "1.4.6-ci.426";
+var cacheRoot = Path.Combine(
+    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+    ".bepinex",
+    "game-libs",
+    packageId,
+    packageVersion,
+    "interop",
+    interopVersion);
+
+if (!Directory.Exists(cacheRoot))
+{
+    Console.Error.WriteLine($"Interop cache directory was not found: {cacheRoot}");
+    return 2;
+}
+
+var targets = new HashSet<string>(StringComparer.Ordinal)
+{
+    "SkinViewData",
+    "SkinData"
+};
+var found = new HashSet<string>(StringComparer.Ordinal);
+var provider = new TypeNameProvider();
+
+foreach (var assemblyPath in Directory.EnumerateFiles(cacheRoot, "*.dll", SearchOption.TopDirectoryOnly))
+{
+    using var stream = File.OpenRead(assemblyPath);
+    using var pe = new PEReader(stream);
+    if (!pe.HasMetadata)
+        continue;
+
+    var reader = pe.GetMetadataReader();
+    foreach (var handle in reader.TypeDefinitions)
+    {
+        var type = reader.GetTypeDefinition(handle);
+        var name = reader.GetString(type.Name);
+        if (!targets.Contains(name))
+            continue;
+
+        found.Add(name);
+        var ns = reader.GetString(type.Namespace);
+        Console.WriteLine($"TYPE {Path.GetFileName(assemblyPath)}::{(string.IsNullOrEmpty(ns) ? name : ns + "." + name)}");
+
+        foreach (var fieldHandle in type.GetFields())
+        {
+            var field = reader.GetFieldDefinition(fieldHandle);
+            var signatureReader = reader.GetBlobReader(field.Signature);
+            var decoder = new SignatureDecoder<string, object?>(provider, reader, genericContext: null);
+            var fieldType = decoder.DecodeFieldSignature(ref signatureReader);
+            Console.WriteLine($"FIELD {fieldType} {reader.GetString(field.Name)}");
+        }
+    }
+}
+
+foreach (var missing in targets.Except(found))
+    Console.WriteLine($"NOT_FOUND {missing}");
+
+Console.WriteLine($"INSPECTED_ASSEMBLIES {Directory.EnumerateFiles(cacheRoot, "*.dll").Count()}");
+Console.WriteLine("METADATA_ONLY_OUTPUT; no game binaries or generated assemblies are exported.");
+return 0;
+
+sealed class TypeNameProvider : ISignatureTypeProvider<string, object?>
+{
+    public string GetArrayType(string elementType, ArrayShape shape) => elementType + "[" + new string(',', Math.Max(0, shape.Rank - 1)) + "]";
+    public string GetByReferenceType(string elementType) => elementType + "&";
+    public string GetFunctionPointerType(MethodSignature<string> signature) => "methodptr";
+    public string GetGenericInstantiation(string genericType, ImmutableArray<string> typeArguments) => genericType + "<" + string.Join(", ", typeArguments) + ">";
+    public string GetGenericMethodParameter(object? genericContext, int index) => "!!" + index;
+    public string GetGenericTypeParameter(object? genericContext, int index) => "!" + index;
+    public string GetModifiedType(string modifier, string unmodifiedType, bool isRequired) => unmodifiedType;
+    public string GetPinnedType(string elementType) => elementType + " pinned";
+    public string GetPointerType(string elementType) => elementType + "*";
+    public string GetPrimitiveType(PrimitiveTypeCode typeCode) => typeCode.ToString();
+    public string GetSZArrayType(string elementType) => elementType + "[]";
+
+    public string GetTypeFromDefinition(MetadataReader reader, TypeDefinitionHandle handle, byte rawTypeKind)
+    {
+        var type = reader.GetTypeDefinition(handle);
+        var name = reader.GetString(type.Name);
+        var ns = reader.GetString(type.Namespace);
+        return string.IsNullOrEmpty(ns) ? name : ns + "." + name;
+    }
+
+    public string GetTypeFromReference(MetadataReader reader, TypeReferenceHandle handle, byte rawTypeKind)
+    {
+        var type = reader.GetTypeReference(handle);
+        var name = reader.GetString(type.Name);
+        var ns = reader.GetString(type.Namespace);
+        return string.IsNullOrEmpty(ns) ? name : ns + "." + name;
+    }
+
+    public string GetTypeFromSpecification(MetadataReader reader, object? genericContext, TypeSpecificationHandle handle, byte rawTypeKind)
+        => reader.GetTypeSpecification(handle).DecodeSignature(this, genericContext);
+}
