@@ -50,7 +50,7 @@ For each outfit, the eventual FungleAPI adapter is expected to:
 7. Supply a distinct preview sprite where needed.
 8. Register all four skins through one `ModCosmetics` implementation.
 
-FungleAPI's `AssetLoader.LoadSprite` reads an embedded image resource and creates a Unity sprite. Its API accepts a pixels-per-unit value, but the correct value and source-image dimensions for the target build still need to be established from a matching working skin asset.
+FungleAPI's `AssetLoader.LoadSprite` reads an embedded image resource, creates an RGBA32 texture, and creates a Unity sprite using a center pivot `(0.5, 0.5)`. The pixels-per-unit value is supplied by the caller; the helper does not prescribe a universal value or fixed image dimensions. This is a source-level helper default, not yet a verified final pivot/PPU setup for the target skin. The full audit is recorded in [FungleAPI Custom Skin Implementation Audit](FUNGLEAPI-CUSTOM-SKIN-IMPLEMENTATION-AUDIT.md).
 
 ## 5. Starter plugin and registration templates
 
@@ -100,6 +100,7 @@ Do not mark any outfit as game-ready until all of these are satisfied:
 ## 11. References inspected
 
 - FungleAPI `CustomSkin.cs`: https://github.com/OBit508/FungleAPI/blob/master/Cosmetics/CustomSkin.cs
+- FungleAPI `BaseCosmetic.cs`: https://github.com/OBit508/FungleAPI/blob/master/Cosmetics/BaseCosmetic.cs
 - FungleAPI `ModCosmetics.cs`: https://github.com/OBit508/FungleAPI/blob/master/Cosmetics/ModCosmetics.cs
 - FungleAPI `CosmeticManager.cs`: https://github.com/OBit508/FungleAPI/blob/master/Cosmetics/CosmeticManager.cs
 - FungleAPI `AssetLoader.cs`: https://github.com/OBit508/FungleAPI/blob/master/Assets/AssetLoader.cs
