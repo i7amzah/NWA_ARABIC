@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - "Localization/**"
-      - "Artwork/Concepts/**"
+      - "Artwork/**"
       - "Artwork/asset-manifest.json"
       - "Tools/validate_localization.py"
       - "Tools/validate_artwork.py"
@@ -19,7 +19,6 @@ on:
       - "Docs/RTL-RUNTIME-OPTIONS.md"
       - "Docs/**"
       - "README.md"
-      - "Docs/**"
       - "Docs/BUILD-26576233-RESEARCH.md"
       - "Docs/TMP-TEXT-EVIDENCE.md"
       - "Docs/TARGET-UI-COMPONENT-MATRIX.md"
@@ -27,12 +26,14 @@ on:
       - "Localization/mappings/**"
       - "Examples/FungleAPI/**"
       - "Examples/RTL/**"
+      - "Docs/**"
+      - "README.md"
       - ".github/workflows/validate-localization.yml"
   pull_request:
     branches: [main]
     paths:
       - "Localization/**"
-      - "Artwork/Concepts/**"
+      - "Artwork/**"
       - "Artwork/asset-manifest.json"
       - "Tools/validate_localization.py"
       - "Tools/validate_artwork.py"
