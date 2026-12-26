@@ -9,7 +9,7 @@
 
 FungleAPI's public source provides a `CustomSkin` type. It creates a `SkinData` object and a `SkinViewData` object, then registers that view data with its cosmetic manager.
 
-The pinned FungleAPI source audit confirms that `CustomSkin.Initialize()` creates `SkinData` and `SkinViewData`, invokes a callback that configures the view data, copies `MatchPlayerColor` into the preview-color setting, and uses `IdleFrame` for the default preview input. It does **not** establish the complete `SkinViewData` field contract, all required sprite fields, or animation requirements for Steam Build ID `26576233`.
+The pinned FungleAPI source audit confirms the automatic registration lifecycle: a single `ModCosmetics` subclass is discovered, its `CustomSkin[]` entries are collected, and each skin is initialized during first-scene setup. `CustomSkin.Initialize()` invokes the callback, reads `MatchPlayerColor` for preview-color behavior, reads `IdleFrame` for the default preview input, and lets FungleAPI assign `ViewDataRef`. These are source-baseline facts only. They do **not** establish the complete `SkinViewData` contract, valid sprite values, all required fields, or animation requirements for Steam Build ID `26576233`.
 
 A separate public Among Us mod source snapshot contains a `SkinViewData` declaration with candidate fields such as `IdleFrame`, `EjectFrame`, `MatchPlayerColor`, and animation references. That declaration is from a different source snapshot and is not proof that the same members or semantics exist in the target build. See [SkinViewData Field Review](SKINVIEWDATA-FIELD-REVIEW.md).
 
