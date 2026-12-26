@@ -12,6 +12,7 @@ on:
       - "Tests/test_cosmetic_export_validation.py"
       - "Tests/test_master_transparency.py"
       - "Tests/test_artwork_catalog_validation.py"
+      - "Tests/test_artwork_preview_language.py"
       - ".github/workflows/validate-artwork.yml"
   pull_request:
     paths:
@@ -21,6 +22,9 @@ on:
       - "Tools/validate_artwork_preview.py"
       - "Tools/validate_cosmetic_exports.py"
       - "Tests/test_cosmetic_export_validation.py"
+      - "Tests/test_master_transparency.py"
+      - "Tests/test_artwork_catalog_validation.py"
+      - "Tests/test_artwork_preview_language.py"
       - ".github/workflows/validate-artwork.yml"
   workflow_dispatch:
 
@@ -57,3 +61,6 @@ jobs:
 
       - name: Test outfit catalog consistency and role-neutral rules
         run: python -m unittest discover -s Tests -p "test_artwork_catalog_validation.py" -v
+
+      - name: Test English-first artwork preview language and direction
+        run: python -m unittest discover -s Tests -p "test_artwork_preview_language.py" -v
