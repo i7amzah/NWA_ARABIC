@@ -10,6 +10,9 @@ on:
       - "Tools/validate_localization.py"
       - "Tools/validate_artwork.py"
       - "Tools/validate_fungleapi_templates.py"
+      - "Tools/validate_string_mapping.py"
+      - "Tools/build_languageadder_translation.py"
+      - "Localization/mappings/**"
       - "Examples/FungleAPI/**"
       - ".github/workflows/validate-localization.yml"
   pull_request:
@@ -41,3 +44,5 @@ jobs:
         run: python Tools/validate_artwork.py
       - name: Validate FungleAPI starter templates
         run: python Tools/validate_fungleapi_templates.py
+      - name: Validate semantic-to-game string mapping
+        run: python Tools/validate_string_mapping.py
