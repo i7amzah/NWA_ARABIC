@@ -6,7 +6,7 @@
 
 This plan separates work that can be completed in repository automation from work that requires verified target-build evidence or an actual game runtime. The current phase is English-first; Arabic localization/RTL is deferred and is not a blocker for English-only progress. A green CI run proves repository checks pass; it does not prove that the mod works inside Among Us.
 
-Latest pinned FungleAPI source-contract check: [run 52012914204](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52012914204), commit `660151c178e0a0288fca4214563df16a703f7410` — **success**. This is a compile/source-contract check only, not an in-game load test.
+Latest pinned FungleAPI source-contract check: [run 52022197285](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52022197285), commit `4a6d0b4570503dcfdb413ed08b5fb8e3ce338a4e` — **success**. This is a compile/source-contract check only, not an in-game load test.
 
 ## 1. Repository validation
 
@@ -20,7 +20,7 @@ Status: **automated checks passing**
 - FungleAPI template safety checks.
 - Python unit tests.
 
-Latest confirmed validation run: GitHub Actions run `51993943237` for commit `89ecb967d5a1f7a001d4b5bf9ef4112e6b2a5604`, conclusion `success`. The preview-rendering tests now validate the generated PNG signature and exact 1024 × 1024 output dimensions in addition to checking that outputs stay in the requested output directory.
+Latest confirmed validation run: GitHub Actions run [52022314959](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52022314959) for commit `7ab4a2641d4065a8446e2adbbe50971ffdb2e0d4`, conclusion **success**. The preview-rendering tests validate the generated PNG signature and exact 1024 × 1024 output dimensions in addition to checking that outputs stay in the requested output directory.
 
 ## 2. Translation mapping (deferred)
 
@@ -64,7 +64,7 @@ Available original source masters:
 All four must remain role-neutral. The current export manifest records each runtime PNG as not exported. Do not fill in dimensions, pixels-per-unit, pivots, atlas coordinates, animation references, or resource names by guesswork.
 
 Required work:
-1. Verify the exact framework release and compatibility with Build ID `26576233`.
+1. Verify the exact framework release and identity of its game references against Build ID `26576233`. The `2026.9.29` package label matches a third-party manifest's game-version label for this build, but this does not prove exact depot assembly identity or runtime compatibility.
 2. Confirm supported cosmetic types and the exact sprite/animation contract from a matching working example.
 3. Export transparent PNG assets only after those requirements are evidenced.
 4. Record dimensions, alpha, pivot, animation layout, and SHA-256 for each export.
