@@ -201,3 +201,15 @@ The updated generator and partial data artifact passed the repository validation
 
 The generated partial data file remains a data-only milestone. It is not a mod, not an installer, and not proof that the target game displays Arabic correctly.
 
+
+### Final status for this continuation
+
+The complete validation run for the partial data export passed:
+
+- Workflow: https://github.com/i7amzah/NWA_ARABIC/actions/runs/51986949310
+- All 13 workflow steps passed.
+- 41 tests passed.
+- The partial JSON artifact contains 26 verified strings and deliberately omits all 35 candidates and 25 unverified entries.
+
+The next technical gate is a source-string inventory produced by LanguageAdder/StringNamesUtils from the exact target game build, followed by checking the actual display values and call sites. The metadata-only enum list is sufficient to confirm identifier presence, but not sufficient to promote candidate mappings. Runtime Arabic shaping and RTL remain separate gates.
+
