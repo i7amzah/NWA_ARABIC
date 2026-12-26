@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "NWA Arabic",
-  "asset_stage": "concept_source",
+  "asset_stage": "visual_masters",
   "target_game": {
     "steam_app_id": 945360,
     "steam_build_id": 26576233,
@@ -23,7 +23,9 @@
       "source_viewBox": "0 0 512 512",
       "status": "concept_only",
       "brief": "NWA crown cap, black mask, gray NWA shirt, gray trousers with black accents, matching backpack.",
-      "game_export": null
+      "game_export": null,
+      "visual_master": "Artwork/Masters/Outfits/black-edition.svg",
+      "visual_master_status": "clean_visual_master_only"
     },
     {
       "id": "NWA_OUTFIT_002",
@@ -33,7 +35,9 @@
       "source_viewBox": "0 0 512 512",
       "status": "concept_only",
       "brief": "Gray cap, mask and backpack; black shirt and trousers with gray accents.",
-      "game_export": null
+      "game_export": null,
+      "visual_master": "Artwork/Masters/Outfits/reverse-edition.svg",
+      "visual_master_status": "clean_visual_master_only"
     },
     {
       "id": "NWA_OUTFIT_003",
@@ -43,7 +47,9 @@
       "source_viewBox": "0 0 512 512",
       "status": "concept_only",
       "brief": "Black hoodie with gray details, NWA crown/logo, front pocket, matching trousers and backpack.",
-      "game_export": null
+      "game_export": null,
+      "visual_master": "Artwork/Masters/Outfits/shadow-edition.svg",
+      "visual_master_status": "clean_visual_master_only"
     },
     {
       "id": "NWA_OUTFIT_004",
@@ -53,7 +59,9 @@
       "source_viewBox": "0 0 512 512",
       "status": "concept_only",
       "brief": "Gray hoodie and backpack with black accents and NWA logo.",
-      "game_export": null
+      "game_export": null,
+      "visual_master": "Artwork/Masters/Outfits/gray-edition.svg",
+      "visual_master_status": "clean_visual_master_only"
     }
   ],
   "effects": [
