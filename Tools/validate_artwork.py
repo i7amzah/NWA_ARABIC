@@ -58,13 +58,17 @@ def validate_master_transparency(path: Path) -> list[str]:
     """Reject rasterized or opaque full-canvas backgrounds in clean outfit masters."""
     errors = []
     try:
+        label = str(path.resolve().relative_to(ROOT))
+    except ValueError:
+        label = path.name
+    try:
         root = ET.parse(path).getroot()
     except (ET.ParseError, OSError) as exc:
-        return [f"{path.relative_to(ROOT)}: invalid SVG ({exc})"]
+        return [f"{label}: invalid SVG ({exc})"]
 
     for node in root.iter():
         if node.tag == SVG_NS + "image":
-            errors.append(f"{path.relative_to(ROOT)}: clean visual masters must remain vector-only")
+            errors.append(f"{label}: clean visual masters must remain vector-only")
         if node.tag == SVG_NS + "rect":
             x = float(node.get("x", "0"))
             y = float(node.get("y", "0"))
@@ -72,7 +76,7 @@ def validate_master_transparency(path: Path) -> list[str]:
             height = float(node.get("height", "0"))
             fill = node.get("fill", "#000000").strip().lower()
             if x <= 0 and y <= 0 and width >= 512 and height >= 512 and fill not in {"none", "transparent"}:
-                errors.append(f"{path.relative_to(ROOT)}: opaque full-canvas background prevents transparent export")
+                errors.append(f"{label}: opaque full-canvas background prevents transparent export")
                 break
     return errors
 
