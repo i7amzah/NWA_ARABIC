@@ -26,6 +26,10 @@ processor.Result = null;
 var nullResult = LocalizedTextPipeline.Prepare(source, "ar", processor);
 Check(nullResult == source, "A null processor result must fall back to the source string.");
 
+var throwingProcessor = new ThrowingProcessor();
+var exceptionFallback = LocalizedTextPipeline.Prepare(source, "ar", throwingProcessor);
+Check(exceptionFallback == source, "An adapter exception must fall back to the source string.");
+
 var nullInputRejected = false;
 try
 {
@@ -50,5 +54,13 @@ sealed class RecordingProcessor : ITextDisplayProcessor
         Calls++;
         LastInput = logicalText;
         return Result!;
+    }
+}
+
+sealed class ThrowingProcessor : ITextDisplayProcessor
+{
+    public string PrepareForDisplay(string logicalText)
+    {
+        throw new InvalidOperationException("Synthetic adapter failure.");
     }
 }
