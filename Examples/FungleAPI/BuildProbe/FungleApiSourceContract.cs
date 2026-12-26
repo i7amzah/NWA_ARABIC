@@ -1,4 +1,5 @@
-// Compile-only API contract. Never loaded by Among Us and never invokes FungleAPI.
+// Compile-only API contract for Steam Build ID 26576233 and the pinned FungleAPI source snapshot.
+// Never loaded by Among Us; compilation does not establish runtime or multiplayer compatibility.
 using BepInEx;
 using BepInEx.Unity.IL2CPP;
 using FungleAPI.Api;
