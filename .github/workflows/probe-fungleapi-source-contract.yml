@@ -7,6 +7,13 @@ on:
       - "Examples/FungleAPI/BuildProbe/FungleApiSourceContract.cs"
       - "BuildProbe/NuGet.Config"
       - ".github/workflows/probe-fungleapi-source-contract.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "BuildProbe/FungleApiSourceContract.csproj"
+      - "Examples/FungleAPI/BuildProbe/FungleApiSourceContract.cs"
+      - "BuildProbe/NuGet.Config"
+      - ".github/workflows/probe-fungleapi-source-contract.yml"
   workflow_dispatch:
 
 permissions:
