@@ -1,0 +1,42 @@
+using System;
+
+namespace NWA.Arabic.Rtl
+{
+    /// <summary>
+    /// Adapter seam for a verified Arabic shaping + bidirectional implementation.
+    /// Implement this only after confirming the target game's text component/runtime.
+    /// </summary>
+    public interface ITextDisplayProcessor
+    {
+        string PrepareForDisplay(string logicalText);
+    }
+
+    /// <summary>
+    /// Applies RTL processing at the final display boundary.
+    /// The source catalog must remain in logical Unicode order.
+    /// </summary>
+    public static class LocalizedTextPipeline
+    {
+        public static string Prepare(
+            string logicalText,
+            string languageCode,
+            ITextDisplayProcessor rtlProcessor)
+        {
+            if (logicalText == null)
+                throw new ArgumentNullException(nameof(logicalText));
+
+            // Keep every non-Arabic language byte-for-byte unchanged.
+            if (!string.Equals(languageCode, "ar", StringComparison.OrdinalIgnoreCase))
+                return logicalText;
+
+            // Safe fallback: do not pretend RTL is fixed when no verified adapter exists.
+            if (rtlProcessor == null)
+                return logicalText;
+
+            string displayText = rtlProcessor.PrepareForDisplay(logicalText);
+
+            // A broken adapter must not erase a valid source translation.
+            return displayText ?? logicalText;
+        }
+    }
+}
