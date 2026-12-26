@@ -30,7 +30,7 @@ This contract is intentionally isolated from the runtime plugin. It checks the s
 
 Latest workflow result:
 
-- Workflow run: https://github.com/i7amzah/NWA_ARABIC/actions/runs/52021682861
+- Workflow run: https://github.com/i7amzah/NWA_ARABIC/actions/runs/52022197285
 - Job: `source-contract`
 - Restore pinned FungleAPI source: passed
 - Build pinned FungleAPI source: passed
@@ -38,7 +38,7 @@ Latest workflow result:
 - Compile NWA registration and API contract: passed
 - Overall result: success
 
-This verifies that the current compile-only contract compiles against the pinned source snapshot and package references. It does **not** load the plugin in Among Us, validate actual target-build runtime behavior, create game-ready sprites, or verify multiplayer rendering.
+This verifies that the current compile-only contract compiles against the pinned source snapshot and package references. The package label `2026.9.29` matches a third-party version-label mapping for Build ID `26576233`, but exact depot assembly identity and runtime compatibility remain unverified. It does **not** load the plugin in Among Us, validate actual target-build runtime behavior, create game-ready sprites, or verify multiplayer rendering.
 
 ## Cosmetic implementation boundary
 
