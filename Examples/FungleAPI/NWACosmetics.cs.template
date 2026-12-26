@@ -37,13 +37,17 @@ namespace NWAArabic.Cosmetics
         private static readonly LateSprite GrayEditionSprite =
             new LateSprite("NWAArabic.Assets.Skins.gray-edition.idle.png", PixelsPerUnitToConfirm);
 
-        public override CustomSkin[] Skins => new[]
+        public override CustomSkin[] Skins
         {
+            get => new[]
+            {
             new CustomSkin(BlackEditionName, view => ConfigureSkin(view, BlackEditionSprite)),
             new CustomSkin(ReverseEditionName, view => ConfigureSkin(view, ReverseEditionSprite)),
             new CustomSkin(ShadowEditionName, view => ConfigureSkin(view, ShadowEditionSprite)),
             new CustomSkin(GrayEditionName, view => ConfigureSkin(view, GrayEditionSprite))
-        };
+            };
+            protected set => base.Skins = value;
+        }
 
         private static void ConfigureSkin(SkinViewData view, LateSprite source)
         {
