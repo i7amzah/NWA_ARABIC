@@ -6,8 +6,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / "Examples/FungleAPI/NWAArabicPlugin.cs.template"
-COSMETICS = ROOT / "Examples/FungleAPI/NWACosmetics.cs.template"
-GUIDE = ROOT / "Examples/FungleAPI/README.md"
+COSMETICS = ROOT / "Examples/FUNGLEAPI/NWACosmetics.cs.template"
+GUIDE = ROOT / "Examples/FUNGLEAPI/README.md"
 AUDIT = ROOT / "Docs/FUNGLEAPI-CUSTOM-SKIN-IMPLEMENTATION-AUDIT.md"
 SKIN_PLAN = ROOT / "Docs/NWA-SKIN-ASSET-IMPLEMENTATION-PLAN.md"
 FIELD_REVIEW = ROOT / "Docs/SKINVIEWDATA-FIELD-REVIEW.md"
@@ -27,9 +27,11 @@ EXPECTED_RESOURCES = {
     "GrayEdition": "NWAArabic.Assets.Skins.gray-edition.idle.png",
 }
 
+
 def require(condition: bool, message: str) -> None:
     if not condition:
         raise AssertionError(message)
+
 
 def main() -> int:
     for path in (PLUGIN, COSMETICS, GUIDE, AUDIT, SKIN_PLAN, FIELD_REVIEW, REFERENCE_AUDIT):
@@ -127,14 +129,29 @@ def main() -> int:
             "External registration code must remain clearly separated from the pinned FungleAPI contract.")
     require("Pinned FungleAPI registration lifecycle traced end to end" in reference_audit,
             "Reference audit must preserve the pinned FungleAPI registration lifecycle trace.")
-    for token in ("UseAutoRegistration", "RegisterCosmetics(type, plugin)", "FirstSceneLoadEvent", "FullyLoaded()"):
+    for token in (
+        "UseAutoRegistration",
+        "RegisterCosmetics(type, plugin)",
+        "modCosmetics.Initialize()",
+        "before it reads and collects the `Skins` array",
+        "CustomSkin.Initialize()",
+        "FirstSceneLoadEvent",
+        "FullyLoaded()",
+    ):
         require(token in reference_audit,
                 f"Reference audit missing pinned FungleAPI lifecycle evidence: {token}")
+    require("Pinned repository tree checked for an upstream working example" in reference_audit,
+            "Reference audit must preserve the pinned upstream tree/sample search result.")
+    require("truncated: false" in reference_audit,
+            "Reference audit must state that the upstream tree listing was complete.")
+    require("there is no separate example/sample project" in reference_audit,
+            "Reference audit must preserve the bounded upstream no-sample finding.")
     require("Arabic in-game integration: not implemented" in guide,
             "Template guide must preserve the Arabic integration warning.")
 
     print("FungleAPI template checks passed (static checks only; no C# compilation performed).")
     return 0
+
 
 if __name__ == "__main__":
     try:
