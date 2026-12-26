@@ -79,6 +79,31 @@ References:
 - AeroMenu build guide: https://github.com/Aero-Apex/AeroMenu/blob/main/docs/BUILDING.md
 - EHR IL2CPP project configuration: https://github.com/Gurge44/EndlessHostRoles/blob/main/EHR.csproj
 
+## Target-build interop evidence gate
+
+The current public evidence confirms that Build ID `26576233` changed both `GameAssembly.dll` and `global-metadata.dat` in the Windows depot, alongside Unity content bundles. Those are precisely the kinds of target-build artifacts that matter when validating IL2CPP interop; a package version label alone cannot stand in for them.
+
+Reactor's Among Us BepInEx guide explains that the first game launch after installing BepInEx IL2CPP dumps the game's assemblies and populates `BepInEx/interop` with generated DLLs. This describes the generation process, but does not provide the actual interop output for this project's target manifest. The target's SteamDB listing names the files but does not expose their bytes or hashes without Steam sign-in.
+
+Accordingly, the evidence chain currently stops at the depot manifest:
+1. Target identified: Steam App 945360, Windows depot 945361, Build ID `26576233`, manifest `689509847792777216`.
+2. Target IL2CPP artifacts identified by filename: `GameAssembly.dll` and `Among Us_Data/il2cpp_data/Metadata/global-metadata.dat`.
+3. Exact target interop DLLs and type declarations: **not obtained**.
+4. Matching FungleAPI build output and a working custom-skin sample for this exact manifest: **not obtained**.
+
+Do not infer that a local generated interop folder from an earlier game installation matches this manifest. Do not ask the project owner to install the game just to fill this evidence gap; keep the repository's compatibility status explicit and continue with source-only checks where possible.
+
+Acceptance evidence required before enabling the skin callback:
+- A build/manifest identifier attached to the interop dump or a reproducible record of the exact game files used to generate it.
+- The generated declarations for `SkinData` and `SkinViewData` from that same target.
+- A FungleAPI skin registration sample whose referenced API and build baseline can be verified against those declarations.
+- A successful compile/test result for the NWA plugin against that same baseline.
+
+References:
+- SteamDB changed-file listing for Build 26576233: https://steamdb.info/patchnotes/26576233/
+- SteamDB Windows depot 945361 / manifest listing: https://steamdb.info/depot/945361/
+- Reactor BepInEx first-launch and interop-dump guide: https://docs.reactor.gg/quick_start/install_bepinex
+
 ## Text-component investigation
 
 Public Among Us-related mod declarations expose methods on `TMPro.TMP_Text`, including text getters/setters and alignment. This is useful ecosystem evidence, but it does not prove that the exact Build 26576233 uses TMP on all relevant screens. See [TMP-TEXT-EVIDENCE.md](TMP-TEXT-EVIDENCE.md) for source-by-source limits and the next verification gates.
