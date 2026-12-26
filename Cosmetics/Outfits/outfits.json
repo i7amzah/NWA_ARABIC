@@ -5,28 +5,28 @@
       "name": "Black Edition",
       "folder": "BlackEdition",
       "status": "concept_only",
-      "visual_brief": "قبعة NWA بتاج، قناع أسود، قميص رمادي بشعار NWA، بنطال رمادي بتفاصيل سوداء، وحقيبة ظهر متناسقة."
+      "visual_brief": "NWA cap with crown, black mask, gray shirt with NWA logo, gray trousers with black details, and a matching backpack."
     },
     {
       "id": "NWA_OUTFIT_002",
       "name": "Reverse Edition",
       "folder": "ReverseEdition",
       "status": "concept_only",
-      "visual_brief": "قبعة وقناع وحقيبة رمادية، مع قميص وبنطال أسود وتفاصيل رمادية."
+      "visual_brief": "Gray cap, mask, and backpack with a black shirt and trousers accented in gray."
     },
     {
       "id": "NWA_OUTFIT_003",
       "name": "Shadow Edition",
       "folder": "ShadowEdition",
       "status": "concept_only",
-      "visual_brief": "هودي أسود بتفاصيل رمادية وشعار NWA والتاج، جيب أمامي، وبنطال أسود بتفاصيل رمادية."
+      "visual_brief": "Black hoodie with gray details, NWA logo and crown, front pocket, and black trousers with gray details."
     },
     {
       "id": "NWA_OUTFIT_004",
       "name": "Gray Edition",
       "folder": "GrayEdition",
       "status": "concept_only",
-      "visual_brief": "هودي وحقيبة باللون الرمادي مع تفاصيل سوداء وشعار واضح ولمسات سوداء."
+      "visual_brief": "Gray hoodie and backpack with black details, a clear logo, and black accents."
     }
   ],
   "role_visibility_rule": "All outfits are available to all roles; no role-specific visual distinction.",
