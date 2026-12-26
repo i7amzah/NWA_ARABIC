@@ -1,9 +1,34 @@
 {
   "outfits": [
-    {"id":"NWA_OUTFIT_001","name":"Black Edition","folder":"BlackEdition","status":"planned"},
-    {"id":"NWA_OUTFIT_002","name":"Reverse Edition","folder":"ReverseEdition","status":"planned"},
-    {"id":"NWA_OUTFIT_003","name":"Shadow Edition","folder":"ShadowEdition","status":"planned"},
-    {"id":"NWA_OUTFIT_004","name":"Gray Edition","folder":"GrayEdition","status":"planned"}
+    {
+      "id": "NWA_OUTFIT_001",
+      "name": "Black Edition",
+      "folder": "BlackEdition",
+      "status": "concept_only",
+      "visual_brief": "قبعة NWA بتاج، قناع أسود، قميص رمادي بشعار NWA، بنطال رمادي بتفاصيل سوداء، وحقيبة ظهر متناسقة."
+    },
+    {
+      "id": "NWA_OUTFIT_002",
+      "name": "Reverse Edition",
+      "folder": "ReverseEdition",
+      "status": "concept_only",
+      "visual_brief": "قبعة وقناع وحقيبة رمادية، مع قميص وبنطال أسود وتفاصيل رمادية."
+    },
+    {
+      "id": "NWA_OUTFIT_003",
+      "name": "Shadow Edition",
+      "folder": "ShadowEdition",
+      "status": "concept_only",
+      "visual_brief": "هودي أسود بتفاصيل رمادية وشعار NWA والتاج، جيب أمامي، وبنطال أسود بتفاصيل رمادية."
+    },
+    {
+      "id": "NWA_OUTFIT_004",
+      "name": "Gray Edition",
+      "folder": "GrayEdition",
+      "status": "concept_only",
+      "visual_brief": "هودي وحقيبة باللون الرمادي مع تفاصيل سوداء وشعار واضح ولمسات سوداء."
+    }
   ],
-  "role_visibility_rule": "All outfits are available to all roles; no role-specific visual distinction."
+  "role_visibility_rule": "All outfits are available to all roles; no role-specific visual distinction.",
+  "asset_status_note": "These are original art briefs only. No game-ready sprites or verified game texture dimensions are included yet."
 }
