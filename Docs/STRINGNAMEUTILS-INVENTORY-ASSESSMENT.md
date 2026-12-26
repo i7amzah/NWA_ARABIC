@@ -63,4 +63,4 @@ The upstream StringNameUtils repository is GPL-3.0. NWA's converter was written 
 
 ## Current status
 
-StringNameUtils is a potential inventory source, not a confirmed compatible tool for this target build. The 78 NWA semantic keys remain unmapped until a target-build inventory is available and each mapping is reviewed.
+StringNameUtils is a potential inventory source, not a confirmed compatible tool for this target build. The NWA catalog contains 86 semantic keys: 26 are marked verified, 35 remain candidates pending source-string/call-site review, and 25 remain unverified. The target-package enum inventory is available, but it does not replace a LanguageAdder English text dump or the required UI-context review.
