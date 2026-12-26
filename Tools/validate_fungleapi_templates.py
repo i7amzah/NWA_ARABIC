@@ -8,6 +8,9 @@ ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / "Examples/FungleAPI/NWAArabicPlugin.cs.template"
 COSMETICS = ROOT / "Examples/FungleAPI/NWACosmetics.cs.template"
 GUIDE = ROOT / "Examples/FungleAPI/README.md"
+AUDIT = ROOT / "Docs/FUNGLEAPI-CUSTOM-SKIN-IMPLEMENTATION-AUDIT.md"
+SKIN_PLAN = ROOT / "Docs/NWA-SKIN-ASSET-IMPLEMENTATION-PLAN.md"
+FIELD_REVIEW = ROOT / "Docs/SKINVIEWDATA-FIELD-REVIEW.md"
 
 OUTFITS = (
     "BlackEdition",
@@ -21,12 +24,15 @@ def require(condition: bool, message: str) -> None:
         raise AssertionError(message)
 
 def main() -> int:
-    for path in (PLUGIN, COSMETICS, GUIDE):
+    for path in (PLUGIN, COSMETICS, GUIDE, AUDIT, SKIN_PLAN, FIELD_REVIEW):
         require(path.is_file(), f"Missing required template file: {path.relative_to(ROOT)}")
 
     plugin = PLUGIN.read_text(encoding="utf-8")
     cosmetics = COSMETICS.read_text(encoding="utf-8")
     guide = GUIDE.read_text(encoding="utf-8")
+    audit = AUDIT.read_text(encoding="utf-8")
+    skin_plan = SKIN_PLAN.read_text(encoding="utf-8")
+    field_review = FIELD_REVIEW.read_text(encoding="utf-8")
 
     for token in (
         "[BepInPlugin(",
@@ -76,6 +82,12 @@ def main() -> int:
             "Template guide must preserve queue-clear and nullable LateSprite behavior.")
     require("source.Asset can be null" in cosmetics,
             "Cosmetics callback must preserve the nullable LateSprite warning.")
+    require("ExileControllerPatch.cs" in audit and "viewData.EjectFrame" in audit,
+            "FungleAPI audit must document the source-consumed ejection frame.")
+    require("EjectFrame" in skin_plan and "ejection-animation branch" in skin_plan,
+            "Skin implementation plan must account for the ejection-frame path.")
+    require("EjectFrame" in field_review and "exile-controller patch" in field_review,
+            "SkinViewData field review must distinguish ejection-frame consumption from target approval.")
     require("Arabic in-game integration: not implemented" in guide,
             "Template guide must preserve the Arabic integration warning.")
 
