@@ -34,6 +34,17 @@ func _run_smoke_test() -> void:
 		quit(1)
 		return
 
+	var task_stations := map_root.find_children("TaskStation_*", "Node3D", true, false)
+	if task_stations.size() != 4:
+		push_error("Phoenix map did not create all four task stations.")
+		quit(1)
+		return
+	for station in task_stations:
+		if station.get_node_or_null("InteractionArea") == null:
+			push_error("A Phoenix task station is missing its interaction area.")
+			quit(1)
+			return
+
 	print("PHOENIX_MAP_BOUNDS: ", map_root.get("map_bounds"))
 	print("PHOENIX_PLAYER_SPAWN: ", player.global_position)
 
