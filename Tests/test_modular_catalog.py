@@ -42,6 +42,21 @@ class ModularCatalogTests(unittest.TestCase):
             path.write_text(json.dumps(data), encoding="utf-8")
             self.assertTrue(any("upper_body" in error for error in validate(path)))
 
+    def test_cap_component_references_existing_vector_master(self):
+        data = json.loads(CATALOG.read_text(encoding="utf-8"))
+        cap = data["designs"][0]["components"][0]
+        self.assertEqual(cap["id"], "NWA_001_CAP")
+        self.assertEqual(cap["artwork_master"], "Artwork/Masters/Modular/Headwear/nwa-cap-gray-jersey.svg")
+        self.assertTrue((CATALOG.parents[2] / cap["artwork_master"]).is_file())
+
+    def test_rejects_missing_modular_artwork_master(self):
+        data = json.loads(CATALOG.read_text(encoding="utf-8"))
+        data["designs"][0]["components"][0]["artwork_master"] = "Artwork/Masters/Modular/missing.svg"
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "catalog.json"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            self.assertTrue(any("artwork master is missing" in error for error in validate(path)))
+
 
 if __name__ == "__main__":
     unittest.main()
