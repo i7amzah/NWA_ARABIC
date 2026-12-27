@@ -128,8 +128,8 @@
         {
           "id": "NWA_002_FACE_COVER",
           "slot": "face_accessory",
-          "name": "NWA Black Face Covering",
-          "description": "Black scarf-style face covering.",
+          "name": "NWA Gray Face Covering",
+          "description": "Gray scarf-style face covering; keep the standard cyan visor fully visible.",
           "artwork_master": "Artwork/Concepts/Components/nwa-gray-face-covering-concept.svg",
           "artwork_status": "isolated_vector_concept_created_not_runtime_export",
           "runtime_export": null
