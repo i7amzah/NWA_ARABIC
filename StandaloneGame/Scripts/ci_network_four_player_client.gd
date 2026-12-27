@@ -246,18 +246,38 @@ func _run_test() -> void:
 			var station: Vector3 = rules.get_task_station_position(task_id) + Vector3.UP
 			var current: Vector3 = network_manager.latest_positions[local_peer_id]
 			while current.distance_to(station) > 0.01:
-				current = current.move_toward(station, 0.4)
-				network_manager.submit_player_position(current, TEST_YAW)
-				await create_timer(0.1).timeout
-			network_manager.submit_player_position(station, TEST_YAW)
-			# Wait for the server-authoritative position echo before requesting the task.
+				current = current.move_toward(station, 0.2)
+				var step_acknowledged := false
+				started = Time.get_ticks_msec()
+				while Time.get_ticks_msec() - started < 2500:
+					network_manager.submit_player_position(current, TEST_YAW)
+					await process_frame
+					if network_manager.latest_positions.has(local_peer_id):
+						var step_echo: Vector3 = network_manager.latest_positions[local_peer_id]
+						if step_echo.distance_to(current) <= 0.05:
+							step_acknowledged = true
+							break
+				if not step_acknowledged:
+						push_error("FOUR PLAYER CLIENT: server did not acknowledge a movement step.")
+						network_manager.close_connection()
+						quit(1)
+						return
+			# Retry the final position until the authoritative echo arrives.
+			var final_position_acknowledged := false
 			started = Time.get_ticks_msec()
-			while Time.get_ticks_msec() - started < TIMEOUT_MS:
+			while Time.get_ticks_msec() - started < 4000:
+				network_manager.submit_player_position(station, TEST_YAW)
 				await process_frame
 				if network_manager.latest_positions.has(local_peer_id):
 					var echoed: Vector3 = network_manager.latest_positions[local_peer_id]
 					if echoed.distance_to(station) <= 0.05:
+						final_position_acknowledged = true
 						break
+			if not final_position_acknowledged:
+					push_error("FOUR PLAYER CLIENT: server did not acknowledge arrival at task station.")
+					network_manager.close_connection()
+					quit(1)
+					return
 			var final_echo: Vector3 = network_manager.latest_positions.get(local_peer_id, Vector3.ZERO)
 			if not network_manager.latest_positions.has(local_peer_id) or final_echo.distance_to(station) > 0.05:
 				push_error("FOUR PLAYER CLIENT: server did not acknowledge arrival at task station.")
