@@ -68,6 +68,171 @@
     "Do not copy or redistribute proprietary Among Us artwork or game files.",
     "Do not mark an export ready until its format, dimensions, alpha, pivot, animation layout, and target framework requirements are verified.",
     "All four outfits must remain role-neutral and visually identical across roles.",
-    "A source SVG visual master is not a runtime PNG export."
+    "A source SVG visual master is not a runtime PNG export.",
+    "Each modular headwear view is an independent transparent PNG export; do not reuse one view as a substitute for another."
+  ],
+  "headwear": [
+    {
+      "id": "NWA_HAT_001",
+      "name": "Gray Jersey Cap",
+      "file": null,
+      "status": "not_exported",
+      "source_svg": "Artwork/Masters/Modular/Headwear/nwa-cap-gray-jersey.svg",
+      "views": [
+        {
+          "view": "main",
+          "file": null,
+          "status": "not_exported",
+          "planned_export_path": "Artwork/Exports/Headwear/gray-jersey-cap.main.png",
+          "width": null,
+          "height": null,
+          "sha256": null
+        },
+        {
+          "view": "back",
+          "file": null,
+          "status": "not_exported",
+          "planned_export_path": "Artwork/Exports/Headwear/gray-jersey-cap.back.png",
+          "width": null,
+          "height": null,
+          "sha256": null
+        },
+        {
+          "view": "left-main",
+          "file": null,
+          "status": "not_exported",
+          "planned_export_path": "Artwork/Exports/Headwear/gray-jersey-cap.left-main.png",
+          "width": null,
+          "height": null,
+          "sha256": null
+        },
+        {
+          "view": "left-back",
+          "file": null,
+          "status": "not_exported",
+          "planned_export_path": "Artwork/Exports/Headwear/gray-jersey-cap.left-back.png",
+          "width": null,
+          "height": null,
+          "sha256": null
+        },
+        {
+          "view": "climb",
+          "file": null,
+          "status": "not_exported",
+          "planned_export_path": "Artwork/Exports/Headwear/gray-jersey-cap.climb.png",
+          "width": null,
+          "height": null,
+          "sha256": null
+        },
+        {
+          "view": "floor",
+          "file": null,
+          "status": "not_exported",
+          "planned_export_path": "Artwork/Exports/Headwear/gray-jersey-cap.floor.png",
+          "width": null,
+          "height": null,
+          "sha256": null
+        },
+        {
+          "view": "left-climb",
+          "file": null,
+          "status": "not_exported",
+          "planned_export_path": "Artwork/Exports/Headwear/gray-jersey-cap.left-climb.png",
+          "width": null,
+          "height": null,
+          "sha256": null
+        },
+        {
+          "view": "left-floor",
+          "file": null,
+          "status": "not_exported",
+          "planned_export_path": "Artwork/Exports/Headwear/gray-jersey-cap.left-floor.png",
+          "width": null,
+          "height": null,
+          "sha256": null
+        }
+      ]
+    },
+    {
+      "id": "NWA_HAT_002",
+      "name": "Black Streetwear Cap",
+      "file": null,
+      "status": "not_exported",
+      "source_svg": "Artwork/Masters/Modular/Headwear/nwa-cap-black-streetwear.svg",
+      "views": [
+        {
+          "view": "main",
+          "file": null,
+          "status": "not_exported",
+          "planned_export_path": "Artwork/Exports/Headwear/black-streetwear-cap.main.png",
+          "width": null,
+          "height": null,
+          "sha256": null
+        },
+        {
+          "view": "back",
+          "file": null,
+          "status": "not_exported",
+          "planned_export_path": "Artwork/Exports/Headwear/black-streetwear-cap.back.png",
+          "width": null,
+          "height": null,
+          "sha256": null
+        },
+        {
+          "view": "left-main",
+          "file": null,
+          "status": "not_exported",
+          "planned_export_path": "Artwork/Exports/Headwear/black-streetwear-cap.left-main.png",
+          "width": null,
+          "height": null,
+          "sha256": null
+        },
+        {
+          "view": "left-back",
+          "file": null,
+          "status": "not_exported",
+          "planned_export_path": "Artwork/Exports/Headwear/black-streetwear-cap.left-back.png",
+          "width": null,
+          "height": null,
+          "sha256": null
+        },
+        {
+          "view": "climb",
+          "file": null,
+          "status": "not_exported",
+          "planned_export_path": "Artwork/Exports/Headwear/black-streetwear-cap.climb.png",
+          "width": null,
+          "height": null,
+          "sha256": null
+        },
+        {
+          "view": "floor",
+          "file": null,
+          "status": "not_exported",
+          "planned_export_path": "Artwork/Exports/Headwear/black-streetwear-cap.floor.png",
+          "width": null,
+          "height": null,
+          "sha256": null
+        },
+        {
+          "view": "left-climb",
+          "file": null,
+          "status": "not_exported",
+          "planned_export_path": "Artwork/Exports/Headwear/black-streetwear-cap.left-climb.png",
+          "width": null,
+          "height": null,
+          "sha256": null
+        },
+        {
+          "view": "left-floor",
+          "file": null,
+          "status": "not_exported",
+          "planned_export_path": "Artwork/Exports/Headwear/black-streetwear-cap.left-floor.png",
+          "width": null,
+          "height": null,
+          "sha256": null
+        }
+      ]
+    }
   ]
 }
