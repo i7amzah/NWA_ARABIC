@@ -122,3 +122,8 @@ The BuildProbe now references the `CustomHat[] Hats` category in its compile-onl
 The package-only GitHub Actions probe completed successfully and inspected 121 assemblies. In its restored package snapshot, `HatViewData` exposes the directional/state sprite properties `MainImage`, `BackImage`, `LeftMainImage`, `LeftBackImage`, `ClimbImage`, `FloorImage`, `LeftClimbImage`, and `LeftFloorImage`, plus `MatchPlayerColor`. `HatData` exposes `ViewDataRef`, `InFront`, `NoBounce`, `BlocksVisors`, `StoreName`, and `RelatedSkin` among its properties. A follow-up compile-only contract check is being added for these exact members. This package metadata does not establish sprite dimensions, pivots, PPU, exact Steam Build ID matching, or runtime behavior.
 
 The same metadata probe found that the built-in `SupportedLangs` enum has no Arabic entry. Arabic localization must therefore use a separately verified custom path; it cannot be selected by assuming an enum value exists.
+
+
+### Follow-up hat member compile check — completed
+
+The compile-only probe in workflow [52036803845](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52036803845) passed. The exact hat view-data image properties and selected `HatData` properties compile against the restored Steam GameLibs package snapshot. This is a stronger source-level contract check than metadata discovery alone, but still does not certify the package against Steam Build ID 26576233 or demonstrate correct in-game sprite layout/rendering. Sprite dimensions, pivot, PPU, import settings, and offsets remain open verification items.
