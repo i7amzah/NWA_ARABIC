@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
+<title id="t">NWA Gray Jersey Set Backpack — Isolated Concept</title>
+<desc id="d">Reference-specific charcoal backpack with gray panels, dark trim, top handle, front storage pocket and small NWA crown emblem, coordinated with the gray NWA jersey. Transparent background. Artwork concept only.</desc>
+<defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#777f89"/><stop offset=".42" stop-color="#343a42"/><stop offset="1" stop-color="#11151a"/></linearGradient></defs>
+<path d="M185 146 C185 90 214 61 256 61 C298 61 327 90 327 146" fill="none" stroke="#aeb6bf" stroke-width="18" stroke-linecap="round"/>
+<path d="M153 166 C153 132 181 111 216 111 L296 111 C331 111 359 132 359 166 L380 399 C383 430 360 451 330 451 L182 451 C152 451 129 430 132 399Z" fill="url(#b)" stroke="#11151a" stroke-width="13"/>
+<path d="M174 276 C174 247 197 227 226 227 L286 227 C315 227 338 247 338 276 L345 381 L167 381Z" fill="#242a31" stroke="#a0a8b2" stroke-width="8"/>
+<path d="M174 276 L338 276 M256 229 L256 380" stroke="#737c87" stroke-width="5"/>
+<path d="M238 173 L250 154 L262 165 L274 154 L286 173 L281 187 L243 187Z" fill="#cbd2da" stroke="#101317" stroke-width="4"/>
+<text x="256" y="216" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" font-weight="900" letter-spacing="2" fill="#e4e7eb">NWA</text>
+<path d="M153 183 C119 199 116 234 132 267 M359 183 C393 199 396 234 380 267" fill="none" stroke="#9aa3ad" stroke-width="13" stroke-linecap="round"/>
+<path d="M188 451 L188 468 M324 451 L324 468" stroke="#a1a9b3" stroke-width="8" stroke-linecap="round"/>
+</svg>
