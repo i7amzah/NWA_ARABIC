@@ -19,7 +19,7 @@ func _ready() -> void:
 	NetworkManager.private_role_received.connect(_show_private_role)
 	NetworkManager.private_tasks_received.connect(_show_private_tasks)
 	GameRules.round_message.connect(_set_status)
-	GameRules.game_finished.connect(_show_game_finished)
+	NetworkManager.game_finished_received.connect(_show_game_finished)
 
 func _build_interface() -> void:
 	var background := ColorRect.new()
