@@ -3,8 +3,10 @@ extends Node3D
 var target_position := Vector3.ZERO
 var target_yaw := 0.0
 var name_label: Label3D
+var has_received_state := false
 
 func _ready() -> void:
+	visible = false
 	var capsule := CapsuleMesh.new()
 	capsule.radius = 0.38
 	capsule.height = 1.65
@@ -28,9 +30,17 @@ func set_player_name(value: String) -> void:
 		name_label.text = value
 
 func apply_network_state(position: Vector3, yaw: float) -> void:
+	if not has_received_state:
+		global_position = position
+		rotation.y = yaw
+		has_received_state = true
+		visible = true
 	target_position = position
 	target_yaw = yaw
 
 func _process(delta: float) -> void:
-	global_position = global_position.lerp(target_position, minf(1.0, delta * 14.0))
-	rotation.y = lerp_angle(rotation.y, target_yaw, minf(1.0, delta * 14.0))
+	if not has_received_state:
+		return
+	var blend := 1.0 - exp(-delta * 14.0)
+	global_position = global_position.lerp(target_position, blend)
+	rotation.y = lerp_angle(rotation.y, target_yaw, blend)
