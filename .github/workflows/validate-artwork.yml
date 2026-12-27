@@ -22,6 +22,8 @@ on:
       - "Tests/test_cosmetic_catalog_language.py"
       - "Tests/test_modular_catalog.py"
       - "Tests/test_cap_direction_studies.py"
+      - "Tests/check_hat_exports.py"
+      - "Tests/test_hat_export_checker.py"
       - "Artwork/Concepts/Headwear/nwa-cap-direction-studies.svg"
       - "Examples/FungleAPI/NWAHats.cs.template"
       - ".github/workflows/validate-artwork.yml"
@@ -45,6 +47,8 @@ on:
       - "Tests/test_cosmetic_catalog_language.py"
       - "Tests/test_modular_catalog.py"
       - "Tests/test_cap_direction_studies.py"
+      - "Tests/check_hat_exports.py"
+      - "Tests/test_hat_export_checker.py"
       - "Artwork/Concepts/Headwear/nwa-cap-direction-studies.svg"
       - "Examples/FungleAPI/NWAHats.cs.template"
       - ".github/workflows/validate-artwork.yml"
@@ -104,3 +108,6 @@ jobs:
 
       - name: Test provisional cap direction studies
         run: python -m unittest discover -s Tests -p "test_cap_direction_studies.py" -v
+
+      - name: Test cap PNG export header checker
+        run: python -m unittest discover -s Tests -p "test_hat_export_checker.py" -v
