@@ -21,10 +21,11 @@ if (!Directory.Exists(cacheRoot))
     return 2;
 }
 
-var targets = new HashSet<string>(StringComparer.Ordinal) { "SkinViewData", "SkinData", "SupportedLangs", "StringNames" };
+var targets = new HashSet<string>(StringComparer.Ordinal) { "SkinViewData", "SkinData", "HatViewData", "HatData", "SupportedLangs", "StringNames" };
 var deepTargets = new HashSet<string>(StringComparer.Ordinal)
 {
-    "LanguageUnit", "TranslationController", "TranslatedImageSet", "ITranslatedText", "TextTranslatorTMP"
+    "LanguageUnit", "TranslationController", "TranslatedImageSet", "ITranslatedText", "TextTranslatorTMP",
+    "HatViewData", "HatData"
 };
 var found = new HashSet<string>(StringComparer.Ordinal);
 var provider = new TypeNameProvider();
