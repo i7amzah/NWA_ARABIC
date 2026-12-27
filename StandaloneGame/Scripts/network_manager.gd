@@ -6,13 +6,21 @@ signal round_state_received(phase: int, roster: Dictionary)
 signal private_role_received(role: int)
 signal private_tasks_received(tasks: Array)
 signal player_position_received(peer_id: int, position: Vector3, yaw: float)
+signal task_completion_received(task_id: String)
+signal task_completion_rejected(reason: String)
 
 var latest_roster: Dictionary = {}
 var latest_positions: Dictionary = {}
 var last_position_times: Dictionary = {}
+var local_private_tasks: Array = []
+var local_completed_task_ids: Array[String] = []
+var latest_phase: int = 0
 
 const DEFAULT_PORT := 8910
 const MAX_PLAYERS := 15
+const INITIAL_SPAWN_CENTER := Vector3(25.37299, 2.017519, -3.142944)
+const MAX_INITIAL_SPAWN_DISTANCE := 12.0
+const TASK_STATION_INTERACTION_DISTANCE := 4.5
 
 var peer: ENetMultiplayerPeer
 var is_host := false
@@ -65,6 +73,12 @@ func close_connection() -> void:
 	multiplayer.multiplayer_peer = null
 	peer = null
 	is_host = false
+	latest_roster.clear()
+	latest_positions.clear()
+	last_position_times.clear()
+	local_private_tasks.clear()
+	local_completed_task_ids.clear()
+	latest_phase = 0
 
 func start_round() -> void:
 	if is_host and multiplayer.is_server():
@@ -111,6 +125,10 @@ func _accept_player_position(player_id: int, position: Vector3, yaw: float) -> v
 	if not multiplayer.is_server() or not GameRules.players.has(player_id):
 		return
 	var now := Time.get_ticks_msec() / 1000.0
+	if not latest_positions.has(player_id):
+		var initial_distance := Vector2(position.x, position.z).distance_to(Vector2(INITIAL_SPAWN_CENTER.x, INITIAL_SPAWN_CENTER.z))
+		if initial_distance > MAX_INITIAL_SPAWN_DISTANCE or absf(position.y - 3.1) > 5.0:
+			return
 	if latest_positions.has(player_id):
 		var previous: Vector3 = latest_positions[player_id]
 		var elapsed := maxf(0.05, now - float(last_position_times.get(player_id, now)))
@@ -136,8 +154,27 @@ func receive_player_position(player_id: int, position: Vector3, yaw: float) -> v
 func _complete_task_on_server(player_id: int, task_id: String) -> void:
 	if not multiplayer.is_server():
 		return
+	if not GameRules.players.has(player_id) or not latest_positions.has(player_id):
+		receive_task_rejected.rpc_id(player_id, "تعذّر تحديد موقعك. تحرّك قليلاً ثم حاول مجدداً.")
+		return
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - float(last_position_times.get(player_id, 0.0)) > 1.0:
+		receive_task_rejected.rpc_id(player_id, "حدّث موقعك بالقرب من المحطة ثم حاول مجدداً.")
+		return
+	var station_position := GameRules.get_task_station_position(task_id)
+	if station_position == Vector3.ZERO:
+		receive_task_rejected.rpc_id(player_id, "هذه المهمة غير مرتبطة بمحطة معروفة.")
+		return
+	var player_position: Vector3 = latest_positions[player_id]
+	var distance := Vector2(player_position.x, player_position.z).distance_to(Vector2(station_position.x, station_position.z))
+	if distance > TASK_STATION_INTERACTION_DISTANCE:
+		receive_task_rejected.rpc_id(player_id, "اقترب من محطة المهمة أولاً.")
+		return
 	if GameRules.complete_task(player_id, task_id):
+		receive_task_completion.rpc_id(player_id, task_id)
 		_broadcast_round_state()
+	else:
+		receive_task_rejected.rpc_id(player_id, "المهمة غير متاحة أو أُنجزت مسبقاً.")
 
 func _call_meeting_on_server(caller_id: int) -> void:
 	if not multiplayer.is_server():
@@ -230,6 +267,7 @@ func receive_roster(roster: Dictionary) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func receive_round_state(phase: int, roster: Dictionary) -> void:
+	latest_phase = phase
 	round_state_received.emit(phase, roster)
 
 @rpc("authority", "call_local", "reliable")
@@ -238,4 +276,16 @@ func receive_private_role(role: int) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func receive_private_tasks(tasks: Array) -> void:
+	local_private_tasks = tasks.duplicate()
+	local_completed_task_ids.clear()
 	private_tasks_received.emit(tasks)
+
+@rpc("authority", "call_local", "reliable")
+func receive_task_completion(task_id: String) -> void:
+	if not local_completed_task_ids.has(task_id):
+		local_completed_task_ids.append(task_id)
+	task_completion_received.emit(task_id)
+
+@rpc("authority", "call_local", "reliable")
+func receive_task_rejected(reason: String) -> void:
+	task_completion_rejected.emit(reason)
