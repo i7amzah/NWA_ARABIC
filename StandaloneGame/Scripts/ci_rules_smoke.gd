@@ -213,16 +213,12 @@ func _run_rules_test() -> void:
 		push_error("Disconnect test round failed to start.")
 		quit(1)
 		return
-	var disconnect_impostor := 0
-	for peer_id in rules.players:
-		if rules.get_role(int(peer_id)) == rules.Role.IMPOSTOR:
-			disconnect_impostor = int(peer_id)
-	# Keep the impostor among the two voters; player 4 is marked dead before the meeting.
+	# Fix roles for a deterministic disconnect scenario; player 4 is already dead.
+	rules.players[1].role = rules.Role.IMPOSTOR
+	rules.players[2].role = rules.Role.CREWMATE
+	rules.players[3].role = rules.Role.CREWMATE
 	rules.players[4].role = rules.Role.CREWMATE
 	rules.players[4].alive = false
-	if disconnect_impostor == 3:
-		rules.players[3].role = rules.Role.CREWMATE
-		rules.players[1].role = rules.Role.IMPOSTOR
 	if not rules.call_meeting(1):
 		push_error("Disconnect test meeting failed to start.")
 		quit(1)
