@@ -646,5 +646,58 @@ class CosmeticExportValidationTests(unittest.TestCase):
                     self.assertTrue(any(expected_error in error for error in errors), errors)
 
 
+    def test_headwear_export_claim_requires_a_real_png_file(self):
+        import copy
+        from unittest.mock import patch
+
+        root = Path(__file__).resolve().parents[1]
+        manifest = json.loads((root / "Artwork" / "Exports" / "export-manifest.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as directory:
+            temporary_root = Path(directory)
+            for hat in manifest["headwear"]:
+                source = root / hat["source_svg"]
+                destination = temporary_root / hat["source_svg"]
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source, destination)
+
+            view = manifest["headwear"][0]["views"][0]
+            view["status"] = "exported_pending_review"
+            view["file"] = view["planned_export_path"]
+            view["width"] = 128
+            view["height"] = 128
+            view["sha256"] = "0" * 64
+            manifest_path = temporary_root / "export-manifest.json"
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+            with patch.object(VALIDATOR, "ROOT", temporary_root), \\
+                 patch.object(VALIDATOR, "MANIFEST", manifest_path):
+                errors = VALIDATOR.validate()
+
+        self.assertTrue(
+            any("NWA_HAT_001/main: export PNG is missing" in error for error in errors),
+            errors,
+        )
+
+    def test_headwear_not_exported_slots_cannot_claim_file_metadata(self):
+        import copy
+        from unittest.mock import patch
+
+        root = Path(__file__).resolve().parents[1]
+        source_manifest = root / "Artwork" / "Exports" / "export-manifest.json"
+        manifest = json.loads(source_manifest.read_text(encoding="utf-8"))
+        manifest["headwear"][0]["views"][0]["file"] = "Artwork/Exports/Headwear/gray-jersey-cap.main.png"
+
+        with tempfile.TemporaryDirectory() as directory:
+            manifest_path = Path(directory) / "export-manifest.json"
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+            with patch.object(VALIDATOR, "MANIFEST", manifest_path):
+                errors = VALIDATOR.validate()
+
+        self.assertTrue(
+            any("NWA_HAT_001/main: file must be null while not_exported" in error for error in errors),
+            errors,
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
