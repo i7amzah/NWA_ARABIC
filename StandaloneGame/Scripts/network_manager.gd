@@ -4,6 +4,7 @@ signal connection_status(message: String)
 signal lobby_roster_received(roster: Dictionary)
 signal round_state_received(phase: int, roster: Dictionary)
 signal private_role_received(role: int)
+signal private_tasks_received(tasks: Array)
 
 const DEFAULT_PORT := 8910
 const MAX_PLAYERS := 15
@@ -82,6 +83,20 @@ func cast_vote(target_peer_id: int) -> void:
 	else:
 		request_cast_vote.rpc_id(1, target_peer_id)
 
+func complete_task(task_id: String) -> void:
+	if not multiplayer.multiplayer_peer:
+		return
+	if multiplayer.is_server():
+		_complete_task_on_server(1, task_id)
+	else:
+		request_complete_task.rpc_id(1, task_id)
+
+func _complete_task_on_server(player_id: int, task_id: String) -> void:
+	if not multiplayer.is_server():
+		return
+	if GameRules.complete_task(player_id, task_id):
+		_broadcast_round_state()
+
 func _call_meeting_on_server(caller_id: int) -> void:
 	if not multiplayer.is_server():
 		return
@@ -100,7 +115,9 @@ func _start_round_on_server() -> void:
 	if not GameRules.begin_round():
 		return
 	for peer_id in GameRules.players:
-		receive_private_role.rpc_id(int(peer_id), GameRules.get_role(int(peer_id)))
+		var player_id := int(peer_id)
+		receive_private_role.rpc_id(player_id, GameRules.get_role(player_id))
+		receive_private_tasks.rpc_id(player_id, GameRules.get_assigned_tasks(player_id))
 	_broadcast_round_state()
 
 func _on_peer_connected(_peer_id: int) -> void:
@@ -149,6 +166,12 @@ func request_cast_vote(target_peer_id: int) -> void:
 		return
 	_cast_vote_on_server(multiplayer.get_remote_sender_id(), target_peer_id)
 
+@rpc("any_peer", "reliable")
+func request_complete_task(task_id: String) -> void:
+	if not multiplayer.is_server():
+		return
+	_complete_task_on_server(multiplayer.get_remote_sender_id(), task_id)
+
 func _broadcast_round_state() -> void:
 	if not multiplayer.is_server():
 		return
@@ -167,3 +190,7 @@ func receive_round_state(phase: int, roster: Dictionary) -> void:
 @rpc("authority", "call_local", "reliable")
 func receive_private_role(role: int) -> void:
 	private_role_received.emit(role)
+
+@rpc("authority", "call_local", "reliable")
+func receive_private_tasks(tasks: Array) -> void:
+	private_tasks_received.emit(tasks)
