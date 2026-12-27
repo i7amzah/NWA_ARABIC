@@ -169,6 +169,8 @@ func _on_peer_connected(_peer_id: int) -> void:
 func _on_peer_disconnected(peer_id: int) -> void:
 	if multiplayer.is_server():
 		GameRules.remove_player(peer_id)
+		latest_positions.erase(peer_id)
+		last_position_times.erase(peer_id)
 		_broadcast_round_state()
 
 func _on_connected_to_server(player_name: String) -> void:
