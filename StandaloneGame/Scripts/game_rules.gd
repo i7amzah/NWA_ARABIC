@@ -71,6 +71,14 @@ func register_player(peer_id: int, player_name: String) -> void:
 func remove_player(peer_id: int) -> void:
 	if not players.has(peer_id):
 		return
+	if phase == Phase.MEETING:
+		var departing_vote := int(players[peer_id].get("vote", -1))
+		if departing_vote != -1:
+			var remaining_votes := int(meeting_votes.get(departing_vote, 0)) - 1
+			if remaining_votes <= 0:
+				meeting_votes.erase(departing_vote)
+			else:
+				meeting_votes[departing_vote] = remaining_votes
 	players.erase(peer_id)
 	roster_changed.emit(get_public_roster())
 	if phase == Phase.MEETING and _all_alive_players_voted():
