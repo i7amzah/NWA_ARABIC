@@ -10,6 +10,8 @@ var received_tasks := false
 var received_playing_state := false
 var received_position := false
 var received_three_player_roster := false
+var received_meeting_state := false
+var resumed_after_meeting := false
 var assigned_role := -1
 var assigned_tasks: Array = []
 var public_roster_size := 0
@@ -36,8 +38,18 @@ func _on_round_state(phase: int, roster: Dictionary) -> void:
 	if phase == 2 and roster.size() == 4:
 		received_playing_state = true
 		public_roster_size = roster.size()
+		if _all_players_voted(roster):
+			resumed_after_meeting = true
+	if phase == 3 and roster.size() == 4:
+		received_meeting_state = true
 	if roster.size() == 3:
 		received_three_player_roster = true
+
+func _all_players_voted(roster: Dictionary) -> bool:
+	for player_id in roster:
+		if not bool(roster[player_id].get("has_voted", false)):
+			return false
+	return true
 
 func _on_position(peer_id: int, position: Vector3, yaw: float) -> void:
 	synced_positions[peer_id] = {"position": position, "yaw": yaw}
@@ -119,6 +131,28 @@ func _run_test() -> void:
 		network_manager.close_connection()
 		quit(1)
 		return
+	started = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - started < TIMEOUT_MS:
+		await process_frame
+		if received_meeting_state:
+			break
+	if not received_meeting_state:
+		push_error("FOUR PLAYER CLIENT: did not receive meeting state from host.")
+		network_manager.close_connection()
+		quit(1)
+		return
+	network_manager.cast_vote(0)
+	started = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - started < TIMEOUT_MS:
+		await process_frame
+		if resumed_after_meeting:
+			break
+	if not resumed_after_meeting:
+		push_error("FOUR PLAYER CLIENT: did not receive resumed round state after abstaining.")
+		network_manager.close_connection()
+		quit(1)
+		return
+	print("FOUR PLAYER CLIENT %d: meeting and abstain vote synchronized." % local_peer_id)
 	var selected_disconnect_peer := int(synced_positions.keys().min())
 	if local_peer_id == selected_disconnect_peer:
 		await create_timer(0.5).timeout
