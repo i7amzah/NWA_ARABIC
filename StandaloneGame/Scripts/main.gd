@@ -4,6 +4,7 @@ var status_label: Label
 var roster_label: Label
 var phase_label: Label
 var role_label: Label
+var tasks_label: Label
 var name_input: LineEdit
 var address_input: LineEdit
 var start_round_button: Button
@@ -16,6 +17,7 @@ func _ready() -> void:
 	NetworkManager.lobby_roster_received.connect(_show_roster)
 	NetworkManager.round_state_received.connect(_show_round_state)
 	NetworkManager.private_role_received.connect(_show_private_role)
+	NetworkManager.private_tasks_received.connect(_show_private_tasks)
 	GameRules.round_message.connect(_set_status)
 
 func _build_interface() -> void:
@@ -102,6 +104,11 @@ func _build_interface() -> void:
 	role_label.text = "الدور: لم تبدأ الجولة"
 	role_label.add_theme_color_override("font_color", Color("#e5e7eb"))
 	layout.add_child(role_label)
+
+	tasks_label = Label.new()
+	tasks_label.text = "مهامك: لم يتم استلامها بعد"
+	tasks_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	layout.add_child(tasks_label)
 
 	status_label = Label.new()
 	status_label.text = "النسخة المستقلة قيد التطوير."
@@ -193,3 +200,16 @@ func _show_round_state(phase: int, roster: Dictionary) -> void:
 func _show_private_role(role: int) -> void:
 	var role_name := "المحتال" if role == GameRules.Role.IMPOSTOR else "فرد الطاقم"
 	role_label.text = "دورك: %s" % role_name
+	if role == GameRules.Role.IMPOSTOR and is_instance_valid(tasks_label):
+		tasks_label.text = "مهامك: لا توجد مهام للقيام بها."
+
+func _show_private_tasks(tasks: Array) -> void:
+	if not is_instance_valid(tasks_label):
+		return
+	if tasks.is_empty():
+		tasks_label.text = "مهامك: لا توجد مهام مسندة إليك."
+		return
+	var task_names: PackedStringArray = []
+	for task_id in tasks:
+		task_names.append("المهمة %s" % str(task_id).trim_prefix("task_"))
+	tasks_label.text = "قائمة مهامك الخاصة:\n%s" % "، ".join(task_names)
