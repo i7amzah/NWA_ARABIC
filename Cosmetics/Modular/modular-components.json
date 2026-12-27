@@ -122,7 +122,7 @@
           "name": "NWA Black Cap",
           "description": "Black baseball cap with NWA wordmark and crown emblem, matching the black streetwear references; requires its own isolated master.",
           "artwork_master": null,
-          "artwork_status": "not_created_component_artwork_pending_reference_specific_master",
+          "artwork_status": "not_created_component_artwork_pending",
           "runtime_export": null
         },
         {
