@@ -186,8 +186,8 @@ class ModularCatalogTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             altered_path = Path(directory) / "external-resource.svg"
             source = cap_path.read_text(encoding="utf-8")
-            source = source.replace("</svg>", '<path d="M0 0" fill="url(https://example.com/gradient.svg#paint)"/>\\n</svg>')
-            altered_path.write_text(source, encoding="utf-8")
+            injected = """<path d='M0 0' fill='url(https://example.com/gradient.svg#paint)'/>"""
+            altered_path.write_text(source.replace("</svg>", injected + "\\n</svg>"), encoding="utf-8")
             def parse_with_external_resource(path):
                 if Path(path) == cap_path:
                     return original_parse(altered_path)
