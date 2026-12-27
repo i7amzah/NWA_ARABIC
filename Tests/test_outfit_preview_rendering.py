@@ -92,7 +92,7 @@ class OutfitPreviewRenderingTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "split-idat.png"
             ihdr = struct.pack(">IIBBBBB", PREVIEW_SIZE, PREVIEW_SIZE, 8, 6, 0, 0, 0)
-            compressed = zlib.compress(b"\\x00" + (b"\\x00" * PREVIEW_SIZE * 4) * PREVIEW_SIZE)
+            compressed = zlib.compress(b"\x00" + (b"\x00" * PREVIEW_SIZE * 4) * PREVIEW_SIZE)
             split = len(compressed) // 2
             path.write_bytes(
                 PNG_SIGNATURE
@@ -109,7 +109,7 @@ class OutfitPreviewRenderingTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "trailing-zlib-data.png"
             ihdr = struct.pack(">IIBBBBB", PREVIEW_SIZE, PREVIEW_SIZE, 8, 6, 0, 0, 0)
-            scanline = b"\\x00" + (b"\\x00" * PREVIEW_SIZE * 4)
+            scanline = b"\x00" + (b"\x00" * PREVIEW_SIZE * 4)
             compressed = zlib.compress(scanline * PREVIEW_SIZE) + b"unexpected"
             path.write_bytes(
                 PNG_SIGNATURE
