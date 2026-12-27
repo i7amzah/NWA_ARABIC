@@ -80,7 +80,7 @@ Therefore:
 - [x] All five approved reference image files are present.
 - [x] Each reference has been catalogued without altering the uploaded source file.
 - [ ] Verify each source image visually against its component descriptions before final artwork approval.
-- [x] First standalone NWA cap vector master created at `Artwork/Masters/Modular/Headwear/nwa-cap-gray-jersey.svg` (pending user visual approval and reference-match review).
+- [x] Two separate NWA cap vector masters created: `nwa-cap-gray-jersey.svg` (`NWA_001_CAP`) and `nwa-cap-black-streetwear.svg` (`NWA_002_CAP`), both pending visual approval and reference-match review.
 - [ ] Separate artwork masters are prepared for every remaining approved component and color variant.
 - [ ] Each master has a stable ID, display name, preview, and export-manifest entry.
 - [ ] Each component has transparent, correctly cropped artwork with no pixels belonging to another component.
