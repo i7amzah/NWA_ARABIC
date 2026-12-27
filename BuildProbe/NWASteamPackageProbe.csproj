@@ -12,6 +12,7 @@
   <ItemGroup>
     <Compile Include="Program.cs" />
     <Compile Include="SkinApiCompileProbe.cs" />
+    <Compile Include="HatApiCompileProbe.cs" />
     <Compile Include="LocalizationApiCompileProbe.cs" />
   </ItemGroup>
   <ItemGroup>
