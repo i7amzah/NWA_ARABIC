@@ -177,6 +177,25 @@ class ModularCatalogTests(unittest.TestCase):
                 errors = validate()
         self.assertTrue(any("unresolved local references" in error and "missing-gradient" in error for error in errors))
 
+    def test_validator_rejects_external_svg_resources(self):
+        from unittest.mock import patch
+        import xml.etree.ElementTree as ET
+        root = CATALOG.parents[2]
+        cap_path = root / "Artwork/Masters/Modular/Headwear/nwa-cap-gray-jersey.svg"
+        original_parse = ET.parse
+        with tempfile.TemporaryDirectory() as directory:
+            altered_path = Path(directory) / "external-resource.svg"
+            source = cap_path.read_text(encoding="utf-8")
+            source = source.replace("</svg>", '<path d="M0 0" fill="url(https://example.com/gradient.svg#paint)"/>\\n</svg>')
+            altered_path.write_text(source, encoding="utf-8")
+            def parse_with_external_resource(path):
+                if Path(path) == cap_path:
+                    return original_parse(altered_path)
+                return original_parse(path)
+            with patch("Tools.validate_modular_catalog.ET.parse", side_effect=parse_with_external_resource):
+                errors = validate()
+        self.assertTrue(any("must not load external resources" in error for error in errors))
+
     def test_black_streetwear_cap_cannot_reuse_gray_jersey_cap_master(self):
         data = json.loads(CATALOG.read_text(encoding="utf-8"))
         cap = data["designs"][1]["components"][0]
