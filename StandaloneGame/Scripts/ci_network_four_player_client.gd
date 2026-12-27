@@ -258,7 +258,8 @@ func _run_test() -> void:
 					var echoed: Vector3 = network_manager.latest_positions[local_peer_id]
 					if echoed.distance_to(station) <= 0.05:
 						break
-			if not network_manager.latest_positions.has(local_peer_id) or (network_manager.latest_positions[local_peer_id] as Vector3).distance_to(station) > 0.05:
+			var final_echo: Vector3 = network_manager.latest_positions.get(local_peer_id, Vector3.ZERO)
+			if not network_manager.latest_positions.has(local_peer_id) or final_echo.distance_to(station) > 0.05:
 				push_error("FOUR PLAYER CLIENT: server did not acknowledge arrival at task station.")
 				network_manager.close_connection()
 				quit(1)
