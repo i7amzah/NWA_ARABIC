@@ -181,15 +181,16 @@ jobs:
       - name: Export Windows standalone executable
         run: |
           mkdir -p StandaloneGame/dist dist/windows
-          ./Godot_v4.8-stable_linux.x86_64 --headless --path StandaloneGame --export-release "Windows Desktop" dist/windows/NWA-IMPOSTOR.exe
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path StandaloneGame --export-release "Windows Desktop"
           python3 - <<'PY'
           from pathlib import Path
-          exe = Path("dist/windows/NWA-IMPOSTOR.exe")
+          exe = Path("StandaloneGame/dist/NWA-IMPOSTOR.exe")
           data = exe.read_bytes()
           if len(data) < 1_000_000 or data[:2] != b"MZ":
               raise SystemExit("Windows export is missing, too small, or not a valid PE executable")
           print(f"Windows executable export verified: {exe} ({len(data):,} bytes)")
           PY
+          cp StandaloneGame/dist/NWA-IMPOSTOR.exe dist/windows/NWA-IMPOSTOR.exe
 
       - name: Package Windows executable
         run: |
