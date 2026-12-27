@@ -1,0 +1,31 @@
+extends SceneTree
+
+const TEST_PORT := 8917
+const TIMEOUT_MS := 15000
+
+func _initialize() -> void:
+	call_deferred("_run_server_test")
+
+func _run_server_test() -> void:
+	var error: Error = NetworkManager.host_game("CI Host", TEST_PORT)
+	if error != OK:
+		push_error("Could not start ENet test server: %s" % error_string(error))
+		quit(1)
+		return
+	print("NETWORK SERVER READY")
+	var started := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - started < TIMEOUT_MS:
+		await process_frame
+		if GameRules.players.size() >= 2 and NetworkManager.latest_positions.has(2):
+			var remote_position: Vector3 = NetworkManager.latest_positions[2]
+			if remote_position.distance_to(Vector3(25.5, 3.1, -3.1)) > 0.2:
+				push_error("Server received an unexpected client position.")
+				quit(1)
+				return
+			print("NETWORK SERVER PASSED: client joined and position reached host.")
+			NetworkManager.close_connection()
+			quit(0)
+			return
+	push_error("Timed out waiting for client join and position synchronization.")
+	NetworkManager.close_connection()
+	quit(1)
