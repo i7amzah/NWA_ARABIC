@@ -109,3 +109,6 @@ The repository can automate source validation, mapping consistency, export metad
 ## Latest validation confirmation (2026-12-27)
 
 The documentation update on commit `6293847c0f56939f4a8b67318e141fb58d6842bd` was validated by workflow [52032456924](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52032456924), which completed with **success**. All 16 validation steps completed successfully, including the RTL adapter contract compile/tests, localization and Unicode validation, SVG validation, presentation-only outfit preview rendering/upload, cosmetic export-manifest validation, FungleAPI starter-template checks, semantic mapping checks, RTL fixture coverage, StringNames evidence-template checks, and safe LanguageAdder generator tests. This confirms repository automation only; it does not establish target-game runtime compatibility or game-ready assets.
+
+
+The follow-up documentation commit `e08a31d6ed89a2ae5d8c22b523842641141cec0d` was also validated by workflow [52033208317](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52033208317), conclusion **success**. All 16 validation steps passed again. The run produced the `nwa-outfit-presentation-previews` artifact; these are review previews only, not runtime-ready game sprites.
