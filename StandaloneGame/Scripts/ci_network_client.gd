@@ -24,12 +24,12 @@ func _run_client_test() -> void:
 		if sent_position:
 			var local_id: int = network_manager.get_multiplayer().get_unique_id()
 			if network_manager.latest_positions.has(local_id):
-				var echoed_position: Vector3 = NetworkManager.latest_positions[local_id]
+				var echoed_position: Vector3 = network_manager.latest_positions[local_id]
 				if echoed_position.distance_to(Vector3(25.5, 3.1, -3.1)) <= 0.2:
 					print("NETWORK CLIENT PASSED: joined lobby and received synchronized position.")
 					network_manager.close_connection()
 					quit(0)
 					return
 	push_error("Timed out waiting for roster or synchronized position echo.")
-	NetworkManager.close_connection()
+	network_manager.close_connection()
 	quit(1)
