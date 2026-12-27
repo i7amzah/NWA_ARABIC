@@ -8,6 +8,13 @@
 
 The current project decision is to keep the game in **English** for this phase. Arabic localization is postponed; existing Arabic catalogs and RTL fixtures remain preparation/reference material only and must not be treated as an active in-game language feature. Revisit localization after the English-first foundation is ready and the original LanguageAdder dump is available.
 
+## Latest English-first artwork updates (2026-12-27)
+
+- The artwork preview page is explicitly English (lang="en") and left-to-right (dir="ltr"); its automated language/content test passed in [workflow 52027921465](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52027921465).
+- The updated artwork workflow, including the preview-language test, passed in [workflow 52027933283](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52027933283).
+- Outfit and effect catalog descriptions are now English while their stable IDs, names, concept-only statuses, and role-neutral rules remain unchanged. The artwork validation workflow passed after the outfit catalog update in [workflow 52027994168](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52027994168).
+- These are repository/catalog checks only. They do not establish runtime compatibility, game-ready exports, or in-game behavior.
+
 ## Current verified progress
 
 | Area | Result | Evidence / boundary |
