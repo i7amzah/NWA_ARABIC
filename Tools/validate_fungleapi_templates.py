@@ -7,6 +7,8 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / "Examples/FungleAPI/NWAArabicPlugin.cs.template"
 COSMETICS = ROOT / "Examples/FungleAPI/NWACosmetics.cs.template"
+HATS = ROOT / "Examples/FungleAPI/NWAHats.cs.template"
+SOURCE_CONTRACT = ROOT / "Examples/FungleAPI/BuildProbe/FungleApiSourceContract.cs"
 GUIDE = ROOT / "Examples/FungleAPI/README.md"
 AUDIT = ROOT / "Docs/FUNGLEAPI-CUSTOM-SKIN-IMPLEMENTATION-AUDIT.md"
 SKIN_PLAN = ROOT / "Docs/NWA-SKIN-ASSET-IMPLEMENTATION-PLAN.md"
@@ -35,11 +37,13 @@ def require(condition: bool, message: str) -> None:
 
 
 def main() -> int:
-    for path in (PLUGIN, COSMETICS, GUIDE, AUDIT, SKIN_PLAN, FIELD_REVIEW, REFERENCE_AUDIT, CONTRACT):
+    for path in (PLUGIN, COSMETICS, HATS, SOURCE_CONTRACT, GUIDE, AUDIT, SKIN_PLAN, FIELD_REVIEW, REFERENCE_AUDIT, CONTRACT):
         require(path.is_file(), f"Missing required template file: {path.relative_to(ROOT)}")
 
     plugin = PLUGIN.read_text(encoding="utf-8")
     cosmetics = COSMETICS.read_text(encoding="utf-8")
+    hats = HATS.read_text(encoding="utf-8")
+    source_contract = SOURCE_CONTRACT.read_text(encoding="utf-8")
     guide = GUIDE.read_text(encoding="utf-8")
     audit = AUDIT.read_text(encoding="utf-8")
     skin_plan = SKIN_PLAN.read_text(encoding="utf-8")
@@ -106,8 +110,44 @@ def main() -> int:
         require(token not in cosmetics,
                 f"Role-neutral outfit template must not branch on or expose role-specific code: {token}")
 
+    require(hats.startswith("#error NWA hat template is intentionally blocked"),
+            "Unverified NWA hat template must remain compile-blocked.")
+    require("class NWAHats : ModCosmetics" in hats,
+            "Dedicated hat template must derive from ModCosmetics.")
+    require(hats.count("new CustomHat(") == 1,
+            "The first approved cap template must register exactly one hat.")
+    require(hats.count("new LateSprite(") == 8,
+            "The hat template must declare separate resources for all eight directional/state images.")
+    require("PixelsPerUnitToConfirm = 0f" in hats,
+            "Unverified hat PPU must remain a zero sentinel.")
+    require("private CustomHat[] RegisteredHats" in hats and "get => RegisteredHats;" in hats,
+            "Hat registration must return one stable cached array.")
+    require("protected set => RegisteredHats = value;" in hats,
+            "Hat setter must update the same cached array.")
+    for member in ("MainImage", "BackImage", "LeftMainImage", "LeftBackImage",
+                   "ClimbImage", "FloorImage", "LeftClimbImage", "LeftFloorImage"):
+        require(f"view.{member} = RequireSprite" in hats,
+                f"Hat template must assign and validate {member}.")
+    require("if (sprite == null)" in hats and "NWA hat sprite failed to load" in hats,
+            "Hat template must fail explicitly when a lazy sprite is missing.")
+    require("BlocksVisors = false" in hats and "view.MatchPlayerColor = false" in hats,
+            "Hat must preserve the standard visor and avoid player-color tinting.")
+    for token in ("IsImpostor", "RoleType", "RoleId", "Impostor", "Crewmate"):
+        require(token not in hats,
+                f"Hat template must remain role-neutral: {token}")
+    require("new CustomHat(ContractHatName, ConfigureHat)" in source_contract,
+            "Pinned source compile probe must exercise the CustomHat constructor.")
+    for token in ("view.MainImage =", "view.BackImage =", "view.LeftMainImage =",
+                  "view.LeftBackImage =", "view.ClimbImage =", "view.FloorImage =",
+                  "view.LeftClimbImage =", "view.LeftFloorImage =", "view.MatchPlayerColor ="):
+        require(token in source_contract,
+                f"Pinned source compile probe missing HatViewData member: {token}")
+    require("CustomHat[] Hats" in source_contract and "BlocksVisors = false" in source_contract,
+            "Pinned source compile probe must exercise the Hats category and hat flags.")
     require("not a compiled plugin" in guide,
             "Template guide must clearly state that these files are not compiled.")
+    require("NWAHats.cs.template" in guide and "PPU is still a zero sentinel" in guide,
+            "Template guide must document the blocked NWA hat scaffold.")
     require("Build 26576233 compatibility: unverified" in guide,
             "Template guide must preserve the target-build compatibility warning.")
     require("Deferred sprite queue timing" in guide,
