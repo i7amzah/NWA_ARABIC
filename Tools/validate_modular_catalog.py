@@ -177,6 +177,10 @@ def validate(path: Path = CATALOG) -> list[str]:
                                 for attribute, value in node.attrib.items():
                                     if not isinstance(value, str):
                                         continue
+                                    if attribute.lower().startswith("on"):
+                                        errors.append(f"modular catalog: {component_id} SVG must not contain event-handler attributes")
+                                    if "@import" in value.lower():
+                                        errors.append(f"modular catalog: {component_id} SVG must not import external stylesheets")
                                     for match in re.finditer(r"url\((.*?)\)", value):
                                         target = match.group(1).strip().strip(chr(34) + chr(39))
                                         if not target.startswith("#"):
@@ -190,6 +194,15 @@ def validate(path: Path = CATALOG) -> list[str]:
                                             errors.append(f"modular catalog: {component_id} SVG must not load external resources")
                                     if attribute == "aria-labelledby":
                                         local_refs.update(value.split())
+                                text_content = node.text or ""
+                                if "@import" in text_content.lower():
+                                    errors.append(f"modular catalog: {component_id} SVG must not import external stylesheets")
+                                for match in re.finditer(r"url\((.*?)\)", text_content):
+                                    target = match.group(1).strip().strip(chr(34) + chr(39))
+                                    if not target.startswith("#"):
+                                        errors.append(f"modular catalog: {component_id} SVG must not load external resources")
+                                    else:
+                                        local_refs.add(target[1:])
                             missing_refs = sorted(local_refs - known_ids)
                             if missing_refs:
                                 errors.append(f"modular catalog: {component_id} SVG contains unresolved local references: {', '.join(missing_refs)}")
