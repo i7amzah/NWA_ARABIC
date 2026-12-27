@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">NWA Light Gray Hoodie — Isolated Concept</title>
+<desc id="desc">Front-facing light gray hoodie with attached hood, drawstrings, front pocket, dark charcoal side panels and subtle NWA crown branding. Transparent canvas. Presentation artwork only, not a verified in-game clothing slot export.</desc>
+<defs>
+ <linearGradient id="fabric" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0e3e7"/><stop offset=".52" stop-color="#b4bac2"/><stop offset="1" stop-color="#858d97"/></linearGradient>
+ <linearGradient id="hood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d6dbe0"/><stop offset="1" stop-color="#858d97"/></linearGradient>
+</defs>
+<path d="M190 142 C190 91 216 62 256 62 C296 62 322 91 322 142 L349 163 L396 192 L367 274 L337 255 L337 426 L175 426 L175 255 L145 274 L116 192 L163 163Z" fill="url(#fabric)" stroke="#252a31" stroke-width="11" stroke-linejoin="round"/>
+<path d="M190 142 C190 91 216 62 256 62 C296 62 322 91 322 142 L302 180 L256 197 L210 180Z" fill="url(#hood)" stroke="#30363e" stroke-width="9" stroke-linejoin="round"/>
+<path d="M216 117 C221 94 237 83 256 83 C275 83 291 94 296 117 C286 143 273 156 256 158 C239 156 226 143 216 117Z" fill="#777f89" stroke="#626a74" stroke-width="5"/>
+<path d="M238 172 L232 237 M274 172 L280 237" stroke="#555e68" stroke-width="7" stroke-linecap="round"/>
+<path d="M232 237 L226 246 M280 237 L286 246" stroke="#555e68" stroke-width="9" stroke-linecap="round"/>
+<path d="M175 255 L145 274 L116 192 L163 163 L185 211Z M337 255 L367 274 L396 192 L349 163 L327 211Z" fill="#343a42" opacity=".94"/>
+<path d="M199 307 C199 286 217 272 238 272 L274 272 C295 272 313 286 313 307 L306 348 L206 348Z" fill="#8d959f" stroke="#626a74" stroke-width="7"/>
+<path d="M206 348 L306 348" stroke="#e1e4e8" stroke-width="5" opacity=".8"/>
+<path d="M235 204 L247 186 L256 195 L265 186 L277 204 L272 216 L240 216Z" fill="#30363e" stroke="#f0f2f4" stroke-width="3" stroke-linejoin="round"/>
+<text x="256" y="259" text-anchor="middle" font-family="Arial,sans-serif" font-size="27" font-weight="900" letter-spacing="2" fill="#343a42">NWA</text>
+<path d="M175 426 L337 426" stroke="#4b535d" stroke-width="12"/>
+</svg>
