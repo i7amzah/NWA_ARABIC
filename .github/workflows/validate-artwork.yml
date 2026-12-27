@@ -13,6 +13,7 @@ on:
       - "Tests/test_cosmetic_export_validation.py"
       - "Tests/test_master_transparency.py"
       - "Tests/test_artwork_catalog_validation.py"
+      - "Tests/test_effect_catalog_validation.py"
       - "Tests/test_artwork_preview_language.py"
       - "Tests/test_cosmetic_catalog_language.py"
       - ".github/workflows/validate-artwork.yml"
@@ -27,6 +28,7 @@ on:
       - "Tests/test_cosmetic_export_validation.py"
       - "Tests/test_master_transparency.py"
       - "Tests/test_artwork_catalog_validation.py"
+      - "Tests/test_effect_catalog_validation.py"
       - "Tests/test_artwork_preview_language.py"
       - "Tests/test_cosmetic_catalog_language.py"
       - ".github/workflows/validate-artwork.yml"
@@ -71,3 +73,6 @@ jobs:
 
       - name: Test English cosmetic catalog descriptions
         run: python -m unittest discover -s Tests -p "test_cosmetic_catalog_language.py" -v
+
+      - name: Test effect catalog validation safeguards
+        run: python -m unittest discover -s Tests -p "test_effect_catalog_validation.py" -v
