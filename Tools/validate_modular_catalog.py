@@ -175,7 +175,7 @@ def validate(path: Path = CATALOG) -> list[str]:
                                 for attribute, value in node.attrib.items():
                                     if not isinstance(value, str):
                                         continue
-                                    local_refs.update(match.group(1) for match in re.finditer(r"url\\(#([^)]+)\\)", value))
+                                    local_refs.update(match.group(1) for match in re.finditer(r"url\(#([^)]+)\)", value))
                                     if attribute in ("href", "{http://www.w3.org/1999/xlink}href") and value.startswith("#"):
                                         local_refs.add(value[1:])
                                     if attribute == "aria-labelledby":
