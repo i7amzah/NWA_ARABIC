@@ -401,6 +401,40 @@ class CosmeticExportValidationTests(unittest.TestCase):
         self.assertNotIn("IsImpostor", template)
         self.assertNotIn("RoleType", template)
 
+    def test_each_hat_maps_eight_distinct_resources_to_the_correct_view_slots(self):
+        import re
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[1]
+        template = (root / "Examples" / "FungleAPI" / "NWAHats.cs.template").read_text(encoding="utf-8")
+        expected_slots = (
+            "MainImage", "BackImage", "LeftMainImage", "LeftBackImage",
+            "ClimbImage", "FloorImage", "LeftClimbImage", "LeftFloorImage",
+        )
+
+        for method_name, prefix in (
+            ("ConfigureGrayJerseyCap", ""),
+            ("ConfigureBlackStreetwearCap", "Black"),
+        ):
+            match = re.search(
+                rf"private static void {method_name}\\(HatViewData view\\)\\s*\\{{(.*?)\\n        \\}}",
+                template,
+                re.DOTALL,
+            )
+            self.assertIsNotNone(match, method_name)
+            body = match.group(1)
+            for slot in expected_slots:
+                source = f"{prefix}{slot}"
+                assignment = (
+                    rf"view\\.{slot}\\s*=\\s*RequireSprite\\({source}, "
+                    rf"nameof\\(view\\.{slot}\\)\\);"
+                )
+                self.assertRegex(body, assignment, f"{method_name} must map {slot}")
+
+        resource_names = re.findall(r'new LateSprite\\("([^"]+)"', template)
+        self.assertEqual(len(resource_names), 16)
+        self.assertEqual(len(resource_names), len(set(resource_names)))
+
     def test_headwear_template_resource_names_match_manifest_views(self):
         import json
         import re
