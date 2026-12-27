@@ -95,8 +95,9 @@ class ModularCatalogTests(unittest.TestCase):
         data = json.loads(CATALOG.read_text(encoding="utf-8"))
         cap = data["designs"][1]["components"][0]
         self.assertEqual(cap["id"], "NWA_002_CAP")
-        self.assertIsNone(cap["artwork_master"])
-        self.assertEqual(cap["artwork_status"], "not_created_component_artwork_pending")
+        self.assertEqual(cap["artwork_master"], "Artwork/Masters/Modular/Headwear/nwa-cap-black-streetwear.svg")
+        self.assertNotEqual(cap["artwork_master"], data["designs"][0]["components"][0]["artwork_master"])
+        self.assertEqual(cap["artwork_status"], "isolated_vector_master_created_pending_visual_review")
         data["designs"][1]["components"][0]["artwork_master"] = data["designs"][0]["components"][0]["artwork_master"]
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "catalog.json"
