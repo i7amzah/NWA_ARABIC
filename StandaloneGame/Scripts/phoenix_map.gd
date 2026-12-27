@@ -2,14 +2,18 @@ extends Node3D
 
 const MAP_SCENE_PATH := "res://Assets/phoenix-map.glb"
 const PLAYER_SCRIPT := preload("res://Scripts/map_player.gd")
+const REMOTE_AVATAR_SCRIPT := preload("res://Scripts/remote_avatar.gd")
 
 var status_label: Label
 var map_bounds := AABB()
 var map_instance: Node3D
 var collision_mesh_count := 0
+var local_player_id := 1
+var remote_avatars: Dictionary = {}
 
 func _ready() -> void:
 	_build_interface()
+	NetworkManager.player_position_received.connect(_on_player_position_received)
 	_load_phoenix_map()
 
 func _build_interface() -> void:
@@ -92,12 +96,45 @@ func _load_phoenix_map() -> void:
 	await get_tree().physics_frame
 
 	var spawn_position := _find_ground_spawn()
-	var player := CharacterBody3D.new()
-	player.name = "LocalPlayer"
-	player.set_script(PLAYER_SCRIPT)
-	add_child(player)
-	player.global_position = spawn_position
-	status_label.text = "الخريطة جاهزة — %d مجسم تصادم" % collision_mesh_count
+	local_player_id = multiplayer.get_unique_id() if multiplayer.multiplayer_peer else 1
+	var local_player := CharacterBody3D.new()
+	local_player.name = "Player_%d" % local_player_id
+	local_player.set_script(PLAYER_SCRIPT)
+	add_child(local_player)
+	local_player.global_position = spawn_position
+	_spawn_roster_players(spawn_position)
+	status_label.text = "الخريطة جاهزة — %d مجسم تصادم — اللاعبون متصلون" % collision_mesh_count
+
+func _spawn_roster_players(spawn_position: Vector3) -> void:
+	var roster := NetworkManager.get_latest_roster()
+	var index := 0
+	for peer_id in roster:
+		var id := int(peer_id)
+		if id == local_player_id:
+			continue
+		var avatar := Node3D.new()
+		avatar.name = "RemotePlayer_%d" % id
+		avatar.set_script(REMOTE_AVATAR_SCRIPT)
+		add_child(avatar)
+		var angle := TAU * float(index) / float(maxi(1, roster.size()))
+		avatar.global_position = spawn_position + Vector3(cos(angle) * 2.0, 0.0, sin(angle) * 2.0)
+		avatar.set_player_name(str(roster[peer_id].get("name", "Player")))
+		remote_avatars[id] = avatar
+		if NetworkManager.latest_positions.has(id):
+			avatar.apply_network_state(NetworkManager.latest_positions[id], 0.0)
+		index += 1
+
+func _on_player_position_received(peer_id: int, position: Vector3, yaw: float) -> void:
+	if peer_id == local_player_id:
+		return
+	if not remote_avatars.has(peer_id):
+		var avatar := Node3D.new()
+		avatar.name = "RemotePlayer_%d" % peer_id
+		avatar.set_script(REMOTE_AVATAR_SCRIPT)
+		add_child(avatar)
+		avatar.set_player_name("Player %d" % peer_id)
+		remote_avatars[peer_id] = avatar
+	remote_avatars[peer_id].apply_network_state(position, yaw)
 
 func _build_map_collisions(root: Node) -> int:
 	var created := 0
