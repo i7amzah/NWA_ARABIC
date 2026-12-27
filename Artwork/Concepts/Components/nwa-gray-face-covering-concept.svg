@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
+<title id="t">NWA Gray Face Covering — Isolated Concept</title>
+<desc id="d">Separate medium-gray cloth face covering with charcoal folds and subtle NWA crown mark. It sits below and does not replace the standard cyan visor. Transparent canvas; concept artwork only.</desc>
+<defs><linearGradient id="cloth" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c2c8cf"/><stop offset=".55" stop-color="#858e99"/><stop offset="1" stop-color="#4b535e"/></linearGradient></defs>
+<path d="M120 178 C154 150 202 137 256 137 C310 137 358 150 392 178 L378 302 C350 342 306 367 256 371 C206 367 162 342 134 302Z" fill="url(#cloth)" stroke="#303740" stroke-width="12" stroke-linejoin="round"/>
+<path d="M132 190 C169 214 205 226 256 226 C307 226 343 214 380 190" fill="none" stroke="#e0e4e8" stroke-width="7" opacity=".8"/>
+<path d="M148 265 C181 281 215 289 256 289 C297 289 331 281 364 265" fill="none" stroke="#59626d" stroke-width="7"/>
+<path d="M171 315 C199 333 226 342 256 344 C286 342 313 333 341 315" fill="none" stroke="#d4d9df" stroke-width="5"/>
+<path d="M108 190 C77 178 61 194 70 218 L116 266 M404 190 C435 178 451 194 442 218 L396 266" fill="none" stroke="#69727d" stroke-width="19" stroke-linecap="round"/>
+<path d="M238 176 L250 158 L262 169 L274 158 L286 176 L281 190 L243 190Z" fill="#424a54" stroke="#e0e4e8" stroke-width="3"/>
+</svg>
