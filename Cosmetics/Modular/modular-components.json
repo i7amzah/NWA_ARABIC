@@ -120,9 +120,9 @@
           "id": "NWA_002_CAP",
           "slot": "headwear",
           "name": "NWA Black Cap",
-          "description": "Black baseball cap with NWA wordmark and crown emblem, matching the black streetwear references; requires its own isolated master.",
-          "artwork_master": null,
-          "artwork_status": "not_created_component_artwork_pending",
+          "description": "Near-black baseball cap with a light-gray NWA wordmark on the front and a small crown emblem on the side, matching the black streetwear reference.",
+          "artwork_master": "Artwork/Masters/Modular/Headwear/nwa-cap-black-streetwear.svg",
+          "artwork_status": "isolated_vector_master_created_pending_visual_review",
           "runtime_export": null
         },
         {
