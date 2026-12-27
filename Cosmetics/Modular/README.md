@@ -43,3 +43,13 @@ The first standalone cap vector master is:
 - The same cap master is provisionally linked to the black streetwear set; confirm the reference match before creating a second color/shape variant.
 
 This is an original transparent-canvas SVG design master, not a game-ready PNG. Do not treat its canvas size as the game's required sprite dimensions or infer pixels-per-unit from it.
+
+
+## Hat canvas layout candidate (not a runtime export)
+
+A second file, `Artwork/Masters/Modular/Headwear/nwa-cap-4x5-layout-candidate.svg`, places the existing cap drawing on a transparent 300×375 (4:5) canvas. This follows a commonly documented custom-hat artwork convention, but that convention is not proof of FungleAPI's exact target-build requirements.
+
+- The original 512×512 SVG remains the editable artwork master.
+- The 300×375 file is a layout candidate only; it is not approved as a final game texture.
+- The hat's actual in-game dimensions, pivot, offsets, preview setup, and view-data requirements remain unverified.
+- Do not export or register it as a game-ready asset until those values are confirmed against a working hat on Steam Build 26576233.
