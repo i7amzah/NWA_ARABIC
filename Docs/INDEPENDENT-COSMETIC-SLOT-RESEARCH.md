@@ -84,3 +84,14 @@ Use these discovered member names to add compile-time member checks against the 
 ### Follow-up compile-only member check — completed
 
 Workflow run [52036803845](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52036803845) completed successfully. The `HatApiCompileProbe.cs` source compiled getters and setters for all eight `HatViewData` sprite properties, `MatchPlayerColor`, and the checked `HatData` properties (`ViewDataRef`, `InFront`, `NoBounce`, `BlocksVisors`, and `StoreName`) against the restored `AmongUs.GameLibs.Steam` 2026.9.29 package. This confirms the member names and compile-time types in that package snapshot. It does not prove the package exactly matches Steam Build ID 26576233, nor does it test sprite creation, offsets, pivots, pixels-per-unit, registration, or runtime rendering. The next investigation must establish those asset conventions from verified game-specific evidence before finalizing the cap export.
+
+
+## Community artwork convention cross-check (27 December 2026)
+
+A second-source review found that established Among Us mod cosmetic documentation commonly specifies a 4:5 hat texture ratio and recommends 300×375 pixels. TheOtherRolesAU/TheOtherHats documents the 4:5 / 300×375 convention, and the SpexGH/TheOtherUs README describes the same ratio and separate optional flipped, back, and climb textures. These are community modding conventions, not a specification from the pinned FungleAPI source or proof of the exact Steam Build ID 26576233 asset pipeline.
+
+For NWA, retain the existing 300×375 SVG only as a proportion/layout candidate. It is not yet a PNG export, does not establish a pivot or PPU, and must not be marked game-ready. The inspected HatViewData member set is compatible in concept with separate direction/state images, but the actual registration path, texture import requirements, sprite bounds, and offsets still need target-build evidence.
+
+References:
+- TheOtherRolesAU / TheOtherHats: https://github.com/TheOtherRolesAU/TheOtherHats
+- SpexGH / TheOtherUs: https://github.com/SpexGH/TheOtherUs
