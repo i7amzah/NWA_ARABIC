@@ -376,5 +376,26 @@ class CosmeticExportValidationTests(unittest.TestCase):
                     self.assertTrue(any("status must be" in error for error in errors))
 
 
+    def test_headwear_review_document_matches_manifest_export_names(self):
+        import json
+
+        root = Path(__file__).resolve().parents[1]
+        manifest = json.loads((root / "Artwork" / "Exports" / "export-manifest.json").read_text(encoding="utf-8"))
+        review_doc = (root / "Docs" / "NWA-CAP-SPRITE-REVIEW.md").read_text(encoding="utf-8")
+
+        self.assertIn("`Artwork/Exports/Headwear/`", review_doc)
+        for view_index, view_name in enumerate(VALIDATOR.EXPECTED_HAT_VIEWS):
+            gray_path = manifest["headwear"][0]["views"][view_index]["planned_export_path"]
+            black_path = manifest["headwear"][1]["views"][view_index]["planned_export_path"]
+            gray_name = Path(gray_path).name
+            black_name = Path(black_path).name
+            expected_row = f"| {view_name} | `{gray_name}` | `{black_name}` |"
+            with self.subTest(view=view_name):
+                self.assertIn(expected_row, review_doc)
+                self.assertEqual(review_doc.count(f"`{gray_name}`"), 1)
+                self.assertEqual(review_doc.count(f"`{black_name}`"), 1)
+
+
+
 if __name__ == "__main__":
     unittest.main()
