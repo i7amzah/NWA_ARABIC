@@ -2,13 +2,18 @@ extends Control
 
 var status_label: Label
 var roster_label: Label
+var phase_label: Label
+var role_label: Label
 var name_input: LineEdit
 var address_input: LineEdit
+var start_round_button: Button
 
 func _ready() -> void:
 	_build_interface()
 	NetworkManager.connection_status.connect(_set_status)
 	NetworkManager.lobby_roster_received.connect(_show_roster)
+	NetworkManager.round_state_received.connect(_show_round_state)
+	NetworkManager.private_role_received.connect(_show_private_role)
 	GameRules.round_message.connect(_set_status)
 
 func _build_interface() -> void:
@@ -22,7 +27,7 @@ func _build_interface() -> void:
 	add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(520, 570)
+	panel.custom_minimum_size = Vector2(520, 620)
 	center.add_child(panel)
 
 	var layout := VBoxContainer.new()
@@ -69,6 +74,22 @@ func _build_interface() -> void:
 	join_button.pressed.connect(_on_join_pressed)
 	layout.add_child(join_button)
 
+	start_round_button = Button.new()
+	start_round_button.text = "بدء الجولة"
+	start_round_button.disabled = true
+	start_round_button.visible = false
+	start_round_button.pressed.connect(_on_start_round_pressed)
+	layout.add_child(start_round_button)
+
+	phase_label = Label.new()
+	phase_label.text = "الحالة: القائمة الرئيسية"
+	layout.add_child(phase_label)
+
+	role_label = Label.new()
+	role_label.text = "الدور: لم تبدأ الجولة"
+	role_label.add_theme_color_override("font_color", Color("#e5e7eb"))
+	layout.add_child(role_label)
+
 	status_label = Label.new()
 	status_label.text = "النسخة المستقلة قيد التطوير."
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -83,10 +104,19 @@ func _open_map_preview() -> void:
 	get_tree().change_scene_to_file("res://Scenes/PhoenixMap.tscn")
 
 func _on_host_pressed() -> void:
-	NetworkManager.host_game(name_input.text)
+	var result: Error = NetworkManager.host_game(name_input.text)
+	if result == OK:
+		start_round_button.visible = true
+		start_round_button.disabled = false
+		role_label.text = "الدور: ينتظر بدء الجولة"
 
 func _on_join_pressed() -> void:
+	start_round_button.visible = false
 	NetworkManager.join_game(address_input.text, name_input.text)
+
+func _on_start_round_pressed() -> void:
+	start_round_button.disabled = true
+	NetworkManager.start_round()
 
 func _set_status(message: String) -> void:
 	if is_instance_valid(status_label):
@@ -99,3 +129,23 @@ func _show_roster(roster: Dictionary) -> void:
 		names.append("%s (#%s)" % [player.name, str(peer_id)])
 	if is_instance_valid(roster_label):
 		roster_label.text = "اللاعبون (%d): %s" % [names.size(), "، ".join(names)]
+	if is_instance_valid(start_round_button) and NetworkManager.is_host:
+		start_round_button.disabled = names.size() < 4
+
+func _show_round_state(phase: int, roster: Dictionary) -> void:
+	_show_roster(roster)
+	var labels := {
+		GameRules.Phase.MENU: "القائمة الرئيسية",
+		GameRules.Phase.LOBBY: "انتظار اللاعبين",
+		GameRules.Phase.PLAYING: "الجولة جارية",
+		GameRules.Phase.MEETING: "اجتماع",
+		GameRules.Phase.ENDED: "انتهت الجولة"
+	}
+	phase_label.text = "الحالة: %s" % labels.get(phase, "غير معروفة")
+	if is_instance_valid(start_round_button):
+		start_round_button.visible = NetworkManager.is_host and phase == GameRules.Phase.LOBBY
+		start_round_button.disabled = roster.size() < 4 or phase != GameRules.Phase.LOBBY
+
+func _show_private_role(role: int) -> void:
+	var role_name := "المحتال" if role == GameRules.Role.IMPOSTOR else "فرد الطاقم"
+	role_label.text = "دورك: %s" % role_name
