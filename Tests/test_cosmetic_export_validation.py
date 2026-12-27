@@ -331,6 +331,24 @@ class CosmeticExportValidationTests(unittest.TestCase):
                 errors = VALIDATOR.validate()
         self.assertTrue(any("source_svg must be" in error for error in errors))
 
+    def test_headwear_parent_cannot_claim_single_export_metadata(self):
+        import copy
+        import json
+        from unittest.mock import patch
+
+        manifest_path = Path(__file__).resolve().parents[1] / "Artwork" / "Exports" / "export-manifest.json"
+        baseline = json.loads(manifest_path.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as directory:
+            temporary_manifest = Path(directory) / "export-manifest.json"
+            for field, value in (("file", "Artwork/Exports/Headwear/fake.png"), ("width", 300), ("height", 375), ("sha256", "0" * 64)):
+                manifest = copy.deepcopy(baseline)
+                manifest["headwear"][0][field] = value
+                temporary_manifest.write_text(json.dumps(manifest), encoding="utf-8")
+                with self.subTest(field=field):
+                    with patch.object(VALIDATOR, "MANIFEST", temporary_manifest):
+                        errors = VALIDATOR.validate()
+                    self.assertTrue(any(f"top-level {field} must remain null" in error for error in errors))
+
     def test_headwear_parent_status_must_match_directional_export_statuses(self):
         import copy
         import json
