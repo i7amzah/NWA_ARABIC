@@ -1,4 +1,7 @@
 import importlib.util
+import hashlib
+import json
+import shutil
 import struct
 import tempfile
 import unittest
@@ -36,6 +39,43 @@ def make_png(width: int, height: int, color_type: int, *, palette_alpha: bytes |
 class CosmeticExportValidationTests(unittest.TestCase):
     def test_current_manifest_is_valid_and_exports_remain_unexported(self):
         self.assertEqual(VALIDATOR.validate(), [])
+
+    def test_exported_outfit_rejects_png_with_no_visible_pixels(self):
+        from unittest.mock import patch
+
+        source_root = Path(__file__).resolve().parents[1]
+        manifest = json.loads((source_root / "Artwork/Exports/export-manifest.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as directory:
+            temporary_root = Path(directory)
+            for item in manifest["outfits"]:
+                source = source_root / item["source_svg"]
+                destination = temporary_root / item["source_svg"]
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source, destination)
+            for hat in manifest["headwear"]:
+                source = source_root / hat["source_svg"]
+                destination = temporary_root / hat["source_svg"]
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source, destination)
+
+            outfit = manifest["outfits"][0]
+            outfit["status"] = "exported_pending_review"
+            outfit["file"] = outfit["planned_export_path"]
+            outfit["width"] = 2
+            outfit["height"] = 2
+            export_path = temporary_root / outfit["file"]
+            export_path.parent.mkdir(parents=True, exist_ok=True)
+            export_path.write_bytes(b"test-png-placeholder")
+            outfit["sha256"] = hashlib.sha256(export_path.read_bytes()).hexdigest()
+
+            manifest_path = temporary_root / "export-manifest.json"
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+            with patch.object(VALIDATOR, "ROOT", temporary_root), \
+                 patch.object(VALIDATOR, "MANIFEST", manifest_path), \
+                 patch.object(VALIDATOR, "png_info", return_value=(2, 2, 1, 1, 0)):
+                errors = VALIDATOR.validate()
+
+        self.assertTrue(any("NWA_OUTFIT_001: PNG contains no visible pixels" in error for error in errors))
 
     def test_each_outfit_maps_to_an_existing_visual_master_and_unique_export_path(self):
         import json
