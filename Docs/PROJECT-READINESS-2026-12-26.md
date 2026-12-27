@@ -17,7 +17,7 @@ The current project decision is to keep the game in **English** for this phase. 
 - Every effect entry now explicitly declares `non_graphic: true` and `must_not_reveal_role: true`; the catalog-language test requires both flags on every effect. Both artwork and localization workflows passed on commit `8e94aba` in [52029252903](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52029252903) and [52029252904](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52029252904). The preceding artwork workflow [52029248354](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52029248354) also passed on the catalog update.
 - The artwork workflow's pull-request path filters include the effect catalog and catalog-language test. The workflow-trigger change passed in [52029450136](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52029450136).
 - The effect catalog validator and its negative test cases passed in [52029625084](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52029625084). The localization workflow for the preceding test change passed in [52029613672](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52029613672).
-- The localization workflow now also watches `Cosmetics/**` on push and pull request. Its verification run [52029674262](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52029674262) was queued at the time of this note.
+- The localization workflow now also watches `Cosmetics/**` on push and pull request. Its verification run [52029674262](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52029674262) completed successfully. This confirms the workflow run, not in-game compatibility.
 
 ## Current verified progress
 
