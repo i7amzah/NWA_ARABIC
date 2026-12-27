@@ -8,6 +8,7 @@ const ACK_POSITION := Vector3(25.7, 3.1, -3.1)
 var network_manager: Node
 var sent_position := false
 var received_host_position := false
+var ack_flush_frames := 0
 
 func _initialize() -> void:
 	call_deferred("_run_client_test")
@@ -32,10 +33,12 @@ func _run_client_test() -> void:
 			sent_position = true
 			network_manager.submit_player_position(CLIENT_POSITION, 0.25)
 		if received_host_position:
-			print("NETWORK CLIENT PASSED: roster, client-to-server position, and server-to-client position.")
-			network_manager.close_connection()
-			quit(0)
-			return
+			ack_flush_frames += 1
+			if ack_flush_frames >= 20:
+				print("NETWORK CLIENT PASSED: roster, client-to-server position, and server-to-client position.")
+				network_manager.close_connection()
+				quit(0)
+				return
 	push_error("Timed out waiting for roster or server-to-client position.")
 	network_manager.close_connection()
 	quit(1)
