@@ -34,6 +34,24 @@ func _run_smoke_test() -> void:
 		quit(1)
 		return
 
+	var base_spawn := Vector3(25.0, 3.1, -3.0)
+	var first_spawn: Vector3 = map_root.call("_get_spawn_position_for_peer", base_spawn, 1)
+	var second_spawn: Vector3 = map_root.call("_get_spawn_position_for_peer", base_spawn, 2)
+	if first_spawn.distance_to(second_spawn) < 2.0:
+		push_error("Phoenix spawn slots overlap.")
+		quit(1)
+		return
+	var remote_avatar_script := load("res://Scripts/remote_avatar.gd")
+	var remote_avatar := Node3D.new()
+	remote_avatar.set_script(remote_avatar_script)
+	map_root.add_child(remote_avatar)
+	remote_avatar.apply_network_state(Vector3(4.0, 1.0, 4.0), 1.2)
+	if not remote_avatar.visible or remote_avatar.global_position.distance_to(Vector3(4.0, 1.0, 4.0)) > 0.01:
+		push_error("Remote avatar did not initialize at its first network position.")
+		quit(1)
+		return
+	remote_avatar.queue_free()
+
 	var task_stations := map_root.find_children("TaskStation_*", "Node3D", true, false)
 	if task_stations.size() != 4:
 		push_error("Phoenix map did not create all four task stations.")
