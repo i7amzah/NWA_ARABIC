@@ -519,14 +519,27 @@ class CosmeticExportValidationTests(unittest.TestCase):
             self.assertIsNotNone(match, method_name)
             body = match.group(1)
             for slot, view_name in expected_slots:
+                source_view_name = view_name
                 source = f"{variable_prefix}{slot}"
+                if method_name == "ConfigureGrayJerseyCap":
+                    # The gray cap is intentionally worn backwards: swap front/back
+                    # and the corresponding left-facing pair. Other states use their
+                    # own artwork, which must depict backwards wear as well.
+                    reversed_slots = {
+                        "MainImage": ("BackImage", "back"),
+                        "BackImage": ("MainImage", "main"),
+                        "LeftMainImage": ("LeftBackImage", "left-back"),
+                        "LeftBackImage": ("LeftMainImage", "left-main"),
+                    }
+                    if slot in reversed_slots:
+                        source, source_view_name = reversed_slots[slot]
                 assignment = (
                     rf"view\.{slot}\s*=\s*RequireSprite\({source}, "
                     rf"nameof\(view\.{slot}\)\);"
                 )
                 self.assertRegex(body, assignment, f"{method_name} must map {slot}")
 
-                resource = f"NWAArabic.Assets.Hats.{file_prefix}.{view_name}.png"
+                resource = f"NWAArabic.Assets.Hats.{file_prefix}.{source_view_name}.png"
                 declaration = (
                     rf"LateSprite {source}\s*=\s*"
                     rf'new LateSprite\("{re.escape(resource)}", PixelsPerUnitToConfirm\);'
