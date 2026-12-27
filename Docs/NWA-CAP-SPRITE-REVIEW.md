@@ -20,6 +20,10 @@ The following existing artwork files are useful as design references and must be
 
 These are full concept/reference sheets, not transparent, independently aligned runtime sprites. Do not crop the character views or the small cap illustrations directly into the 16 export slots. The gray reference sheet depicts the cap in its ordinary forward-worn orientation; the approved final gray cap must still be redrawn as worn backwards according to the brief below (rear opening/strap toward the viewer in the front-facing pose, brim pointing behind). The black reference remains normally worn. The two later hoodie sheets in `Artwork/` are clothing references, not cap sprite sources.
 
+## Gray-cap backwards-wear visual guide
+
+See `Artwork/Concepts/Headwear/gray-cap-backwards-wear-guide.svg` for a two-view visual reference of the approved wear direction. In the front-facing pose, the rear opening and adjustment strap face the viewer while the brim points behind the crewmate. In the rear-facing pose, the front crown panel and NWA wordmark face away. This guide is explanatory concept artwork only; it is not a runtime sprite, does not replace the eight independently authored gray-cap views, and does not establish game placement or export dimensions.
+
 ## Per-view drawing brief
 
 Treat the eight slots as eight separately authored views/states, not eight crops of one illustration. Keep the cap's silhouette, scale, attachment point, and character-relative placement consistent across the set.
