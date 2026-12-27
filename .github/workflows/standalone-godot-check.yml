@@ -27,7 +27,7 @@ jobs:
             -o StandaloneGame/Assets/phoenix-map.glb
           test -s StandaloneGame/Assets/phoenix-map.glb
 
-      - name: Inspect GLB structure and collision meshes
+      - name: Validate GLB and collision geometry
         run: |
           python3 - <<'PY'
           import json, struct
@@ -40,30 +40,15 @@ jobs:
               if chunk_type != 0x4E4F534A:
                   raise SystemExit("GLB JSON chunk missing")
               doc = json.loads(f.read(chunk_len).decode("utf-8"))
-          nodes, meshes, accessors = doc.get("nodes", []), doc.get("meshes", []), doc.get("accessors", [])
-          print(f"VALID GLB v{version}: {length:,} bytes; nodes={len(nodes)}; meshes={len(meshes)}")
-          roots = doc.get("scenes", [{}])[doc.get("scene", 0)].get("nodes", [])
-          def walk(index, depth=0):
-              n = nodes[index]
-              name = n.get("name", f"node_{index}")
-              tr = n.get("translation", [0,0,0])
-              scale = n.get("scale", [1,1,1])
-              mesh_id = n.get("mesh")
-              suffix = ""
-              if mesh_id is not None:
-                  mesh = meshes[mesh_id]
-                  bounds = []
-                  for primitive in mesh.get("primitives", []):
-                      ai = primitive.get("attributes", {}).get("POSITION")
-                      if ai is not None:
-                          a = accessors[ai]
-                          bounds.append((a.get("min"), a.get("max")))
-                  suffix = f" mesh={mesh_id} position_bounds={bounds}"
-              print("  " * depth + f"{name} t={tr} s={scale}{suffix}")
-              for child in n.get("children", []):
-                  walk(child, depth + 1)
-          for root in roots:
-              walk(root)
+          nodes = doc.get("nodes", [])
+          mesh_nodes = [n for n in nodes if n.get("mesh") is not None]
+          collision_nodes = [
+              n for n in mesh_nodes
+              if any(token in n.get("name", "").lower() for token in (".col", "_col", "bound"))
+          ]
+          if not mesh_nodes or not collision_nodes:
+              raise SystemExit("Phoenix map is missing render or collision geometry")
+          print(f"Phoenix GLB valid: {length:,} bytes; {len(mesh_nodes)} render mesh nodes; {len(collision_nodes)} collision mesh nodes")
           PY
 
       - name: Download Godot 4.8
