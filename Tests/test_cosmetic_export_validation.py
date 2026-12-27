@@ -331,5 +331,32 @@ class CosmeticExportValidationTests(unittest.TestCase):
                 errors = VALIDATOR.validate()
         self.assertTrue(any("source_svg must be" in error for error in errors))
 
+    def test_headwear_parent_status_must_match_directional_export_statuses(self):
+        import copy
+        import json
+        from unittest.mock import patch
+
+        manifest_path = Path(__file__).resolve().parents[1] / "Artwork" / "Exports" / "export-manifest.json"
+        baseline = json.loads(manifest_path.read_text(encoding="utf-8"))
+        cases = [
+            ("parent claims export while all views are pending", "exported_pending_review", "not_exported"),
+            ("parent hides a declared export", "not_exported", "exported_pending_review"),
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            temporary_manifest = Path(directory) / "export-manifest.json"
+            for label, parent_status, view_status in cases:
+                manifest = copy.deepcopy(baseline)
+                manifest["headwear"][0]["status"] = parent_status
+                manifest["headwear"][0]["views"][0]["status"] = view_status
+                if view_status == "exported_pending_review":
+                    # The status consistency assertion is independent of file validation.
+                    manifest["headwear"][0]["views"][0]["file"] = "Artwork/Exports/Headwear/gray-jersey-cap.main.png"
+                temporary_manifest.write_text(json.dumps(manifest), encoding="utf-8")
+                with self.subTest(case=label):
+                    with patch.object(VALIDATOR, "MANIFEST", temporary_manifest):
+                        errors = VALIDATOR.validate()
+                    self.assertTrue(any("status must be" in error for error in errors))
+
+
 if __name__ == "__main__":
     unittest.main()
