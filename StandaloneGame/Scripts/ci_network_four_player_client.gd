@@ -250,7 +250,20 @@ func _run_test() -> void:
 				network_manager.submit_player_position(current, TEST_YAW)
 				await create_timer(0.1).timeout
 			network_manager.submit_player_position(station, TEST_YAW)
-			await create_timer(0.2).timeout
+			# Wait for the server-authoritative position echo before requesting the task.
+			started = Time.get_ticks_msec()
+			while Time.get_ticks_msec() - started < TIMEOUT_MS:
+				await process_frame
+				if network_manager.latest_positions.has(local_peer_id):
+					var echoed: Vector3 = network_manager.latest_positions[local_peer_id]
+					if echoed.distance_to(station) <= 0.05:
+						break
+			if not network_manager.latest_positions.has(local_peer_id) or (network_manager.latest_positions[local_peer_id] as Vector3).distance_to(station) > 0.05:
+				push_error("FOUR PLAYER CLIENT: server did not acknowledge arrival at task station.")
+				network_manager.close_connection()
+				quit(1)
+				return
+			await create_timer(0.15).timeout
 			completed_own_task = false
 			network_manager.complete_task(task_id)
 			started = Time.get_ticks_msec()
