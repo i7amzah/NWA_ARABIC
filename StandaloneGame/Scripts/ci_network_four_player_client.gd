@@ -20,9 +20,13 @@ var assigned_tasks: Array = []
 var public_roster_size := 0
 var synced_positions: Dictionary = {}
 var local_peer_id := 0
+var victory_received := false
 
 func _initialize() -> void:
 	call_deferred("_run_test")
+
+func _on_victory(winner: String, _reason: String) -> void:
+	victory_received = winner == "CREWMATES"
 
 func _on_role(role: int) -> void:
 	assigned_role = role
@@ -72,6 +76,7 @@ func _on_position(peer_id: int, position: Vector3, yaw: float) -> void:
 
 func _run_test() -> void:
 	network_manager = root.get_node("NetworkManager")
+	network_manager.game_finished_received.connect(_on_victory)
 	network_manager.private_role_received.connect(_on_role)
 	network_manager.private_tasks_received.connect(_on_tasks)
 	network_manager.lobby_roster_received.connect(_on_roster)
@@ -233,6 +238,38 @@ func _run_test() -> void:
 		quit(1)
 		return
 	print("FOUR PLAYER CLIENT %d: public task progress synchronized." % local_peer_id)
+	# Finish remaining assigned tasks through the server.
+	if assigned_role == 0:
+		var rules: Node = root.get_node("GameRules")
+		for i in range(1, assigned_tasks.size()):
+			var task_id: String = assigned_tasks[i]
+			var station: Vector3 = rules.get_task_station_position(task_id) + Vector3.UP
+			var current: Vector3 = network_manager.latest_positions[local_peer_id]
+			while current.distance_to(station) > 0.01:
+				current = current.move_toward(station, 0.4)
+				network_manager.submit_player_position(current, TEST_YAW)
+				await create_timer(0.1).timeout
+			network_manager.submit_player_position(station, TEST_YAW)
+			await create_timer(0.2).timeout
+			completed_own_task = false
+			network_manager.complete_task(task_id)
+			started = Time.get_ticks_msec()
+			while not completed_own_task and Time.get_ticks_msec() - started < TIMEOUT_MS:
+				await process_frame
+			if not completed_own_task:
+				push_error("FOUR PLAYER CLIENT: remaining task not acknowledged.")
+				network_manager.close_connection()
+				quit(1)
+				return
+	started = Time.get_ticks_msec()
+	while not victory_received and Time.get_ticks_msec() - started < TIMEOUT_MS:
+		await process_frame
+	if not victory_received:
+		push_error("FOUR PLAYER CLIENT: crew victory not received.")
+		network_manager.close_connection()
+		quit(1)
+		return
+	print("FOUR PLAYER CLIENT %d: crew victory synchronized." % local_peer_id)
 	var selected_disconnect_peer := int(synced_positions.keys().min())
 	if local_peer_id == selected_disconnect_peer:
 		await create_timer(0.5).timeout
