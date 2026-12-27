@@ -180,7 +180,7 @@ jobs:
 
       - name: Export Windows standalone executable
         run: |
-          mkdir -p dist/windows
+          mkdir -p StandaloneGame/dist dist/windows
           ./Godot_v4.8-stable_linux.x86_64 --headless --path StandaloneGame --export-release "Windows Desktop" dist/windows/NWA-IMPOSTOR.exe
           python3 - <<'PY'
           from pathlib import Path
