@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Validate the approved modular NWA cosmetic design catalog.
+
+This validates repository metadata only. It does not claim game API support.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CATALOG = ROOT / "Cosmetics" / "Modular" / "modular-components.json"
+ALLOWED_SLOTS = {"headwear", "face_accessory", "upper_body", "lower_body", "back_accessory"}
+EXPECTED_REFERENCE_IDS = {f"NWA_REF_{index:03d}" for index in range(1, 6)}
+EXPECTED_SET_IDS = {f"NWA_SET_{index:03d}" for index in range(1, 5)}
+
+
+def validate(path: Path = CATALOG) -> list[str]:
+    errors: list[str] = []
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return [f"modular catalog: cannot read valid JSON ({exc})"]
+
+    if not isinstance(data, dict):
+        return ["modular catalog: root must be a JSON object"]
+
+    if data.get("catalog_status") != "design_catalog_only":
+        errors.append("modular catalog: status must remain design_catalog_only")
+
+    target = data.get("target")
+    if not isinstance(target, dict) or target.get("steam_app_id") != 945360 or target.get("steam_build_id") != 26576233:
+        errors.append("modular catalog: target game/build does not match NWA project")
+    elif target.get("independent_slots_verified") is not False:
+        errors.append("modular catalog: independent slot support must remain unverified")
+
+    rules = data.get("rules")
+    if not isinstance(rules, dict):
+        errors.append("modular catalog: rules must be an object")
+    else:
+        if rules.get("independent_selection_required") is not True or rules.get("independent_removal_required") is not True:
+            errors.append("modular catalog: independent selection and removal are required")
+        if rules.get("role_neutral") is not True or rules.get("gold_allowed") is not False:
+            errors.append("modular catalog: role-neutral and no-gold rules must be preserved")
+
+    refs = data.get("approved_references")
+    if not isinstance(refs, list):
+        errors.append("modular catalog: approved_references must be an array")
+        refs = []
+    ref_ids = []
+    for index, ref in enumerate(refs):
+        if not isinstance(ref, dict):
+            errors.append(f"modular catalog: reference {index} must be an object")
+            continue
+        ref_id, rel_path = ref.get("id"), ref.get("path")
+        if not isinstance(ref_id, str) or not ref_id:
+            errors.append(f"modular catalog: reference {index} has no valid ID")
+        else:
+            ref_ids.append(ref_id)
+        if not isinstance(rel_path, str) or not rel_path:
+            errors.append(f"modular catalog: reference {index} has no valid path")
+        else:
+            source = (ROOT / rel_path).resolve()
+            if not source.is_relative_to(ROOT) or not source.is_file():
+                errors.append(f"modular catalog: reference source is missing or unsafe: {rel_path}")
+    if set(ref_ids) != EXPECTED_REFERENCE_IDS or len(ref_ids) != len(EXPECTED_REFERENCE_IDS):
+        errors.append("modular catalog: exactly five unique approved reference IDs are required")
+
+    designs = data.get("designs")
+    if not isinstance(designs, list):
+        errors.append("modular catalog: designs must be an array")
+        designs = []
+    set_ids, component_ids = [], []
+    for index, design in enumerate(designs):
+        if not isinstance(design, dict):
+            errors.append(f"modular catalog: design {index} must be an object")
+            continue
+        design_id = design.get("id")
+        if isinstance(design_id, str) and design_id:
+            set_ids.append(design_id)
+        else:
+            errors.append(f"modular catalog: design {index} has no valid ID")
+        if design.get("status") != "approved_reference_pending_separate_artwork":
+            errors.append(f"modular catalog: {design_id} must remain pending separate artwork")
+        components = design.get("components")
+        if not isinstance(components, list) or not components:
+            errors.append(f"modular catalog: {design_id} must contain components")
+            continue
+        for component in components:
+            if not isinstance(component, dict):
+                errors.append(f"modular catalog: {design_id} contains a malformed component")
+                continue
+            component_id = component.get("id")
+            if isinstance(component_id, str) and component_id:
+                component_ids.append(component_id)
+            else:
+                errors.append(f"modular catalog: {design_id} has a component without an ID")
+            if component.get("slot") not in ALLOWED_SLOTS:
+                errors.append(f"modular catalog: {design_id} has an unsupported/unknown slot label")
+            for field in ("name", "description"):
+                if not isinstance(component.get(field), str) or not component[field].strip():
+                    errors.append(f"modular catalog: {design_id} component {field} must be nonempty")
+    if set(set_ids) != EXPECTED_SET_IDS or len(set_ids) != len(EXPECTED_SET_IDS):
+        errors.append("modular catalog: exactly four unique approved design sets are required")
+    if len(component_ids) != len(set(component_ids)):
+        errors.append("modular catalog: component IDs must be unique")
+
+    gates = data.get("implementation_gate")
+    if not isinstance(gates, list) or not gates:
+        errors.append("modular catalog: implementation_gate must explain pending runtime verification")
+    return errors
+
+
+if __name__ == "__main__":
+    issues = validate()
+    if issues:
+        for issue in issues:
+            print(f"ERROR: {issue}")
+        raise SystemExit(1)
+    print("Approved modular design catalog validated; runtime slot support remains unverified.")
