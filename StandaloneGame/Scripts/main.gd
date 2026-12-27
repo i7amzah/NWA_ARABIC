@@ -7,6 +7,8 @@ var role_label: Label
 var name_input: LineEdit
 var address_input: LineEdit
 var start_round_button: Button
+var meeting_button: Button
+var vote_box: VBoxContainer
 
 func _ready() -> void:
 	_build_interface()
@@ -27,17 +29,17 @@ func _build_interface() -> void:
 	add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(520, 620)
+	panel.custom_minimum_size = Vector2(520, 660)
 	center.add_child(panel)
 
 	var layout := VBoxContainer.new()
-	layout.add_theme_constant_override("separation", 14)
+	layout.add_theme_constant_override("separation", 12)
 	panel.add_child(layout)
 
 	var title := Label.new()
 	title.text = "PHOENIX NWA"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 46)
+	title.add_theme_font_size_override("font_size", 42)
 	title.add_theme_color_override("font_color", Color("#e5e7eb"))
 	layout.add_child(title)
 
@@ -50,7 +52,7 @@ func _build_interface() -> void:
 
 	var map_button := Button.new()
 	map_button.text = "استعراض خريطة Phoenix NWA"
-	map_button.custom_minimum_size = Vector2(0, 48)
+	map_button.custom_minimum_size = Vector2(0, 44)
 	map_button.pressed.connect(_open_map_preview)
 	layout.add_child(map_button)
 
@@ -80,6 +82,17 @@ func _build_interface() -> void:
 	start_round_button.visible = false
 	start_round_button.pressed.connect(_on_start_round_pressed)
 	layout.add_child(start_round_button)
+
+	meeting_button = Button.new()
+	meeting_button.text = "طلب اجتماع"
+	meeting_button.visible = false
+	meeting_button.pressed.connect(_on_call_meeting_pressed)
+	layout.add_child(meeting_button)
+
+	vote_box = VBoxContainer.new()
+	vote_box.visible = false
+	vote_box.add_theme_constant_override("separation", 5)
+	layout.add_child(vote_box)
 
 	phase_label = Label.new()
 	phase_label.text = "الحالة: القائمة الرئيسية"
@@ -118,6 +131,10 @@ func _on_start_round_pressed() -> void:
 	start_round_button.disabled = true
 	NetworkManager.start_round()
 
+func _on_call_meeting_pressed() -> void:
+	meeting_button.disabled = true
+	NetworkManager.call_meeting()
+
 func _set_status(message: String) -> void:
 	if is_instance_valid(status_label):
 		status_label.text = message
@@ -138,13 +155,40 @@ func _show_round_state(phase: int, roster: Dictionary) -> void:
 		GameRules.Phase.MENU: "القائمة الرئيسية",
 		GameRules.Phase.LOBBY: "انتظار اللاعبين",
 		GameRules.Phase.PLAYING: "الجولة جارية",
-		GameRules.Phase.MEETING: "اجتماع",
+		GameRules.Phase.MEETING: "اجتماع — التصويت",
 		GameRules.Phase.ENDED: "انتهت الجولة"
 	}
 	phase_label.text = "الحالة: %s" % labels.get(phase, "غير معروفة")
-	if is_instance_valid(start_round_button):
-		start_round_button.visible = NetworkManager.is_host and phase == GameRules.Phase.LOBBY
-		start_round_button.disabled = roster.size() < 4 or phase != GameRules.Phase.LOBBY
+	start_round_button.visible = NetworkManager.is_host and phase == GameRules.Phase.LOBBY
+	start_round_button.disabled = roster.size() < 4 or phase != GameRules.Phase.LOBBY
+	meeting_button.visible = phase == GameRules.Phase.PLAYING
+	meeting_button.disabled = false
+	vote_box.visible = phase == GameRules.Phase.MEETING
+	for child in vote_box.get_children():
+		child.queue_free()
+	if phase == GameRules.Phase.MEETING:
+		var local_id := multiplayer.get_unique_id()
+		var local_has_voted := false
+		if roster.has(local_id):
+			local_has_voted = bool(roster[local_id].get("has_voted", false))
+		var heading := Label.new()
+		heading.text = "اختر لاعباً للتصويت أو الامتناع:"
+		vote_box.add_child(heading)
+		for peer_id in roster:
+			var player: Dictionary = roster[peer_id]
+			if not bool(player.alive):
+				continue
+			var vote_button := Button.new()
+			vote_button.text = "تصويت لـ %s" % player.name
+			vote_button.disabled = local_has_voted
+			var target_id := int(peer_id)
+			vote_button.pressed.connect(func(): NetworkManager.cast_vote(target_id))
+			vote_box.add_child(vote_button)
+		var abstain_button := Button.new()
+		abstain_button.text = "امتناع عن التصويت"
+		abstain_button.disabled = local_has_voted
+		abstain_button.pressed.connect(func(): NetworkManager.cast_vote(0))
+		vote_box.add_child(abstain_button)
 
 func _show_private_role(role: int) -> void:
 	var role_name := "المحتال" if role == GameRules.Role.IMPOSTOR else "فرد الطاقم"
