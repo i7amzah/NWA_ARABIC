@@ -205,7 +205,7 @@ class ModularCatalogTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             altered_path = Path(directory) / "active-content.svg"
             source = cap_path.read_text(encoding="utf-8")
-            injected = """<path d='M0 0' onload='alert(1)'/><style>@import url(https://example.com/theme.css);</style>"""
+            injected = """<path d='M0 0' onload='alert(1)'/><style>@import url(https://example.com/theme.css); .x{fill:url(https://example.com/paint.svg#p);}</style>"""
             altered_path.write_text(source.replace("</svg>", injected + "\\n</svg>"), encoding="utf-8")
             def parse_with_active_content(path):
                 if Path(path) == cap_path:
