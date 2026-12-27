@@ -105,6 +105,25 @@ def validate(path: Path = CATALOG) -> list[str]:
     if len(component_ids) != len(set(component_ids)):
         errors.append("modular catalog: component IDs must be unique")
 
+    slot_support = data.get("slot_support")
+    if not isinstance(slot_support, dict) or slot_support.get("target_build_runtime_verified") is not False:
+        errors.append("modular catalog: target-build runtime support must remain unverified")
+    else:
+        slots = slot_support.get("slots")
+        expected_slot_states = {
+            "headwear": True,
+            "face_accessory": True,
+            "upper_body": False,
+            "lower_body": False,
+            "back_accessory": False,
+        }
+        if not isinstance(slots, dict):
+            errors.append("modular catalog: slot_support.slots must be an object")
+        else:
+            for slot, expected_exists in expected_slot_states.items():
+                entry = slots.get(slot)
+                if not isinstance(entry, dict) or entry.get("api_category_exists") is not expected_exists:
+                    errors.append(f"modular catalog: incorrect pinned API category evidence for {slot}")
     gates = data.get("implementation_gate")
     if not isinstance(gates, list) or not gates:
         errors.append("modular catalog: implementation_gate must explain pending runtime verification")
