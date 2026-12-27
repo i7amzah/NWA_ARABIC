@@ -12,7 +12,7 @@ import sys
 CAPS = ("gray-jersey-cap", "black-streetwear-cap")
 VIEWS = ("main", "back", "left-main", "left-back", "climb", "floor",
          "left-climb", "left-floor")
-SIGNATURE = b"\\x89PNG\\r\\n\\x1a\\n"
+SIGNATURE = b"\x89PNG\\r\\n\x1a\\n"
 VALID_DEPTHS = {
     0: (1, 2, 4, 8, 16),
     2: (8, 16),
