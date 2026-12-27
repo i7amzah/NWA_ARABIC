@@ -411,6 +411,20 @@ def validate_headwear(manifest: dict, errors: list[str]) -> None:
                 errors.append(f"{hat_id}/{view_name}: SHA-256 checksum mismatch")
     if set(seen_ids) != set(EXPECTED_HEADWEAR) or len(seen_ids) != len(EXPECTED_HEADWEAR):
         errors.append("manifest must contain each of the two agreed headwear IDs exactly once")
+    export_directory = ROOT / "Artwork" / "Exports" / "Headwear"
+    if export_directory.is_dir():
+        planned_paths = {
+            f"Artwork/Exports/Headwear/{stem}.{view_name}.png"
+            for _, _, stem in EXPECTED_HEADWEAR.values()
+            for view_name in EXPECTED_HAT_VIEWS
+        }
+        for candidate in export_directory.glob("*.png"):
+            relative_path = candidate.relative_to(ROOT).as_posix()
+            if relative_path not in planned_paths:
+                errors.append(
+                    f"untracked headwear PNG {relative_path}: add it to the export manifest "
+                    "or remove the stray file"
+                )
 
 
 def validate() -> list[str]:
