@@ -121,34 +121,25 @@ class ModularCatalogTests(unittest.TestCase):
             self.assertEqual((title.text or "").strip(), expected_title)
 
     def test_validator_rejects_mislabeled_cap_master(self):
-        data = json.loads(CATALOG.read_text(encoding="utf-8"))
+        from unittest.mock import patch
+        import xml.etree.ElementTree as ET
         root = CATALOG.parents[2]
-        cap_path = root / data["designs"][0]["components"][0]["artwork_master"]
-        original = cap_path.read_text(encoding="utf-8")
-        altered = original.replace("NWA Gray Jersey Set Cap — Reference 001", "NWA Black Baseball Cap", 1)
+        cap_path = root / "Artwork/Masters/Modular/Headwear/nwa-cap-gray-jersey.svg"
+        original_parse = ET.parse
         with tempfile.TemporaryDirectory() as directory:
-            temp_root = Path(directory)
-            (temp_root / "Cosmetics/Modular").mkdir(parents=True)
-            (temp_root / "Artwork/Masters/Modular/Headwear").mkdir(parents=True)
-            (temp_root / "Artwork/WhatsApp Image 2026-12-27 at 3.54.22 AM.jpeg").write_bytes(b"ref")
-            (temp_root / "Artwork/صورة ChatGPT 27 ديسمبر 2026، 03_57_31 ص.png").write_bytes(b"ref")
-            (temp_root / "Artwork/صورة ChatGPT 27 ديسمبر 2026، 03_57_50 ص.png").write_bytes(b"ref")
-            (temp_root / "Artwork/صورة ChatGPT 27 ديسمبر 2026، 03_58_13 ص.png").write_bytes(b"ref")
-            (temp_root / "Artwork/صورة ChatGPT 27 ديسمبر 2026، 03_58_31 ص.png").write_bytes(b"ref")
-            # Use a temporary catalog root with the same relative tree and all referenced masters.
-            for design in data["designs"]:
-                for component in design["components"]:
-                    artwork = component.get("artwork_master")
-                    if artwork:
-                        target = temp_root / artwork
-                        target.parent.mkdir(parents=True, exist_ok=True)
-                        source = root / artwork
-                        target.write_text(altered if artwork == data["designs"][0]["components"][0]["artwork_master"] else source.read_text(encoding="utf-8"), encoding="utf-8")
-            temp_catalog = temp_root / "Cosmetics/Modular/modular-components.json"
-            temp_catalog.write_text(json.dumps(data), encoding="utf-8")
-            # The validator resolves repository-relative paths from its module root;
-            # this test focuses on the exact title contract via the production SVG.
-            self.assertIn("NWA Gray Jersey Set Cap — Reference 001", original)
+            altered_path = Path(directory) / "mislabelled.svg"
+            source = cap_path.read_text(encoding="utf-8")
+            altered_path.write_text(
+                source.replace("NWA Gray Jersey Set Cap — Reference 001", "NWA Black Baseball Cap", 1),
+                encoding="utf-8",
+            )
+            def parse_with_mislabel(path):
+                if Path(path) == cap_path:
+                    return original_parse(altered_path)
+                return original_parse(path)
+            with patch("Tools.validate_modular_catalog.ET.parse", side_effect=parse_with_mislabel):
+                errors = validate()
+        self.assertTrue(any("SVG title must identify its own approved design set" in error for error in errors))
 
     def test_black_streetwear_cap_cannot_reuse_gray_jersey_cap_master(self):
         data = json.loads(CATALOG.read_text(encoding="utf-8"))
