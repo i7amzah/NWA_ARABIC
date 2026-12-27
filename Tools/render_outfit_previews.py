@@ -39,6 +39,7 @@ def validate_preview_png(path: Path) -> None:
     dimensions = None
     bit_depth = color_type = compression = filter_method = interlace = None
     image_data = bytearray()
+    idat_sequence_ended = False
 
     while offset < len(data):
         if len(data) - offset < 12:
@@ -65,7 +66,11 @@ def validate_preview_png(path: Path) -> None:
         elif chunk_type == b"IHDR":
             raise RuntimeError(f"PNG contains multiple IHDR chunks: {path}")
 
+        if seen_idat and chunk_type not in (b"IDAT", b"IEND"):
+            idat_sequence_ended = True
         if chunk_type == b"IDAT":
+            if idat_sequence_ended:
+                raise RuntimeError(f"PNG IDAT chunks must be consecutive: {path}")
             seen_idat = True
             image_data.extend(chunk_data)
         if chunk_type == b"IEND":
@@ -85,9 +90,13 @@ def validate_preview_png(path: Path) -> None:
 
     width, height = dimensions
     try:
-        decoded = zlib.decompress(bytes(image_data))
+        decompressor = zlib.decompressobj()
+        decoded = decompressor.decompress(bytes(image_data))
+        decoded += decompressor.flush()
     except zlib.error as exc:
         raise RuntimeError(f"Preview PNG image data cannot be decompressed: {path}") from exc
+    if not decompressor.eof or decompressor.unused_data or decompressor.unconsumed_tail:
+        raise RuntimeError(f"Preview PNG image data has an incomplete or trailing zlib stream: {path}")
     expected_size = height * (1 + width * 4)
     if len(decoded) != expected_size:
         raise RuntimeError(f"Preview PNG image data has an unexpected decoded size: {path}")
