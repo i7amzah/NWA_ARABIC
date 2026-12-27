@@ -8,7 +8,7 @@ This review records the five approved artwork references as they appear in the r
 - Gray short-sleeved jersey with NWA/crown branding and diagonal side accents.
 - Dark trousers with cargo pocket detail and gray striping.
 - Gray/black backpack.
-- The isolated cap master is being redrawn from this reference. It is still a design master, not a game export.
+- Separate concept artwork now exists for the face covering, gray jersey, black/gray trousers and backpack. The gray cap has its own isolated vector master. All remain artwork concepts, not game exports.
 
 ## References 002 and 003 — black streetwear set
 - Black cap with NWA wordmark and crown mark.
@@ -16,13 +16,13 @@ This review records the five approved artwork references as they appear in the r
 - Black short-sleeved shirt with NWA/crown branding and pale side accents.
 - Black trousers with stripe and cargo details.
 - Black backpack with restrained gray edging.
-- The two references show the same overall direction; the cap still needs its own reference-specific isolated master. It must not silently reuse the gray-jersey cap master.
+- The two references show the same overall direction. A dedicated black streetwear cap master exists and is distinct from the gray-jersey cap master. A separate black shirt, trousers and backpack concept set is being developed; the face-covering concept remains independent.
 
 ## Reference 004 — light-gray hoodie set
 - Light-gray hoodie with attached hood, drawstrings, front pocket and NWA/crown branding.
 - Light-gray/dark-panel trousers.
 - Light-gray backpack with dark trim.
-- Hood is part of the hoodie garment in the reference, not a separately approved slot.
+- Hood is part of the hoodie garment in the reference, not a separately approved slot. A standalone black hoodie concept now exists, including the attached hood, gray trim, drawstrings and front pocket. A standalone light-gray hoodie concept now exists, including the attached hood, drawstrings and front pocket.
 
 ## Reference 005 — black hoodie set
 - Black hoodie with attached hood, gray trim, drawstrings, front pocket and NWA/crown branding.
@@ -37,3 +37,16 @@ This review records the five approved artwork references as they appear in the r
 - Keep all cosmetics role-neutral. Never make a clothing item indicate a player's role.
 - The source references are preserved; the isolated SVG master is a separate working asset.
 - No art in this review is marked as a runtime export. Target build and in-game rendering remain unverified.
+
+## Current isolated concept files
+
+These are separate visual assets, not a combined outfit and not runtime exports:
+
+- `Artwork/Concepts/Components/nwa-face-covering-concept.svg`
+- `Artwork/Concepts/Components/nwa-gray-jersey-concept.svg`
+- `Artwork/Concepts/Components/nwa-black-gray-trousers-concept.svg`
+- `Artwork/Concepts/Components/nwa-black-gray-backpack-concept.svg`
+- `Artwork/Concepts/Components/nwa-light-gray-hoodie-concept.svg`
+- `Artwork/Concepts/Components/nwa-black-hoodie-concept.svg`
+
+The hoodie includes its attached hood as one garment. The concepts must remain separate/selectable only if a legitimate independent slot is later confirmed for the target build. Until then, do not claim in-game equip/removal support.
