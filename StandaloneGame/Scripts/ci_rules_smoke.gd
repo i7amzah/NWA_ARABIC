@@ -180,11 +180,11 @@ func _run_rules_test() -> void:
 			tie_crew_id = int(peer_id)
 			break
 	var tie_votes := {1: tie_impostor, 2: tie_impostor, 3: tie_crew_id, 4: tie_crew_id}
-		for voter_id in tie_votes:
-			if not rules.cast_vote(int(voter_id), int(tie_votes[voter_id])):
-				push_error("A valid tie-test vote was rejected.")
-				quit(1)
-				return
+	for voter_id in tie_votes:
+		if not rules.cast_vote(int(voter_id), int(tie_votes[voter_id])):
+			push_error("A valid tie-test vote was rejected.")
+			quit(1)
+			return
 	if rules.ejected_player_id != 0 or rules.phase != rules.Phase.PLAYING:
 		push_error("A tied vote incorrectly ejected a player.")
 		quit(1)
