@@ -300,5 +300,27 @@ class ModularCatalogTests(unittest.TestCase):
             self.assertTrue(any("must use its own approved-reference artwork master" in error for error in validate(path)))
 
 
+    def test_gray_jersey_cap_master_uses_gray_palette(self):
+        root = CATALOG.parents[2]
+        cap_path = root / "Artwork/Masters/Modular/Headwear/nwa-cap-gray-jersey.svg"
+        source = cap_path.read_text(encoding="utf-8")
+        self.assertIn('stop-color="#d2d5da"', source)
+        self.assertIn('stop-color="#969ca5"', source)
+        self.assertNotIn('stop-color="#454950"', source)
+
+    def test_gray_cap_front_and_back_slots_are_reversed_in_template(self):
+        root = CATALOG.parents[2]
+        template = (root / "Examples/FungleAPI/NWAHats.cs.template").read_text(encoding="utf-8")
+        gray_config = template.split("private static void ConfigureGrayJerseyCap", 1)[1].split(
+            "private static void ConfigureBlackStreetwearCap", 1
+        )[0]
+        self.assertIn("view.MainImage = RequireSprite(BackImage", gray_config)
+        self.assertIn("view.BackImage = RequireSprite(MainImage", gray_config)
+        self.assertIn("view.LeftMainImage = RequireSprite(LeftBackImage", gray_config)
+        self.assertIn("view.LeftBackImage = RequireSprite(LeftMainImage", gray_config)
+        black_config = template.split("private static void ConfigureBlackStreetwearCap", 1)[1]
+        self.assertIn("view.MainImage = RequireSprite(BlackMainImage", black_config)
+        self.assertIn("view.BackImage = RequireSprite(BlackBackImage", black_config)
+
 if __name__ == "__main__":
     unittest.main()
