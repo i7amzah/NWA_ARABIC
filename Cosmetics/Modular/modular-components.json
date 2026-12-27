@@ -12,7 +12,12 @@
     "independent_selection_required": true,
     "independent_removal_required": true,
     "role_neutral": true,
-    "palette": ["black", "charcoal", "gray", "white"],
+    "palette": [
+      "black",
+      "charcoal",
+      "gray",
+      "white"
+    ],
     "gold_allowed": false,
     "standard_visor_is_not_an_accessory": true,
     "source_references_must_remain_unchanged": true
@@ -48,7 +53,9 @@
     {
       "id": "NWA_SET_001",
       "name": "Gray Jersey",
-      "reference_ids": ["NWA_REF_001"],
+      "reference_ids": [
+        "NWA_REF_001"
+      ],
       "status": "approved_reference_pending_separate_artwork",
       "components": [
         {
@@ -86,7 +93,10 @@
     {
       "id": "NWA_SET_002",
       "name": "Black Streetwear",
-      "reference_ids": ["NWA_REF_002", "NWA_REF_003"],
+      "reference_ids": [
+        "NWA_REF_002",
+        "NWA_REF_003"
+      ],
       "status": "approved_reference_pending_separate_artwork",
       "components": [
         {
@@ -124,7 +134,9 @@
     {
       "id": "NWA_SET_003",
       "name": "Light Gray Hoodie",
-      "reference_ids": ["NWA_REF_004"],
+      "reference_ids": [
+        "NWA_REF_004"
+      ],
       "status": "approved_reference_pending_separate_artwork",
       "components": [
         {
@@ -150,7 +162,9 @@
     {
       "id": "NWA_SET_004",
       "name": "Black Hoodie",
-      "reference_ids": ["NWA_REF_005"],
+      "reference_ids": [
+        "NWA_REF_005"
+      ],
       "status": "approved_reference_pending_separate_artwork",
       "components": [
         {
@@ -175,10 +189,45 @@
     }
   ],
   "implementation_gate": [
-    "This catalog describes design intent only; it does not claim that FungleAPI supports these slots.",
-    "Verify each slot against the exact pinned FungleAPI source and target game build before writing runtime registration code.",
+    "The pinned FungleAPI source exposes CustomHat and CustomVisor categories, but target-build compilation and runtime behavior remain unverified.",
+    "The NWA cap is the only currently evidenced matching independent category; verify its sprite/view-data setup before implementation.",
+    "Do not use CustomVisor for the face covering unless the standard Among Us visor remains visually unchanged.",
+    "The inspected ModCosmetics contract has no independent upper-body, lower-body, or backpack category.",
     "Do not convert individual components into full-body skins to simulate modular selection.",
+    "Research a compatible extension for missing clothing/backpack slots and prove target-build compatibility before using it.",
     "Keep all components available and visually identical for every player role.",
     "Do not mark artwork as exported or game-ready until separate transparent masters, dimensions, alpha, and framework asset requirements are validated."
-  ]
+  ],
+  "slot_support": {
+    "source": "OBit508/FungleAPI commit 95402669e0d7068b195b8e6c882bc39100d7289f",
+    "source_audit_status": "inspected",
+    "target_build_runtime_verified": false,
+    "slots": {
+      "headwear": {
+        "api_category": "CustomHat / ModCosmetics.Hats",
+        "api_category_exists": true,
+        "nwa_fit": "plausible_pending_build_and_sprite_verification"
+      },
+      "face_accessory": {
+        "api_category": "CustomVisor / ModCosmetics.Visors",
+        "api_category_exists": true,
+        "nwa_fit": "not_approved_as_face_covering_because_standard_visor_must_remain_unchanged"
+      },
+      "upper_body": {
+        "api_category": null,
+        "api_category_exists": false,
+        "nwa_fit": "not_supported_by_inspected_modcosmetics_categories"
+      },
+      "lower_body": {
+        "api_category": null,
+        "api_category_exists": false,
+        "nwa_fit": "not_supported_by_inspected_modcosmetics_categories"
+      },
+      "back_accessory": {
+        "api_category": null,
+        "api_category_exists": false,
+        "nwa_fit": "not_supported_by_inspected_modcosmetics_categories"
+      }
+    }
+  }
 }
