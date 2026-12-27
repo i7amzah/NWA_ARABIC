@@ -1,0 +1,32 @@
+name: Standalone Godot Check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "StandaloneGame/**"
+      - ".github/workflows/standalone-godot-check.yml"
+  pull_request:
+    paths:
+      - "StandaloneGame/**"
+      - ".github/workflows/standalone-godot-check.yml"
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download Godot 4.8
+        run: |
+          curl -L --fail --retry 3 \
+            https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip \
+            -o godot.zip
+          unzip -q godot.zip
+          chmod +x Godot_v4.8-stable_linux.x86_64
+
+      - name: Import and parse project
+        run: |
+          ./Godot_v4.8-stable_linux.x86_64 --headless --editor --path StandaloneGame --quit
