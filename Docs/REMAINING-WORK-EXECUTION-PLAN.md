@@ -112,3 +112,5 @@ The documentation update on commit `6293847c0f56939f4a8b67318e141fb58d6842bd` wa
 
 
 The follow-up documentation commit `e08a31d6ed89a2ae5d8c22b523842641141cec0d` was also validated by workflow [52033208317](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52033208317), conclusion **success**. All 16 validation steps passed again. The run produced the `nwa-outfit-presentation-previews` artifact; these are review previews only, not runtime-ready game sprites.
+
+The follow-up validation run [52033462036](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52033462036) on commit `fd0f0a3d165e6219b19f85829d552258e19d0510` completed with **success** on 2026-12-27. All 16 validation steps passed, including the RTL adapter contract, localization/Unicode checks, SVG artwork, presentation-only outfit previews, PNG export-manifest validation, FungleAPI template checks, semantic mapping, RTL fixtures, StringNames evidence, and safe LanguageAdder tests. This is repository validation only; it does not establish game-ready sprites, target-game runtime compatibility, or multiplayer behavior.
