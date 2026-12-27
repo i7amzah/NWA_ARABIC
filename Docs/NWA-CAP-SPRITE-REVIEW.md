@@ -10,6 +10,23 @@ Status: concept studies only. Neither cap is a game-ready export.
 
 The original reference images must remain unchanged. The study sheet is schematic and is not an atlas; do not crop it into sprites. The Gray Jersey Cap master has been recolored to a lighter gray. Requested orientation reversal is recorded for the gray cap only: the former back view is assigned to the front slot and the former front view to the back slot, including the corresponding left-facing pair. In the in-game front-facing pose, the cap's rear opening/adjustment strap must face the viewer and the brim must point away behind the crewmate; in the rear-facing pose, the brim and front NWA crown panel must face away from the viewer. This is a worn-backwards cap, not a mirrored drawing. The black streetwear cap remains unchanged. The gray cap's backwards-worn orientation must be consistent in every state: the four climb/floor sprites must be authored with the cap worn backwards too (they are not fixed by swapping the front/back slots). Do not horizontally mirror the art or reverse the lettering as a shortcut. Compare each proposed view against the approved references before exporting.
 
+## Per-view drawing brief
+
+Treat the eight slots as eight separately authored views/states, not eight crops of one illustration. Keep the cap's silhouette, scale, attachment point, and character-relative placement consistent across the set.
+
+| Slot | Required composition | Gray jersey cap | Black streetwear cap |
+| --- | --- | --- | --- |
+| main | Character facing forward; cap view that belongs in the framework's main slot. | Show the rear opening/adjustment strap toward the viewer; brim points away behind the character. | Normal wear; show the front crown and NWA wordmark. |
+| back | Character facing away; rear-facing cap view. | Show the front crown panel and brim facing away from the viewer; do not mirror the lettering. | Normal wear; show the rear crown/opening as appropriate to the rear view. |
+| left-main | Left-facing counterpart of main, preserving the same wear direction. | Backwards wear remains obvious; keep the strap/opening on the viewer-facing side. | Normal-wear left-facing counterpart; preserve the side emblem and brim direction. |
+| left-back | Left-facing counterpart of back. | Backwards wear remains consistent; show the front crown/brim orientation from this angle. | Normal-wear left-facing rear counterpart. |
+| climb | Climbing pose/state, independently drawn for this state. | Cap must still be worn backwards; preserve strap-forward / brim-back relationship as visible from this state. | Cap remains normally worn; preserve crown and brim attachment. |
+| floor | Lying/fallen pose/state, independently drawn for this state. | Cap must still be worn backwards; do not reuse a standing view. | Cap remains normally worn; draw the correct floor-state perspective. |
+| left-climb | Left-facing climbing counterpart. | Same backwards-wear orientation as climb. | Same normal-wear orientation as climb. |
+| left-floor | Left-facing floor counterpart. | Same backwards-wear orientation as floor. | Same normal-wear orientation as floor. |
+
+For all views, preserve the approved gray/black master design language, NWA lettering direction, side emblem, and curved brim. The gray cap's reversal is a change in how it is worn, not a horizontal flip of the artwork. Keep the cyan visor unobstructed in the final character preview. These briefs describe visual intent only; they do not define unverified canvas dimensions, PPU, offsets, or target-game render behavior.
+
 ## Review checklist for each cap
 
 | Slot | Gray jersey | Black streetwear |
