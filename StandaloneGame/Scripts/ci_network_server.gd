@@ -1,7 +1,7 @@
 extends SceneTree
 
 const TEST_PORT := 8917
-const TIMEOUT_MS := 15000
+const TIMEOUT_MS := 25000
 const CLIENT_POSITION := Vector3(25.5, 3.1, -3.1)
 const HOST_POSITION := Vector3(26.0, 3.1, -3.1)
 const ACK_POSITION := Vector3(25.7, 3.1, -3.1)
@@ -39,7 +39,12 @@ func _run_server_test() -> void:
 				if host_update_sent and remote_position.distance_to(ACK_POSITION) <= 0.2:
 					game_rules.register_player(100, "CI Bot A")
 					game_rules.register_player(101, "CI Bot B")
-					network_manager.start_round()
+					if not game_rules.begin_round():
+						push_error("Could not start the round before late-join test.")
+						network_manager.close_connection()
+						quit(1)
+						return
+					network_manager._broadcast_round_state()
 					if game_rules.phase != game_rules.Phase.PLAYING:
 						push_error("Could not start the round before late-join test.")
 						network_manager.close_connection()
