@@ -9,7 +9,15 @@ var task_prompt_label: Label
 var task_panel: PanelContainer
 var task_title_label: Label
 var task_instruction_label: Label
-var task_check_box: CheckBox
+var puzzle_container: VBoxContainer
+var puzzle_status_label: Label
+var puzzle_solved := false
+var puzzle_sequence: Array[int] = []
+var puzzle_sequence_input: Array[int] = []
+var puzzle_slider: HSlider
+var puzzle_target_value := 0
+var puzzle_switch_states: Array[bool] = []
+var puzzle_switch_buttons: Array[Button] = []
 var task_complete_button: Button
 var active_task_id := ""
 var map_bounds := AABB()
@@ -123,10 +131,14 @@ func _build_interface() -> void:
 	task_instruction_label.add_theme_color_override("font_color", Color("#c5ced8"))
 	task_layout.add_child(task_instruction_label)
 
-	task_check_box = CheckBox.new()
-	task_check_box.text = "أكملت فحص المحطة وتأكدت من المؤشرات"
-	task_check_box.toggled.connect(_on_task_check_toggled)
-	task_layout.add_child(task_check_box)
+	puzzle_container = VBoxContainer.new()
+	puzzle_container.add_theme_constant_override("separation", 8)
+	task_layout.add_child(puzzle_container)
+
+	puzzle_status_label = Label.new()
+	puzzle_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	puzzle_status_label.add_theme_color_override("font_color", Color("#dbeafe"))
+	puzzle_container.add_child(puzzle_status_label)
 
 	task_complete_button = Button.new()
 	task_complete_button.text = "تأكيد إتمام المهمة"
@@ -341,16 +353,154 @@ func _open_task_interface() -> void:
 	active_task_id = pending[0]
 	task_title_label.text = GameRules.get_task_title(active_task_id)
 	task_instruction_label.text = GameRules.get_task_instruction(active_task_id)
-	task_check_box.button_pressed = false
+	_setup_task_minigame(active_task_id)
 	task_complete_button.disabled = true
+	task_complete_button.text = "تأكيد إتمام المهمة"
 	task_panel.visible = true
-	task_prompt_label.text = "المهمة مفتوحة — أكمل الفحص ثم أكد"
+	task_prompt_label.text = "المهمة مفتوحة — أكمل التحدي ثم أكد"
 
-func _on_task_check_toggled(checked: bool) -> void:
-	task_complete_button.disabled = not checked
+func _setup_task_minigame(task_id: String) -> void:
+	for child in puzzle_container.get_children():
+		child.queue_free()
+	puzzle_sequence.clear()
+	puzzle_sequence_input.clear()
+	puzzle_switch_states.clear()
+	puzzle_switch_buttons.clear()
+	puzzle_slider = null
+	puzzle_solved = false
+	puzzle_status_label = Label.new()
+	puzzle_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	puzzle_status_label.add_theme_color_override("font_color", Color("#dbeafe"))
+	puzzle_container.add_child(puzzle_status_label)
+	var task_number := int(task_id.trim_prefix("task_"))
+	match task_number % 3:
+		1:
+			_build_sequence_puzzle(task_number)
+		2:
+			_build_calibration_puzzle(task_number)
+		0:
+			_build_switch_puzzle(task_number)
+
+func _build_sequence_puzzle(task_number: int) -> void:
+	var numbers: Array[int] = [1, 2, 3, 4]
+	if task_number % 2 == 0:
+		numbers.reverse()
+	var shift := task_number % numbers.size()
+	for index in range(shift):
+		numbers.push_back(numbers.pop_front())
+	puzzle_sequence = numbers
+	var target_label := Label.new()
+	target_label.text = "أدخل الترتيب التالي: %s" % "  ←  ".join(numbers.map(func(value): return str(value)))
+	target_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	puzzle_container.add_child(target_label)
+	var button_row := HBoxContainer.new()
+	button_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	puzzle_container.add_child(button_row)
+	for value in [1, 2, 3, 4]:
+		var sequence_button := Button.new()
+		sequence_button.text = str(value)
+		sequence_button.custom_minimum_size = Vector2(54, 48)
+		sequence_button.pressed.connect(_on_sequence_number_pressed.bind(value))
+		button_row.add_child(sequence_button)
+	puzzle_status_label.text = "اضغط الأرقام بالترتيب الصحيح."
+
+func _on_sequence_number_pressed(value: int) -> void:
+	if puzzle_solved:
+		return
+	var expected_index := puzzle_sequence_input.size()
+	if expected_index >= puzzle_sequence.size():
+		return
+	if value != puzzle_sequence[expected_index]:
+		puzzle_sequence_input.clear()
+		puzzle_status_label.text = "الترتيب غير صحيح. أعد المحاولة من البداية."
+		return
+	puzzle_sequence_input.append(value)
+	if puzzle_sequence_input.size() == puzzle_sequence.size():
+		_mark_puzzle_solved("تم إدخال الترتيب بنجاح.")
+	else:
+		puzzle_status_label.text = "صحيح — %d من %d" % [puzzle_sequence_input.size(), puzzle_sequence.size()]
+
+func _build_calibration_puzzle(task_number: int) -> void:
+	puzzle_target_value = ((task_number * 17 + 23) % 81) + 10
+	var target_label := Label.new()
+	target_label.text = "اضبط المؤشر على القيمة %d (السماح ±3)" % puzzle_target_value
+	target_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	puzzle_container.add_child(target_label)
+	puzzle_slider = HSlider.new()
+	puzzle_slider.min_value = 0
+	puzzle_slider.max_value = 100
+	puzzle_slider.step = 1
+	puzzle_slider.value = 50
+	puzzle_slider.custom_minimum_size = Vector2(260, 32)
+	puzzle_container.add_child(puzzle_slider)
+	var value_label := Label.new()
+	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	value_label.text = "القيمة الحالية: 50"
+	puzzle_container.add_child(value_label)
+	puzzle_slider.value_changed.connect(func(value: float): value_label.text = "القيمة الحالية: %d" % int(value))
+	var check_button := Button.new()
+	check_button.text = "فحص المعايرة"
+	check_button.pressed.connect(_check_calibration)
+	puzzle_container.add_child(check_button)
+	puzzle_status_label.text = "حرّك المؤشر حتى تصل إلى القيمة المطلوبة."
+
+func _check_calibration() -> void:
+	if puzzle_slider == null:
+		return
+	if absf(puzzle_slider.value - float(puzzle_target_value)) <= 3.0:
+		_mark_puzzle_solved("المعايرة مستقرة.")
+	else:
+		puzzle_status_label.text = "القراءة خارج النطاق. عدّل المؤشر وحاول مجدداً."
+
+func _build_switch_puzzle(task_number: int) -> void:
+	var target_mask := (task_number * 5 + 3) % 16
+	var target_states: Array[bool] = []
+	for index in range(4):
+		target_states.append((target_mask & (1 << index)) != 0)
+	var target_label := Label.new()
+	var target_text := PackedStringArray()
+	for index in range(4):
+		target_text.append("تشغيل" if target_states[index] else "إيقاف")
+	target_label.text = "اضبط المفاتيح بالترتيب: %s" % "  |  ".join(target_text)
+	target_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	puzzle_container.add_child(target_label)
+	for index in range(4):
+		puzzle_switch_states.append(false)
+		var switch_button := Button.new()
+		switch_button.text = "المفتاح %d: إيقاف" % (index + 1)
+		switch_button.custom_minimum_size = Vector2(0, 40)
+		switch_button.pressed.connect(_toggle_task_switch.bind(index))
+		puzzle_switch_buttons.append(switch_button)
+		puzzle_container.add_child(switch_button)
+	var verify_button := Button.new()
+	verify_button.text = "التحقق من لوحة المفاتيح"
+	verify_button.pressed.connect(_verify_task_switches.bind(target_states))
+	puzzle_container.add_child(verify_button)
+	puzzle_status_label.text = "بدّل المفاتيح حتى تطابق النمط المطلوب."
+
+func _toggle_task_switch(index: int) -> void:
+	if index < 0 or index >= puzzle_switch_states.size() or puzzle_solved:
+		return
+	puzzle_switch_states[index] = not puzzle_switch_states[index]
+	puzzle_switch_buttons[index].text = "المفتاح %d: %s" % [
+		index + 1,
+		"تشغيل" if puzzle_switch_states[index] else "إيقاف"
+	]
+
+func _verify_task_switches(target_states: Array) -> void:
+	for index in range(mini(target_states.size(), puzzle_switch_states.size())):
+		if puzzle_switch_states[index] != bool(target_states[index]):
+			puzzle_status_label.text = "النمط غير مطابق. راجع حالات المفاتيح."
+			return
+	_mark_puzzle_solved("تمت مطابقة لوحة المفاتيح.")
+
+func _mark_puzzle_solved(message: String) -> void:
+	puzzle_solved = true
+	puzzle_status_label.text = message
+	task_complete_button.disabled = false
 
 func _confirm_task_completion() -> void:
-	if active_task_id.is_empty() or not task_check_box.button_pressed:
+	if active_task_id.is_empty() or not puzzle_solved:
 		return
 	if not GameRules.is_player_near_task_station(active_task_id, get_node("LocalPlayer").global_position, TASK_STATION_INTERACTION_RADIUS):
 		task_instruction_label.text = "اقترب من المحطة لإتمام المهمة."
@@ -379,7 +529,7 @@ func _on_task_completion_rejected(reason: String) -> void:
 	if task_panel.visible:
 		task_instruction_label.text = reason
 		task_complete_button.text = "إعادة المحاولة"
-		task_complete_button.disabled = not task_check_box.button_pressed
+		task_complete_button.disabled = not puzzle_solved
 	if is_instance_valid(task_prompt_label):
 		task_prompt_label.text = reason
 
