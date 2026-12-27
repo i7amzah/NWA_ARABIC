@@ -151,7 +151,14 @@
           "height": null,
           "sha256": null
         }
-      ]
+      ],
+      "wear_orientation": {
+        "mode": "worn_backwards",
+        "front_facing_pose": "rear_opening_and_adjustment_strap_face_viewer; brim_points_behind_crewmate",
+        "rear_facing_pose": "front_crown_panel_and_NWA_wordmark_face_away_from_viewer",
+        "left_facing_views": "preserve_backwards_wear_without_horizontal_mirroring_or_reversed_lettering",
+        "climb_and_floor_states": "each_state_must_be_independently_drawn_with_the_cap_worn_backwards"
+      }
     },
     {
       "id": "NWA_HAT_002",
@@ -232,7 +239,11 @@
           "height": null,
           "sha256": null
         }
-      ]
+      ],
+      "wear_orientation": {
+        "mode": "worn_normally",
+        "note": "preserve_the_standard_forward_worn_direction_in_all_eight_views_and_states"
+      }
     }
   ],
   "loader_contract": {
