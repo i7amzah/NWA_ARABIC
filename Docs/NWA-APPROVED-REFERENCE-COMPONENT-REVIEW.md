@@ -61,7 +61,7 @@ These two additional assets are coordinated with the light-gray hoodie reference
 - `Artwork/Concepts/Components/nwa-black-streetwear-backpack-concept.svg`
 - `Artwork/Concepts/Components/nwa-gray-face-covering-concept.svg`
 
-These are independent black streetwear component concepts for references 002–003. They are not runtime exports and do not establish independent clothing slots in the game.
+These are independent black streetwear component concepts for references 002–003. The face covering is gray, as shown in the approved reference. They are not runtime exports and do not establish independent clothing slots in the game.
 
 ## Reference 001 — gray jersey outfit components
 
@@ -77,3 +77,10 @@ These are dedicated artwork concepts for the first gray-jersey reference, distin
 - `Artwork/Concepts/Components/nwa-black-hoodie-backpack-concept.svg`
 
 These are separate black/gray accessory and lower-body concepts coordinated with reference 005. They remain artwork-only and do not imply that the game exposes independent clothing or backpack slots.
+
+## Reference 005 — black hoodie component artwork
+
+- `Artwork/Concepts/Components/nwa-black-hoodie-trousers-concept.svg`
+- `Artwork/Concepts/Components/nwa-black-hoodie-backpack-concept.svg`
+
+These coordinate with the black hoodie and keep the trousers and backpack as separate artwork files. All remain concept-only; runtime export and independent in-game slots are unverified.
