@@ -73,25 +73,37 @@
           "id": "NWA_001_FACE_COVER",
           "slot": "face_accessory",
           "name": "NWA Face Covering",
-          "description": "Black and gray scarf-style face covering."
+          "description": "Black and gray scarf-style face covering.",
+          "artwork_master": null,
+          "artwork_status": "not_created_component_artwork_pending",
+          "runtime_export": null
         },
         {
           "id": "NWA_001_JERSEY",
           "slot": "upper_body",
           "name": "NWA Gray Jersey",
-          "description": "Gray short-sleeved jersey with NWA/crown branding and diagonal side stripes."
+          "description": "Gray short-sleeved jersey with NWA/crown branding and diagonal side stripes.",
+          "artwork_master": null,
+          "artwork_status": "not_created_component_artwork_pending",
+          "runtime_export": null
         },
         {
           "id": "NWA_001_TROUSERS",
           "slot": "lower_body",
           "name": "NWA Trousers",
-          "description": "Black/charcoal trousers with gray diagonal striping and cargo-style details."
+          "description": "Black/charcoal trousers with gray diagonal striping and cargo-style details.",
+          "artwork_master": null,
+          "artwork_status": "not_created_component_artwork_pending",
+          "runtime_export": null
         },
         {
           "id": "NWA_001_BACKPACK",
           "slot": "back_accessory",
           "name": "NWA Gray Backpack",
-          "description": "Gray and black backpack."
+          "description": "Gray and black backpack.",
+          "artwork_master": null,
+          "artwork_status": "not_created_component_artwork_pending",
+          "runtime_export": null
         }
       ]
     },
@@ -117,25 +129,37 @@
           "id": "NWA_002_FACE_COVER",
           "slot": "face_accessory",
           "name": "NWA Black Face Covering",
-          "description": "Black scarf-style face covering."
+          "description": "Black scarf-style face covering.",
+          "artwork_master": null,
+          "artwork_status": "not_created_component_artwork_pending",
+          "runtime_export": null
         },
         {
           "id": "NWA_002_TSHIRT",
           "slot": "upper_body",
           "name": "NWA Black T-shirt",
-          "description": "Black short-sleeved NWA shirt with crown branding and light diagonal/side accents."
+          "description": "Black short-sleeved NWA shirt with crown branding and light diagonal/side accents.",
+          "artwork_master": null,
+          "artwork_status": "not_created_component_artwork_pending",
+          "runtime_export": null
         },
         {
           "id": "NWA_002_TROUSERS",
           "slot": "lower_body",
           "name": "NWA Black Cargo Trousers",
-          "description": "Black trousers with light stripe panels and pocket details."
+          "description": "Black trousers with light stripe panels and pocket details.",
+          "artwork_master": null,
+          "artwork_status": "not_created_component_artwork_pending",
+          "runtime_export": null
         },
         {
           "id": "NWA_002_BACKPACK",
           "slot": "back_accessory",
           "name": "NWA Black Backpack",
-          "description": "Black backpack with restrained gray edging."
+          "description": "Black backpack with restrained gray edging.",
+          "artwork_master": null,
+          "artwork_status": "not_created_component_artwork_pending",
+          "runtime_export": null
         }
       ]
     },
@@ -151,19 +175,28 @@
           "id": "NWA_003_HOODIE",
           "slot": "upper_body",
           "name": "NWA Light Gray Hoodie",
-          "description": "Light-gray hooded sweatshirt with attached hood, front NWA/crown mark, drawstrings, front pocket, and dark panel details. The hood remains part of this garment."
+          "description": "Light-gray hooded sweatshirt with attached hood, front NWA/crown mark, drawstrings, front pocket, and dark panel details. The hood remains part of this garment.",
+          "artwork_master": null,
+          "artwork_status": "not_created_component_artwork_pending",
+          "runtime_export": null
         },
         {
           "id": "NWA_003_TROUSERS",
           "slot": "lower_body",
           "name": "NWA Light Gray Trousers",
-          "description": "Light-gray/charcoal trousers with dark panel lines, pockets, and belt/strap details."
+          "description": "Light-gray/charcoal trousers with dark panel lines, pockets, and belt/strap details.",
+          "artwork_master": null,
+          "artwork_status": "not_created_component_artwork_pending",
+          "runtime_export": null
         },
         {
           "id": "NWA_003_BACKPACK",
           "slot": "back_accessory",
           "name": "NWA Light Gray Backpack",
-          "description": "Light-gray backpack with dark trim and crown emblem."
+          "description": "Light-gray backpack with dark trim and crown emblem.",
+          "artwork_master": null,
+          "artwork_status": "not_created_component_artwork_pending",
+          "runtime_export": null
         }
       ]
     },
@@ -179,19 +212,28 @@
           "id": "NWA_004_HOODIE",
           "slot": "upper_body",
           "name": "NWA Black Hoodie",
-          "description": "Black hooded sweatshirt with attached hood, gray trim, NWA/crown mark, drawstrings, front pocket, and gray panel details. The hood remains part of this garment."
+          "description": "Black hooded sweatshirt with attached hood, gray trim, NWA/crown mark, drawstrings, front pocket, and gray panel details. The hood remains part of this garment.",
+          "artwork_master": null,
+          "artwork_status": "not_created_component_artwork_pending",
+          "runtime_export": null
         },
         {
           "id": "NWA_004_TROUSERS",
           "slot": "lower_body",
           "name": "NWA Black Trousers",
-          "description": "Black trousers with gray panel stripes and pocket details."
+          "description": "Black trousers with gray panel stripes and pocket details.",
+          "artwork_master": null,
+          "artwork_status": "not_created_component_artwork_pending",
+          "runtime_export": null
         },
         {
           "id": "NWA_004_BACKPACK",
           "slot": "back_accessory",
           "name": "NWA Black Backpack",
-          "description": "Black backpack with gray trim and crown emblem."
+          "description": "Black backpack with gray trim and crown emblem.",
+          "artwork_master": null,
+          "artwork_status": "not_created_component_artwork_pending",
+          "runtime_export": null
         }
       ]
     }
@@ -237,5 +279,6 @@
         "nwa_fit": "not_supported_by_inspected_modcosmetics_categories"
       }
     }
-  }
+  },
+  "art_stage_note": "Four full-outfit SVGs and their PNG previews are presentation mockups only. They are not isolated component artwork and are not game exports. Components with null artwork_master still need separate transparent masters."
 }
