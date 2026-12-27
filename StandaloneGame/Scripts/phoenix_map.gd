@@ -368,6 +368,9 @@ func _setup_task_minigame(task_id: String) -> void:
 	puzzle_switch_buttons.clear()
 	puzzle_slider = null
 	puzzle_solved = false
+	if is_instance_valid(task_complete_button):
+		task_complete_button.disabled = true
+		task_complete_button.text = "تأكيد إتمام المهمة"
 	puzzle_status_label = Label.new()
 	puzzle_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	puzzle_status_label.add_theme_color_override("font_color", Color("#dbeafe"))
@@ -390,7 +393,7 @@ func _build_sequence_puzzle(task_number: int) -> void:
 		numbers.push_back(numbers.pop_front())
 	puzzle_sequence = numbers
 	var target_label := Label.new()
-	target_label.text = "أدخل الترتيب التالي: %s" % "  ←  ".join(numbers.map(func(value): return str(value)))
+	target_label.text = "أدخل الترتيب التالي: %s" % "  →  ".join(numbers.map(func(value): return str(value)))
 	target_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	puzzle_container.add_child(target_label)
 	var button_row := HBoxContainer.new()
