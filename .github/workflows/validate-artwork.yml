@@ -6,11 +6,13 @@ on:
     paths:
       - "Artwork/**"
       - "Cosmetics/Outfits/outfits.json"
+      - "Cosmetics/Modular/**"
       - "Cosmetics/Effects/effects.json"
       - "Tools/validate_artwork.py"
       - "Tools/validate_artwork_preview.py"
       - "Tools/render_outfit_previews.py"
       - "Tools/validate_cosmetic_exports.py"
+      - "Tools/validate_modular_catalog.py"
       - "Tests/test_cosmetic_export_validation.py"
       - "Tests/test_master_transparency.py"
       - "Tests/test_artwork_catalog_validation.py"
@@ -18,16 +20,19 @@ on:
       - "Tests/test_artwork_preview_language.py"
       - "Tests/test_outfit_preview_rendering.py"
       - "Tests/test_cosmetic_catalog_language.py"
+      - "Tests/test_modular_catalog.py"
       - ".github/workflows/validate-artwork.yml"
   pull_request:
     paths:
       - "Artwork/**"
       - "Cosmetics/Outfits/outfits.json"
+      - "Cosmetics/Modular/**"
       - "Cosmetics/Effects/effects.json"
       - "Tools/validate_artwork.py"
       - "Tools/validate_artwork_preview.py"
       - "Tools/render_outfit_previews.py"
       - "Tools/validate_cosmetic_exports.py"
+      - "Tools/validate_modular_catalog.py"
       - "Tests/test_cosmetic_export_validation.py"
       - "Tests/test_master_transparency.py"
       - "Tests/test_artwork_catalog_validation.py"
@@ -35,6 +40,7 @@ on:
       - "Tests/test_artwork_preview_language.py"
       - "Tests/test_outfit_preview_rendering.py"
       - "Tests/test_cosmetic_catalog_language.py"
+      - "Tests/test_modular_catalog.py"
       - ".github/workflows/validate-artwork.yml"
   workflow_dispatch:
 
@@ -57,11 +63,17 @@ jobs:
       - name: Validate artwork manifest, SVGs, and role-neutral catalog
         run: python Tools/validate_artwork.py
 
+      - name: Validate approved modular component catalog
+        run: python Tools/validate_modular_catalog.py
+
       - name: Validate all preview gallery image references
         run: python Tools/validate_artwork_preview.py
 
       - name: Validate cosmetic export manifest
         run: python Tools/validate_cosmetic_exports.py
+
+      - name: Test modular catalog safeguards
+        run: python -m unittest discover -s Tests -p "test_modular_catalog.py" -v
 
       - name: Test PNG export validation and manifest safeguards
         run: python -m unittest discover -s Tests -p "test_cosmetic_export_validation.py" -v
