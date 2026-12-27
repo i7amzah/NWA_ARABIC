@@ -99,7 +99,7 @@ func _load_phoenix_map() -> void:
 	var spawn_position := _find_ground_spawn()
 	local_player_id = multiplayer.get_unique_id() if multiplayer.multiplayer_peer else 1
 	var local_player := CharacterBody3D.new()
-	local_player.name = "Player_%d" % local_player_id
+	local_player.name = "LocalPlayer"
 	local_player.set_script(PLAYER_SCRIPT)
 	add_child(local_player)
 	local_player.global_position = spawn_position
