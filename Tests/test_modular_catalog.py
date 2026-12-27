@@ -34,6 +34,14 @@ class ModularCatalogTests(unittest.TestCase):
             path.write_text(json.dumps(data), encoding="utf-8")
             self.assertTrue(any("must remain unverified" in error for error in validate(path)))
 
+    def test_rejects_invented_upper_body_api_support(self):
+        data = json.loads(CATALOG.read_text(encoding="utf-8"))
+        data["slot_support"]["slots"]["upper_body"]["api_category_exists"] = True
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "catalog.json"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            self.assertTrue(any("upper_body" in error for error in validate(path)))
+
 
 if __name__ == "__main__":
     unittest.main()
