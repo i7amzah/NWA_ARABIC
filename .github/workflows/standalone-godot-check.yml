@@ -126,6 +126,48 @@ jobs:
             exit 1
           fi
 
+      - name: Smoke test four-player ENet role and task synchronization
+        timeout-minutes: 2
+        run: |
+          set +e
+          SERVER_LOG="$(mktemp)"
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path StandaloneGame --script res://Scripts/ci_network_four_player_server.gd >"$SERVER_LOG" 2>&1 &
+          SERVER_PID=$!
+          cleanup_four_player() {
+            for pid in "${CLIENT_PIDS[@]}"; do
+              kill "$pid" 2>/dev/null || true
+            done
+            if kill -0 "$SERVER_PID" 2>/dev/null; then
+              kill "$SERVER_PID" 2>/dev/null || true
+            fi
+          }
+          CLIENT_PIDS=()
+          trap cleanup_four_player EXIT
+          sleep 2
+          for player in 1 2 3; do
+            CLIENT_LOG="$(mktemp)"
+            ./Godot_v4.8-stable_linux.x86_64 --headless --path StandaloneGame --script res://Scripts/ci_network_four_player_client.gd >"$CLIENT_LOG" 2>&1 &
+            CLIENT_PIDS+=("$!")
+            CLIENT_LOGS+=("$CLIENT_LOG")
+            sleep 0.4
+          done
+          CLIENT_STATUS=0
+          for pid in "${CLIENT_PIDS[@]}"; do
+            wait "$pid"
+            RESULT=$?
+            if [ "$RESULT" -ne 0 ]; then CLIENT_STATUS=1; fi
+          done
+          SERVER_STATUS=0
+          wait "$SERVER_PID"
+          SERVER_STATUS=$?
+          echo "=== Four-player client logs ==="
+          for log in "${CLIENT_LOGS[@]}"; do cat "$log"; done
+          echo "=== Four-player server log ==="
+          cat "$SERVER_LOG"
+          if [ "$CLIENT_STATUS" -ne 0 ] || [ "$SERVER_STATUS" -ne 0 ]; then
+            exit 1
+          fi
+
       - name: Package standalone project with Phoenix map
         run: |
           test -s StandaloneGame/Assets/phoenix-map.glb
