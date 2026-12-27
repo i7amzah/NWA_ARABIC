@@ -19,6 +19,7 @@ func _ready() -> void:
 	NetworkManager.private_role_received.connect(_show_private_role)
 	NetworkManager.private_tasks_received.connect(_show_private_tasks)
 	GameRules.round_message.connect(_set_status)
+	GameRules.game_finished.connect(_show_game_finished)
 
 func _build_interface() -> void:
 	var background := ColorRect.new()
@@ -168,34 +169,44 @@ func _show_round_state(phase: int, roster: Dictionary) -> void:
 	phase_label.text = "الحالة: %s" % labels.get(phase, "غير معروفة")
 	start_round_button.visible = NetworkManager.is_host and phase == GameRules.Phase.LOBBY
 	start_round_button.disabled = roster.size() < 4 or phase != GameRules.Phase.LOBBY
-	meeting_button.visible = phase == GameRules.Phase.PLAYING
-	meeting_button.disabled = false
+	var local_id := multiplayer.get_unique_id()
+	var local_is_alive := roster.has(local_id) and bool(roster[local_id].get("alive", false))
+	meeting_button.visible = phase == GameRules.Phase.PLAYING and local_is_alive
+	meeting_button.disabled = not local_is_alive
 	vote_box.visible = phase == GameRules.Phase.MEETING
 	for child in vote_box.get_children():
 		child.queue_free()
 	if phase == GameRules.Phase.MEETING:
-		var local_id := multiplayer.get_unique_id()
 		var local_has_voted := false
 		if roster.has(local_id):
 			local_has_voted = bool(roster[local_id].get("has_voted", false))
 		var heading := Label.new()
-		heading.text = "اختر لاعباً للتصويت أو الامتناع:"
+		heading.text = "اختر لاعباً للتصويت أو الامتناع:" if local_is_alive else "أنت خارج الجولة — يمكنك متابعة الاجتماع."
 		vote_box.add_child(heading)
-		for peer_id in roster:
-			var player: Dictionary = roster[peer_id]
-			if not bool(player.alive):
-				continue
-			var vote_button := Button.new()
-			vote_button.text = "تصويت لـ %s" % player.name
-			vote_button.disabled = local_has_voted
-			var target_id := int(peer_id)
-			vote_button.pressed.connect(func(): NetworkManager.cast_vote(target_id))
-			vote_box.add_child(vote_button)
-		var abstain_button := Button.new()
-		abstain_button.text = "امتناع عن التصويت"
-		abstain_button.disabled = local_has_voted
-		abstain_button.pressed.connect(func(): NetworkManager.cast_vote(0))
-		vote_box.add_child(abstain_button)
+		if local_is_alive:
+			for peer_id in roster:
+				var player: Dictionary = roster[peer_id]
+				if not bool(player.alive):
+					continue
+				var vote_button := Button.new()
+				vote_button.text = "تصويت لـ %s" % player.name
+				vote_button.disabled = local_has_voted
+				var target_id := int(peer_id)
+				vote_button.pressed.connect(func(): NetworkManager.cast_vote(target_id))
+				vote_box.add_child(vote_button)
+			var abstain_button := Button.new()
+			abstain_button.text = "امتناع عن التصويت"
+			abstain_button.disabled = local_has_voted
+			abstain_button.pressed.connect(func(): NetworkManager.cast_vote(0))
+			vote_box.add_child(abstain_button)
+
+func _show_game_finished(winner: String, reason: String) -> void:
+	var winner_name := "الطاقم" if winner == "CREWMATES" else "المحتالون"
+	if is_instance_valid(status_label):
+		status_label.text = "انتهت الجولة — فاز %s. %s" % [winner_name, reason]
+	if is_instance_valid(meeting_button):
+		meeting_button.visible = false
+		meeting_button.disabled = true
 
 func _show_private_role(role: int) -> void:
 	var role_name := "المحتال" if role == GameRules.Role.IMPOSTOR else "فرد الطاقم"
