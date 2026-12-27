@@ -178,10 +178,28 @@ func _show_round_state(phase: int, roster: Dictionary) -> void:
 		child.queue_free()
 	if phase == GameRules.Phase.MEETING:
 		var local_has_voted := false
+		var alive_count := 0
+		var voted_count := 0
 		if roster.has(local_id):
 			local_has_voted = bool(roster[local_id].get("has_voted", false))
+		for peer_id in roster:
+			var meeting_player: Dictionary = roster[peer_id]
+			if bool(meeting_player.get("alive", false)):
+				alive_count += 1
+				if bool(meeting_player.get("has_voted", false)):
+					voted_count += 1
+		var progress := Label.new()
+		progress.text = "تقدم التصويت: %d / %d لاعب" % [voted_count, alive_count]
+		progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		progress.add_theme_color_override("font_color", Color("#cbd5e1"))
+		vote_box.add_child(progress)
 		var heading := Label.new()
-		heading.text = "اختر لاعباً للتصويت أو الامتناع:" if local_is_alive else "أنت خارج الجولة — يمكنك متابعة الاجتماع."
+		if not local_is_alive:
+			heading.text = "أنت خارج الجولة — يمكنك متابعة الاجتماع."
+		elif local_has_voted:
+			heading.text = "تم تسجيل صوتك. بانتظار بقية اللاعبين."
+		else:
+			heading.text = "اختر لاعباً للتصويت أو الامتناع:"
 		vote_box.add_child(heading)
 		if local_is_alive:
 			for peer_id in roster:
