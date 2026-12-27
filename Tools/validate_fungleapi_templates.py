@@ -12,6 +12,7 @@ AUDIT = ROOT / "Docs/FUNGLEAPI-CUSTOM-SKIN-IMPLEMENTATION-AUDIT.md"
 SKIN_PLAN = ROOT / "Docs/NWA-SKIN-ASSET-IMPLEMENTATION-PLAN.md"
 FIELD_REVIEW = ROOT / "Docs/SKINVIEWDATA-FIELD-REVIEW.md"
 REFERENCE_AUDIT = ROOT / "Docs/FUNGLEAPI-CUSTOM-SKIN-REFERENCE-AUDIT.md"
+CONTRACT = ROOT / "Docs/FUNGLEAPI-CUSTOM-SKIN-CONTRACT.md"
 
 OUTFITS = (
     "BlackEdition",
@@ -34,7 +35,7 @@ def require(condition: bool, message: str) -> None:
 
 
 def main() -> int:
-    for path in (PLUGIN, COSMETICS, GUIDE, AUDIT, SKIN_PLAN, FIELD_REVIEW, REFERENCE_AUDIT):
+    for path in (PLUGIN, COSMETICS, GUIDE, AUDIT, SKIN_PLAN, FIELD_REVIEW, REFERENCE_AUDIT, CONTRACT):
         require(path.is_file(), f"Missing required template file: {path.relative_to(ROOT)}")
 
     plugin = PLUGIN.read_text(encoding="utf-8")
@@ -44,6 +45,7 @@ def main() -> int:
     skin_plan = SKIN_PLAN.read_text(encoding="utf-8")
     field_review = FIELD_REVIEW.read_text(encoding="utf-8")
     reference_audit = REFERENCE_AUDIT.read_text(encoding="utf-8")
+    contract = CONTRACT.read_text(encoding="utf-8")
 
     for token in (
         "[BepInPlugin(",
@@ -167,6 +169,21 @@ def main() -> int:
                 f"Reference audit missing bounded ecosystem-example evidence: {token}")
     require("Arabic in-game integration: not implemented" in guide,
             "Template guide must preserve the Arabic integration warning.")
+
+    require("Callback and preview behavior" in contract,
+            "Custom skin contract must document the separate skin and preview callbacks.")
+    for token in (
+        "Action<SkinViewData>",
+        "Action<PreviewViewData>",
+        "SetPreview(viewData.IdleFrame)",
+        "PreviewSprite",
+        "Compile-probe field coverage",
+        "SkinViewData.IdleAnim",
+        "SkinViewData.RunAnim",
+        "not establish that the package is byte-for-byte the official target Steam depot",
+    ):
+        require(token in contract,
+                f"Custom skin contract missing callback/compile-probe evidence: {token}")
 
     print("FungleAPI template checks passed (static checks only; no C# compilation performed).")
     return 0
