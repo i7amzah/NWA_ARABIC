@@ -77,7 +77,8 @@ Therefore:
 
 ## Acceptance checklist
 
-- [x] All five approved reference images are present and visually inspected.
+- [x] All five approved reference image files are present.
+- [ ] Visually inspect each source image against its component descriptions before final artwork approval.
 - [x] Each reference has been catalogued without altering the uploaded source file.
 - [ ] Verify each source image visually against its component descriptions before final artwork approval.
 - [x] First standalone NWA cap vector master created at `Artwork/Masters/Modular/Headwear/nwa-cap-gray-jersey.svg` (pending user visual approval and reference-match review).
@@ -91,7 +92,7 @@ Therefore:
 
 ## Next implementation gates
 
-1. Compile-probe the dedicated `CustomHat` category against the pinned FungleAPI source; then verify it against target-build references and establish a correct hat sprite/view-data setup.
+1. [x] Compile-probe the dedicated `CustomHat` category against the pinned FungleAPI source. Next: verify target-build references and establish a correct hat sprite/view-data setup.
 2. Research a compatible extension for independent upper-body, lower-body, and backpack slots without turning them into full-body skins.
 3. Decide whether the face covering can be represented without replacing or obscuring the standard visor.
 4. Prepare separate transparent source masters for the approved components and variants, keeping all uploaded references unchanged.
