@@ -419,7 +419,7 @@ class CosmeticExportValidationTests(unittest.TestCase):
             ("ConfigureBlackStreetwearCap", "Black", "black-streetwear-cap"),
         ):
             match = re.search(
-                rf"private static void {method_name}\\(HatViewData view\\)\\s*\\{{(.*?)\\n        \\}}",
+                rf"private static void {method_name}\(HatViewData view\)\s*\{{(.*?)\n        \}}",
                 template,
                 re.DOTALL,
             )
@@ -428,19 +428,19 @@ class CosmeticExportValidationTests(unittest.TestCase):
             for slot, view_name in expected_slots:
                 source = f"{variable_prefix}{slot}"
                 assignment = (
-                    rf"view\\.{slot}\\s*=\\s*RequireSprite\\({source}, "
-                    rf"nameof\\(view\\.{slot}\\)\\);"
+                    rf"view\.{slot}\s*=\s*RequireSprite\({source}, "
+                    rf"nameof\(view\.{slot}\)\);"
                 )
                 self.assertRegex(body, assignment, f"{method_name} must map {slot}")
 
                 resource = f"NWAArabic.Assets.Hats.{file_prefix}.{view_name}.png"
                 declaration = (
-                    rf"LateSprite {source}\\s*=\\s*"
-                    rf'new LateSprite\\("{re.escape(resource)}", PixelsPerUnitToConfirm\\);'
+                    rf"LateSprite {source}\s*=\s*"
+                    rf'new LateSprite\("{re.escape(resource)}", PixelsPerUnitToConfirm\);'
                 )
                 self.assertRegex(template, declaration, f"{source} must load its matching {view_name} file")
 
-        resource_names = re.findall(r'new LateSprite\\("([^"]+)"', template)
+        resource_names = re.findall(r'new LateSprite\("([^"]+)"', template)
         self.assertEqual(len(resource_names), 16)
         self.assertEqual(len(resource_names), len(set(resource_names)))
 
