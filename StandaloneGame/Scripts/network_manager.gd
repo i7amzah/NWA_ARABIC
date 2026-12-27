@@ -5,6 +5,11 @@ signal lobby_roster_received(roster: Dictionary)
 signal round_state_received(phase: int, roster: Dictionary)
 signal private_role_received(role: int)
 signal private_tasks_received(tasks: Array)
+signal player_position_received(peer_id: int, position: Vector3, yaw: float)
+
+var latest_roster: Dictionary = {}
+var latest_positions: Dictionary = {}
+var last_position_times: Dictionary = {}
 
 const DEFAULT_PORT := 8910
 const MAX_PLAYERS := 15
@@ -90,6 +95,43 @@ func complete_task(task_id: String) -> void:
 		_complete_task_on_server(1, task_id)
 	else:
 		request_complete_task.rpc_id(1, task_id)
+
+func get_latest_roster() -> Dictionary:
+	return latest_roster.duplicate(true)
+
+func submit_player_position(position: Vector3, yaw: float) -> void:
+	if not multiplayer.multiplayer_peer:
+		return
+	if multiplayer.is_server():
+		_accept_player_position(1, position, yaw)
+	else:
+		request_player_position.rpc_id(1, position, yaw)
+
+func _accept_player_position(player_id: int, position: Vector3, yaw: float) -> void:
+	if not multiplayer.is_server() or not GameRules.players.has(player_id):
+		return
+	var now := Time.get_ticks_msec() / 1000.0
+	if latest_positions.has(player_id):
+		var previous: Vector3 = latest_positions[player_id]
+		var elapsed := maxf(0.05, now - float(last_position_times.get(player_id, now)))
+		var allowed_distance := 5.5 * elapsed + 0.85
+		if previous.distance_to(position) > allowed_distance:
+			return
+	latest_positions[player_id] = position
+	last_position_times[player_id] = now
+	player_position_received.emit(player_id, position, yaw)
+	receive_player_position.rpc(player_id, position, yaw)
+
+@rpc("any_peer", "unreliable_ordered")
+func request_player_position(position: Vector3, yaw: float) -> void:
+	if not multiplayer.is_server():
+		return
+	_accept_player_position(multiplayer.get_remote_sender_id(), position, yaw)
+
+@rpc("authority", "unreliable_ordered")
+func receive_player_position(player_id: int, position: Vector3, yaw: float) -> void:
+	latest_positions[player_id] = position
+	player_position_received.emit(player_id, position, yaw)
 
 func _complete_task_on_server(player_id: int, task_id: String) -> void:
 	if not multiplayer.is_server():
@@ -181,6 +223,7 @@ func _broadcast_round_state() -> void:
 
 @rpc("authority", "call_local", "reliable")
 func receive_roster(roster: Dictionary) -> void:
+	latest_roster = roster.duplicate(true)
 	lobby_roster_received.emit(roster)
 
 @rpc("authority", "call_local", "reliable")
