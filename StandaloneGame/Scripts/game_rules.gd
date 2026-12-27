@@ -71,20 +71,36 @@ func register_player(peer_id: int, player_name: String) -> void:
 func remove_player(peer_id: int) -> void:
 	if not players.has(peer_id):
 		return
+	var departing: Dictionary = players[peer_id]
 	if phase == Phase.MEETING:
-		var departing_vote := int(players[peer_id].get("vote", -1))
+		var departing_vote := int(departing.get("vote", -1))
 		if departing_vote != -1:
-			var remaining_votes := int(meeting_votes.get(departing_vote, 0)) - 1
-			if remaining_votes <= 0:
-				meeting_votes.erase(departing_vote)
-			else:
-				meeting_votes[departing_vote] = remaining_votes
+			_remove_meeting_vote(departing_vote)
+		# Votes for a disconnected candidate must not resolve against a missing player.
+		for other_id in players:
+			if int(other_id) == peer_id:
+				continue
+			var other: Dictionary = players[other_id]
+			if int(other.get("vote", -1)) == peer_id:
+				_remove_meeting_vote(peer_id)
+				other.vote = -1
+				players[other_id] = other
+	if phase == Phase.PLAYING or phase == Phase.MEETING:
+		total_tasks -= int(departing.get("tasks_total", 0))
+		completed_tasks -= int(departing.get("tasks_done", 0))
 	players.erase(peer_id)
 	roster_changed.emit(get_public_roster())
 	if phase == Phase.MEETING and _all_alive_players_voted():
 		_resolve_vote()
 	if phase == Phase.PLAYING or phase == Phase.MEETING:
 		_check_victory()
+
+func _remove_meeting_vote(target_id: int) -> void:
+	var remaining := int(meeting_votes.get(target_id, 0)) - 1
+	if remaining <= 0:
+		meeting_votes.erase(target_id)
+	else:
+		meeting_votes[target_id] = remaining
 
 func get_public_roster() -> Dictionary:
 	var result: Dictionary = {}
