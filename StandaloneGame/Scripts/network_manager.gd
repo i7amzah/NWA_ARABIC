@@ -11,6 +11,7 @@ signal task_completion_rejected(reason: String)
 
 var latest_roster: Dictionary = {}
 var latest_positions: Dictionary = {}
+var latest_yaws: Dictionary = {}
 var last_position_times: Dictionary = {}
 var local_private_tasks: Array = []
 var local_completed_task_ids: Array[String] = []
@@ -75,6 +76,7 @@ func close_connection() -> void:
 	is_host = false
 	latest_roster.clear()
 	latest_positions.clear()
+	latest_yaws.clear()
 	last_position_times.clear()
 	local_private_tasks.clear()
 	local_completed_task_ids.clear()
@@ -138,6 +140,7 @@ func _accept_player_position(player_id: int, position: Vector3, yaw: float) -> v
 	if not position.is_finite() or not is_finite(yaw):
 		return
 	latest_positions[player_id] = position
+	latest_yaws[player_id] = yaw
 	last_position_times[player_id] = now
 	player_position_received.emit(player_id, position, yaw)
 	receive_player_position.rpc(player_id, position, yaw)
@@ -201,13 +204,14 @@ func _on_peer_connected(peer_id: int) -> void:
 		return
 	for existing_id in latest_positions:
 		var existing_position: Vector3 = latest_positions[existing_id]
-		receive_player_position.rpc_id(peer_id, int(existing_id), existing_position, 0.0)
+		receive_player_position.rpc_id(peer_id, int(existing_id), existing_position, float(latest_yaws.get(existing_id, 0.0)))
 	_broadcast_round_state()
 
 func _on_peer_disconnected(peer_id: int) -> void:
 	if multiplayer.is_server():
 		GameRules.remove_player(peer_id)
 		latest_positions.erase(peer_id)
+		latest_yaws.erase(peer_id)
 		last_position_times.erase(peer_id)
 		_broadcast_round_state()
 
