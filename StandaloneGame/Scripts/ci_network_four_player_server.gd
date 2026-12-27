@@ -90,6 +90,43 @@ func _run_test() -> void:
 			quit(1)
 			return
 	print("FOUR PLAYER SERVER: client positions and yaw verified.")
+	network_manager.call_meeting()
+	started = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - started < TIMEOUT_MS:
+		await process_frame
+		var remote_votes := 0
+		for player_id in game_rules.players:
+			if int(player_id) != 1 and int(game_rules.players[player_id].vote) == 0:
+				remote_votes += 1
+		if remote_votes == 3:
+			break
+	if game_rules.phase != game_rules.Phase.MEETING:
+		push_error("FOUR PLAYER SERVER: meeting did not remain active while clients voted.")
+		network_manager.close_connection()
+		quit(1)
+		return
+	var client_vote_count := 0
+	for player_id in game_rules.players:
+		if int(player_id) != 1 and int(game_rules.players[player_id].vote) == 0:
+			client_vote_count += 1
+	if client_vote_count != 3:
+		push_error("FOUR PLAYER SERVER: did not receive abstain votes from all clients.")
+		network_manager.close_connection()
+		quit(1)
+		return
+	network_manager.cast_vote(0)
+	if game_rules.phase != game_rules.Phase.PLAYING or game_rules.ejected_player_id != 0:
+		push_error("FOUR PLAYER SERVER: unanimous abstain did not resume play without ejection.")
+		network_manager.close_connection()
+		quit(1)
+		return
+	for player_id in game_rules.players:
+		if int(game_rules.players[player_id].vote) != 0:
+			push_error("FOUR PLAYER SERVER: final meeting vote state was inconsistent.")
+			network_manager.close_connection()
+			quit(1)
+			return
+	print("FOUR PLAYER SERVER: meeting and unanimous abstain synchronized.")
 	started = Time.get_ticks_msec()
 	while Time.get_ticks_msec() - started < TIMEOUT_MS:
 		await process_frame
