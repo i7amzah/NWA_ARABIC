@@ -104,3 +104,8 @@ When Arabic localization is explicitly resumed, add a separate release gate for 
 ## 6. Evidence boundary
 
 The repository can automate source validation, mapping consistency, export metadata checks, compile probes, and unit tests. It cannot truthfully mark in-game rendering, target-build compatibility, or multiplayer behavior as passed without target-build runtime evidence. Do not distribute game binaries or proprietary Innersloth assets as part of this project.
+
+
+## Latest validation confirmation (2026-12-27)
+
+The documentation update on commit `6293847c0f56939f4a8b67318e141fb58d6842bd` was validated by workflow [52032456924](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52032456924), which completed with **success**. All 16 validation steps completed successfully, including the RTL adapter contract compile/tests, localization and Unicode validation, SVG validation, presentation-only outfit preview rendering/upload, cosmetic export-manifest validation, FungleAPI starter-template checks, semantic mapping checks, RTL fixture coverage, StringNames evidence-template checks, and safe LanguageAdder generator tests. This confirms repository automation only; it does not establish target-game runtime compatibility or game-ready assets.
