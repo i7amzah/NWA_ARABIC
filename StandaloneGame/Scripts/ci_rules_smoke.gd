@@ -14,6 +14,10 @@ func _run_rules_test() -> void:
 
 	var mapped_stations: Dictionary = {}
 	for task_id in rules.TASK_IDS:
+		if rules.get_task_title(task_id).is_empty() or rules.get_task_instruction(task_id).is_empty():
+			push_error("Task %s is missing its title or instruction." % task_id)
+			quit(1)
+			return
 		var station_id: String = rules.get_task_station_id(task_id)
 		if station_id.is_empty():
 			push_error("Task %s is not assigned to a Phoenix station." % task_id)
