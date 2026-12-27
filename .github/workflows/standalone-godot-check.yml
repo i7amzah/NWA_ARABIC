@@ -66,8 +66,8 @@ jobs:
 
       - name: Download and install Godot export templates
         run: |
-          curl -L --fail --retry 3 \\
-            https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz \\
+          curl -L --fail --retry 3 \
+            https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz \
             -o godot_export_templates.tpz
           mkdir -p "$HOME/.local/share/godot/export_templates/4.8.stable"
           unzip -q godot_export_templates.tpz -d godot_export_templates
