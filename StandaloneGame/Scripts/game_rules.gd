@@ -55,7 +55,7 @@ func get_public_roster() -> Dictionary:
 	var result: Dictionary = {}
 	for peer_id in players:
 		var p: Dictionary = players[peer_id]
-		result[peer_id] = {"name": p.name, "alive": p.alive}
+		result[peer_id] = {"name": p.name, "alive": p.alive, "has_voted": p.vote != -1}
 	return result
 
 func begin_round(impostor_count: int = 1, tasks_per_player: int = 5) -> bool:
