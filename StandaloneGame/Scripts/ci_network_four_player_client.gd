@@ -2,13 +2,18 @@ extends SceneTree
 
 const TEST_PORT := 8918
 const TIMEOUT_MS := 18000
+const SPAWN_CENTER := Vector3(25.37299, 3.1, -3.142944)
 var network_manager: Node
 var received_role := false
 var received_tasks := false
 var received_playing_state := false
+var received_position := false
+var received_three_player_roster := false
 var assigned_role := -1
 var assigned_tasks: Array = []
 var public_roster_size := 0
+var synced_positions: Dictionary = {}
+var local_peer_id := 0
 
 func _initialize() -> void:
 	call_deferred("_run_test")
@@ -23,11 +28,20 @@ func _on_tasks(tasks: Array) -> void:
 
 func _on_roster(roster: Dictionary) -> void:
 	public_roster_size = roster.size()
+	if roster.size() == 3:
+		received_three_player_roster = true
 
 func _on_round_state(phase: int, roster: Dictionary) -> void:
 	if phase == 2 and roster.size() == 4:
 		received_playing_state = true
 		public_roster_size = roster.size()
+	if roster.size() == 3:
+		received_three_player_roster = true
+
+func _on_position(peer_id: int, position: Vector3, yaw: float) -> void:
+	synced_positions[peer_id] = {"position": position, "yaw": yaw}
+	if peer_id == local_peer_id:
+		received_position = true
 
 func _run_test() -> void:
 	network_manager = root.get_node("NetworkManager")
@@ -35,6 +49,7 @@ func _run_test() -> void:
 	network_manager.private_tasks_received.connect(_on_tasks)
 	network_manager.lobby_roster_received.connect(_on_roster)
 	network_manager.round_state_received.connect(_on_round_state)
+	network_manager.player_position_received.connect(_on_position)
 	var player_name := "CI Player %d" % (OS.get_process_id() % 10000)
 	var error: Error = network_manager.join_game("127.0.0.1", player_name, TEST_PORT)
 	if error != OK:
@@ -45,31 +60,68 @@ func _run_test() -> void:
 	while Time.get_ticks_msec() - started < TIMEOUT_MS:
 		await process_frame
 		if received_role and received_tasks and received_playing_state:
-			if public_roster_size != 4:
-				push_error("FOUR PLAYER CLIENT: public roster did not contain four players.")
-				network_manager.close_connection()
-				quit(1)
-				return
-			if assigned_role == 0 and assigned_tasks.size() != 5:
-				push_error("FOUR PLAYER CLIENT: crew role did not receive five tasks.")
-				network_manager.close_connection()
-				quit(1)
-				return
-			if assigned_role == 1 and not assigned_tasks.is_empty():
-				push_error("FOUR PLAYER CLIENT: impostor received crew tasks.")
-				network_manager.close_connection()
-				quit(1)
-				return
-			if assigned_role < 0 or assigned_role > 1:
-				push_error("FOUR PLAYER CLIENT: invalid private role.")
-				network_manager.close_connection()
-				quit(1)
-				return
-			print("FOUR PLAYER CLIENT PASSED: private role, task list, and four-player roster received.")
-			await create_timer(1.0).timeout
-			network_manager.close_connection()
-			quit(0)
-			return
-	push_error("FOUR PLAYER CLIENT: timed out waiting for private role, tasks, and round state.")
+			break
+	if not (received_role and received_tasks and received_playing_state):
+		push_error("FOUR PLAYER CLIENT: timed out waiting for role, tasks, and four-player round state.")
+		network_manager.close_connection()
+		quit(1)
+		return
+	if public_roster_size != 4:
+		push_error("FOUR PLAYER CLIENT: public roster did not contain four players.")
+		network_manager.close_connection()
+		quit(1)
+		return
+	if assigned_role == 0 and assigned_tasks.size() != 5:
+		push_error("FOUR PLAYER CLIENT: crew role did not receive five tasks.")
+		network_manager.close_connection()
+		quit(1)
+		return
+	if assigned_role == 1 and not assigned_tasks.is_empty():
+		push_error("FOUR PLAYER CLIENT: impostor received crew tasks.")
+		network_manager.close_connection()
+		quit(1)
+		return
+	if assigned_role < 0 or assigned_role > 1:
+		push_error("FOUR PLAYER CLIENT: invalid private role.")
+		network_manager.close_connection()
+		quit(1)
+		return
+	local_peer_id = network_manager.multiplayer.get_unique_id()
+	var test_position := SPAWN_CENTER + Vector3(float(local_peer_id) * 0.1, 0.0, 0.0)
+	var test_yaw := float(local_peer_id) * 0.1
+	network_manager.submit_player_position(test_position, test_yaw)
+	started = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - started < TIMEOUT_MS:
+		await process_frame
+		if received_position:
+			break
+	if not received_position:
+		push_error("FOUR PLAYER CLIENT: did not receive server echo of local position.")
+		network_manager.close_connection()
+		quit(1)
+		return
+	var own_state: Dictionary = synced_positions[local_peer_id]
+	if (own_state.position as Vector3).distance_to(test_position) > 0.02 or absf(float(own_state.yaw) - test_yaw) > 0.02:
+		push_error("FOUR PLAYER CLIENT: echoed position or yaw did not match.")
+		network_manager.close_connection()
+		quit(1)
+		return
+	print("FOUR PLAYER CLIENT %d: role, tasks, position, and yaw sync verified." % local_peer_id)
+	if local_peer_id == 4:
+		await create_timer(0.7).timeout
+		network_manager.close_connection()
+		quit(0)
+		return
+	started = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - started < TIMEOUT_MS:
+		await process_frame
+		if received_three_player_roster:
+			break
+	if not received_three_player_roster:
+		push_error("FOUR PLAYER CLIENT: did not receive roster update after peer disconnect.")
+		network_manager.close_connection()
+		quit(1)
+		return
+	print("FOUR PLAYER CLIENT %d PASSED: observed roster update after peer disconnect." % local_peer_id)
 	network_manager.close_connection()
-	quit(1)
+	quit(0)
