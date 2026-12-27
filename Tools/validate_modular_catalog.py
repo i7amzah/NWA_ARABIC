@@ -18,6 +18,19 @@ EXPECTED_COMPONENT_MASTERS = {
     "NWA_001_CAP": "Artwork/Masters/Modular/Headwear/nwa-cap-gray-jersey.svg",
     "NWA_002_CAP": "Artwork/Masters/Modular/Headwear/nwa-cap-black-streetwear.svg",
 }
+EXPECTED_CONCEPT_ART = {
+    "NWA_001_FACE_COVER": "Artwork/Concepts/Components/nwa-face-covering-concept.svg",
+    "NWA_001_JERSEY": "Artwork/Concepts/Components/nwa-gray-jersey-concept.svg",
+    "NWA_001_TROUSERS": "Artwork/Concepts/Components/nwa-gray-jersey-trousers-concept.svg",
+    "NWA_001_BACKPACK": "Artwork/Concepts/Components/nwa-gray-jersey-backpack-concept.svg",
+    "NWA_002_TSHIRT": "Artwork/Concepts/Components/nwa-black-streetwear-shirt-concept.svg",
+    "NWA_002_TROUSERS": "Artwork/Concepts/Components/nwa-black-streetwear-trousers-concept.svg",
+    "NWA_002_BACKPACK": "Artwork/Concepts/Components/nwa-black-streetwear-backpack-concept.svg",
+    "NWA_003_HOODIE": "Artwork/Concepts/Components/nwa-light-gray-hoodie-concept.svg",
+    "NWA_003_TROUSERS": "Artwork/Concepts/Components/nwa-light-gray-hoodie-trousers-concept.svg",
+    "NWA_003_BACKPACK": "Artwork/Concepts/Components/nwa-light-gray-hoodie-backpack-concept.svg",
+    "NWA_004_HOODIE": "Artwork/Concepts/Components/nwa-black-hoodie-concept.svg",
+}
 
 
 def validate(path: Path = CATALOG) -> list[str]:
@@ -106,7 +119,14 @@ def validate(path: Path = CATALOG) -> list[str]:
                 if not isinstance(component.get(field), str) or not component[field].strip():
                     errors.append(f"modular catalog: {design_id} component {field} must be nonempty")
             artwork_master = component.get("artwork_master")
-            if component_id not in {"NWA_001_CAP", "NWA_002_CAP"}:
+            if component_id in EXPECTED_CONCEPT_ART:
+                if artwork_master != EXPECTED_CONCEPT_ART[component_id]:
+                    errors.append(f"modular catalog: {component_id} must reference its dedicated isolated concept artwork")
+                if component.get("artwork_status") != "isolated_vector_concept_created_not_runtime_export":
+                    errors.append(f"modular catalog: {component_id} must remain marked as concept-only artwork")
+                if component.get("runtime_export") is not None:
+                    errors.append(f"modular catalog: {component_id} must not claim a runtime export")
+            elif component_id not in EXPECTED_COMPONENT_MASTERS:
                 if artwork_master is not None:
                     errors.append(f"modular catalog: {component_id} must not point to a whole-outfit or unreviewed component master")
                 if component.get("artwork_status") != "not_created_component_artwork_pending":
