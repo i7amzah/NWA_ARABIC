@@ -11,6 +11,8 @@ var received_playing_state := false
 var received_position := false
 var received_three_player_roster := false
 var received_meeting_state := false
+var received_task_progress := false
+var completed_own_task := false
 var resumed_after_meeting := false
 var assigned_role := -1
 var assigned_tasks: Array = []
@@ -31,6 +33,11 @@ func _on_tasks(tasks: Array) -> void:
 
 func _on_roster(roster: Dictionary) -> void:
 	public_roster_size = roster.size()
+	var done := 0
+	for player_id in roster:
+		done += int(roster[player_id].get("tasks_done", 0))
+	if done >= 3:
+		received_task_progress = true
 	if roster.size() == 3:
 		received_three_player_roster = true
 
@@ -51,6 +58,9 @@ func _all_players_voted(roster: Dictionary) -> bool:
 			return false
 	return true
 
+func _on_task_completed(_task_id: String) -> void:
+	completed_own_task = true
+
 func _on_position(peer_id: int, position: Vector3, yaw: float) -> void:
 	synced_positions[peer_id] = {"position": position, "yaw": yaw}
 	if peer_id == local_peer_id:
@@ -63,6 +73,7 @@ func _run_test() -> void:
 	network_manager.lobby_roster_received.connect(_on_roster)
 	network_manager.round_state_received.connect(_on_round_state)
 	network_manager.player_position_received.connect(_on_position)
+	network_manager.task_completion_received.connect(_on_task_completed)
 	var player_name := "CI Player %d" % (OS.get_process_id() % 10000)
 	var error: Error = network_manager.join_game("127.0.0.1", player_name, TEST_PORT)
 	if error != OK:
@@ -153,6 +164,40 @@ func _run_test() -> void:
 		quit(1)
 		return
 	print("FOUR PLAYER CLIENT %d: meeting and abstain vote synchronized." % local_peer_id)
+	if assigned_role == 0:
+		var rules: Node = root.get_node("GameRules")
+		var task_id: String = assigned_tasks[0]
+		var station: Vector3 = rules.get_task_station_position(task_id) + Vector3.UP
+		var current := TEST_POSITION
+		# Move at a valid speed before requesting completion at the station.
+		while current.distance_to(station) > 0.01:
+			current = current.move_toward(station, 0.4)
+			network_manager.submit_player_position(current, TEST_YAW)
+			await create_timer(0.1).timeout
+		network_manager.submit_player_position(station, TEST_YAW)
+		await create_timer(0.2).timeout
+		network_manager.complete_task(task_id)
+		started = Time.get_ticks_msec()
+		while Time.get_ticks_msec() - started < TIMEOUT_MS:
+			await process_frame
+			if completed_own_task:
+				break
+		if not completed_own_task:
+			push_error("FOUR PLAYER CLIENT: task completion was not acknowledged.")
+			network_manager.close_connection()
+			quit(1)
+			return
+	started = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - started < TIMEOUT_MS:
+		await process_frame
+		if received_task_progress:
+			break
+	if not received_task_progress:
+		push_error("FOUR PLAYER CLIENT: public task progress did not reach three.")
+		network_manager.close_connection()
+		quit(1)
+		return
+	print("FOUR PLAYER CLIENT %d: public task progress synchronized." % local_peer_id)
 	var selected_disconnect_peer := int(synced_positions.keys().min())
 	if local_peer_id == selected_disconnect_peer:
 		await create_timer(0.5).timeout
