@@ -31,6 +31,9 @@ func _run_smoke_test() -> void:
 		quit(1)
 		return
 
+	print("PHOENIX_MAP_BOUNDS: ", map_root.get("map_bounds"))
+	print("PHOENIX_PLAYER_SPAWN: ", player.global_position)
+
 	var collision_bodies := map_root.find_children("MapCollision_*", "StaticBody3D", true, false)
 	if collision_bodies.is_empty():
 		push_error("Phoenix map did not create any collision bodies.")
