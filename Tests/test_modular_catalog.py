@@ -64,6 +64,33 @@ class ModularCatalogTests(unittest.TestCase):
             path.write_text(json.dumps(data), encoding="utf-8")
             self.assertTrue(any("artwork master is missing" in error for error in validate(path)))
 
+    def test_rejects_whole_outfit_master_as_individual_component_art(self):
+        data = json.loads(CATALOG.read_text(encoding="utf-8"))
+        component = data["designs"][0]["components"][1]
+        component["artwork_master"] = "Artwork/Masters/Outfits/black-edition.svg"
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "catalog.json"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            self.assertTrue(any("must not point to a whole-outfit" in error for error in validate(path)))
+
+    def test_requires_explicit_pending_status_for_uncreated_component_art(self):
+        data = json.loads(CATALOG.read_text(encoding="utf-8"))
+        component = data["designs"][0]["components"][1]
+        component["artwork_status"] = "ready"
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "catalog.json"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            self.assertTrue(any("must remain explicitly pending individual artwork" in error for error in validate(path)))
+
+    def test_rejects_runtime_export_claim_for_uncreated_component_art(self):
+        data = json.loads(CATALOG.read_text(encoding="utf-8"))
+        component = data["designs"][0]["components"][1]
+        component["runtime_export"] = "Artwork/Exports/fake.png"
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "catalog.json"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            self.assertTrue(any("must not claim a runtime export" in error for error in validate(path)))
+
 
 if __name__ == "__main__":
     unittest.main()
