@@ -376,6 +376,22 @@ class CosmeticExportValidationTests(unittest.TestCase):
                     self.assertTrue(any("status must be" in error for error in errors))
 
 
+    def test_headwear_template_resource_names_match_manifest_views(self):
+        import json
+        import re
+
+        root = Path(__file__).resolve().parents[1]
+        manifest = json.loads((root / "Artwork" / "Exports" / "export-manifest.json").read_text(encoding="utf-8"))
+        template = (root / "Examples" / "FungleAPI" / "NWAHats.cs.template").read_text(encoding="utf-8")
+        expected_resources = {
+            f"NWAArabic.Assets.Hats.{Path(view['planned_export_path']).name}"
+            for hat in manifest["headwear"]
+            for view in hat["views"]
+        }
+        declared_resources = set(re.findall(r'"(NWAArabic\\.Assets\\.Hats\\.[^"]+)"', template))
+        self.assertEqual(len(expected_resources), 16)
+        self.assertEqual(declared_resources, expected_resources)
+
     def test_headwear_review_document_matches_manifest_export_names(self):
         import json
 
