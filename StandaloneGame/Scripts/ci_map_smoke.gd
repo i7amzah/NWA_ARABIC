@@ -73,6 +73,24 @@ func _run_smoke_test() -> void:
 				if not sample_hit.is_empty():
 					print("PHOENIX_SHELL_SAMPLE: ", sample_hit.position, " | collider=", sample_hit.collider.name)
 
+		var station_candidates := [
+			{"name": "central", "point": Vector2(25.37, -3.14)},
+			{"name": "bar", "point": Vector2(29.20, 13.73)},
+			{"name": "garage", "point": Vector2(-6.88, 11.27)},
+			{"name": "toilet", "point": Vector2(-1.65, -0.24)},
+			{"name": "ladder", "point": Vector2(-20.88, 2.61)}
+		]
+		for candidate in station_candidates:
+			var point: Vector2 = candidate.point
+			var candidate_origin := Vector3(point.x, top, point.y)
+			var candidate_ray := PhysicsRayQueryParameters3D.create(candidate_origin, Vector3(point.x, bottom, point.y))
+			candidate_ray.collision_mask = 1
+			var candidate_hit := state.intersect_ray(candidate_ray)
+			if candidate_hit.is_empty():
+				print("PHOENIX_STATION_FLOOR: ", candidate.name, " | no floor hit")
+			else:
+				print("PHOENIX_STATION_FLOOR: ", candidate.name, " | position=", candidate_hit.position, " | collider=", candidate_hit.collider.name)
+
 	var collision_bodies := map_root.find_children("MapCollision_*", "StaticBody3D", true, false)
 	if collision_bodies.is_empty():
 		push_error("Phoenix map did not create any collision bodies.")
