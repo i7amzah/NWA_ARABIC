@@ -51,7 +51,7 @@ func _run_smoke_test() -> void:
 		push_error("Player did not settle above a Phoenix collision surface.")
 		quit(1)
 		return
-	var floor_gap := player.global_position.y - spawn_hit.position.y
+	var floor_gap: float = player.global_position.y - spawn_hit.position.y
 	print("PHOENIX_PLAYER_FLOOR_GAP: ", floor_gap)
 	if absf(floor_gap - 0.025) > 0.35:
 		push_error("Player spawn height is not stable above the playable floor.")
