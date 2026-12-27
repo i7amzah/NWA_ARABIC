@@ -1,0 +1,22 @@
+; NWA Standalone - independent Godot project
+; Original implementation; no Among Us proprietary game files required.
+config_version=5
+
+[application]
+config/name="NWA Standalone"
+run/main_scene="res://Scenes/Main.tscn"
+
+[autoload]
+GameRules="*res://Scripts/game_rules.gd"
+NetworkManager="*res://Scripts/network_manager.gd"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
