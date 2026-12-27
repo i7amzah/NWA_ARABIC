@@ -33,9 +33,23 @@ Pinned source references:
 - License: https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/LICENSE
 - Project: https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/FungleAPI.csproj
 
+## 2A. GitHub release artifact identity
+
+The public GitHub release endpoint for `v0.3.6-3` identifies an attached `FungleAPI.dll` asset with:
+
+- Release tag: `v0.3.6-3`
+- Tag commit: `12f965ddc155cc22b8ac7332311b2a17f3e80bed`
+- Asset size: `559104` bytes
+- GitHub-reported SHA-256: `e8d82ec8fa2e03bf696928a905a31e317c5d73babb735071b67bdbc9b616b83d`
+- Release page: `https://github.com/OBit508/FungleAPI/releases/tag/v0.3.6-3`
+
+The tag commit's project file also targets .NET 6 and references `AmongUs.GameLibs.Steam 2026.9.29`, `BepInEx.Unity.IL2CPP 6.0.0-be.735`, and `BepInEx.IL2CPP.MSBuild 2.1.0-rc.1`. Its `LICENSE` file is GPL-3.0, matching the license found at the later pinned source commit.
+
+The release tag commit (`12f965...`) and the later source-audit commit (`954026...`) are distinct revisions. Do not describe the release DLL as a byte-for-byte build of the later source snapshot without a reproducible build comparison. The GitHub asset digest is an identity check for the published asset, not a compatibility certificate.
+
 ## 3. Unresolved provenance
 
-The NuGet listing's project URL names `Whmstve/FungleAPI`, while the reviewed source repository is `OBit508/FungleAPI`. The linked repository could not be inspected through the available GitHub repository endpoint during this review. No verified evidence currently establishes that the NuGet package was built from the pinned OBit508 source, that both repositories share the same licensing grant, or that the package's listed MIT metadata applies to the reviewed GPL-3.0 source.
+The NuGet listing's project URL names `Whmstve/FungleAPI`, while the reviewed source and GitHub release are published under `OBit508/FungleAPI`. The NuGet-linked repository returned HTTP 404 from the public GitHub repository endpoint during this review. No verified evidence currently establishes that NuGet package `1.0.1.7` was built from the OBit508 source or release artifact, or that its listed MIT metadata applies to the GPL-3.0 project. The separately published OBit508 GitHub release has its own identifiable DLL digest and GPL-3.0 source tag; that does not resolve the NuGet package's separate provenance.
 
 The version number `1.0.1.7` is not treated as a source commit or compatibility identifier.
 
