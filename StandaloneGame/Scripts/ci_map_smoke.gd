@@ -37,6 +37,18 @@ func _run_smoke_test() -> void:
 	print("PHOENIX_MAP_BOUNDS: ", map_root.get("map_bounds"))
 	print("PHOENIX_PLAYER_SPAWN: ", player.global_position)
 
+	await physics_frame
+	var spawn_space := player.get_world_3d().direct_space_state
+	var spawn_ray := PhysicsRayQueryParameters3D.create(
+		player.global_position + Vector3.UP * 5.0,
+		player.global_position - Vector3.UP * 5.0
+	)
+	spawn_ray.collision_mask = 1
+	if spawn_space.intersect_ray(spawn_ray).is_empty():
+		push_error("Player spawn is not above a Phoenix collision surface.")
+		quit(1)
+		return
+
 	var shell_bounds := AABB()
 	for node in map_root.find_children("*", "MeshInstance3D", true, false):
 		var mesh_node := node as MeshInstance3D
