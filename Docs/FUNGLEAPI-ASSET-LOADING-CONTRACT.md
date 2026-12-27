@@ -94,3 +94,16 @@ Consequences for NWA:
 `CosmeticManager.Add()` reads each category property repeatedly: it checks for null, then reads the property again for `AllHats.AddRange`, and again for `AllCosmetics.AddRange`. Therefore, the NWA `Hats` getter must return the same cached array and same `CustomHat` instances each time. Do not allocate a new array in the getter.
 
 The new compile-only source contract covers the constructor, `Hats` category, three hat flags, and all eight `HatViewData` image assignments plus `MatchPlayerColor`. It does not instantiate the game, load sprites, or prove Build ID 26576233 compatibility.
+
+
+### Exact sprite-construction behavior from pinned source
+
+The pinned `Assets/AssetLoader.cs` implementation of `LoadSprite()` confirms three concrete details:
+
+1. It reads the embedded resource stream from the supplied assembly and calls `Texture2D.LoadImage()` on its bytes.
+2. It creates the sprite with a full-texture rectangle and a fixed normalized pivot of `(0.5, 0.5)`.
+3. It passes the caller-supplied `PixelsPerUnit` value directly to `Sprite.Create()`.
+
+Therefore, the pinned helper does not expose a per-sprite pivot parameter: all sprites created through this helper are centered. The PPU is configurable, but the correct NWA value is still unknown and must not be guessed. The helper also does not resize or crop the image; it uses the loaded texture's full width and height. This is direct evidence about the pinned FungleAPI helper, not proof that its behavior matches the target game's exact build or that a particular source-image dimension is correct.
+
+`LateAsset<T>.Asset` returns the default value while `Helpers.GameIsRunning` is false, and otherwise loads once on first access. The NWA template therefore treats a null sprite as a hard failure rather than allowing an invalid preview or view-data registration to proceed. The exact queue-drain timing remains subject to the lifecycle evidence in the existing late-asset timing notes.
