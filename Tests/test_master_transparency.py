@@ -72,7 +72,7 @@ class MasterTransparencyTests(unittest.TestCase):
         for name in sorted(EXPECTED_EFFECT_MASTERS):
             with self.subTest(master=name):
                 source = (EFFECT_MASTERS / name).read_text(encoding="utf-8")
-                self.assertNotRegex(source, r"<text\\b")
+                self.assertNotRegex(source, r"<text\b")
 
 
 if __name__ == "__main__":
