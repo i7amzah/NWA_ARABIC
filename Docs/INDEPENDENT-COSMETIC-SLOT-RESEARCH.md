@@ -50,3 +50,32 @@ A direct inspection of the pinned FungleAPI source confirms the following `Custo
 - `BlocksVisors`, `NoBounce`, and `InFront` are exposed as `CustomHat` behavior flags.
 
 This narrows the next verification task to the actual `HatViewData` member definitions and the target-build sprite conventions. The pinned FungleAPI repository does not define `HatViewData` itself; it comes from the game assemblies. Therefore, no texture field names, pivots, offsets, pixels-per-unit values, or exact sprite dimensions are asserted here. The existing 300×375 SVG remains only a layout candidate, not a verified runtime texture.
+
+
+## Steam GameLibs metadata probe (27 December 2026)
+
+The GitHub Actions package-only probe completed successfully (run [52036542611](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52036542611)). It restored the pinned `AmongUs.GameLibs.Steam` package version `2026.9.29`, built the metadata inspector, and inspected 121 assemblies. This is a package metadata result only; the workflow explicitly does not test game runtime compatibility, and the package version has not been proven to correspond exactly to Steam Build ID `26576233`.
+
+### Confirmed hat view-data members in the inspected package
+
+The metadata output identifies `HatViewData` in `Assembly-CSharp.dll` with these public properties (all image properties are `UnityEngine.Sprite`):
+
+- `MainImage`
+- `BackImage`
+- `LeftMainImage`
+- `LeftBackImage`
+- `ClimbImage`
+- `FloorImage`
+- `LeftClimbImage`
+- `LeftFloorImage`
+- `MatchPlayerColor` (`Boolean`)
+
+It also identifies `HatData` properties `EmptyId`, `ViewDataRef`, `InFront`, `NoBounce`, `BlocksVisors`, `StoreName`, `RelatedSkin`, and `IsEmpty`. These names provide a real metadata contract for the next code probe; they do not reveal sprite pivot, pixels-per-unit, texture import settings, sprite dimensions, or exact positioning values.
+
+### Localization metadata note
+
+The inspected `SupportedLangs` enum lists English, Latam, Brazilian, Portuguese, Korean, Russian, Dutch, Filipino, French, German, Italian, Japanese, Spanish, SChinese, TChinese, and Irish. It does not list Arabic. `TranslationController` exposes `Languages`, `SetLanguage(SupportedLangs)`, and `TryParseLanguage(String, SupportedLangs&)`. Therefore, Arabic UI support cannot be assumed to be a built-in language enum value; any Arabic translation approach needs a separately verified custom localization path.
+
+### Next verification boundary
+
+Use these discovered member names to add compile-time member checks against the restored package, then investigate sprite creation/import conventions from trustworthy 2D Among Us examples. Do not choose final canvas dimensions, pivots, offsets, or PPU from community convention alone. Runtime and exact target Build ID validation remain pending.
