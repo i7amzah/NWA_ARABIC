@@ -100,7 +100,7 @@ Do not infer or fill in any of the following from this external implementation:
 - Texture dimensions, padding, pivot, pixels-per-unit, or animation layout.
 - Multiplayer visibility or compatibility with Build ID `26576233`.
 
-Keep `Examples/FUNGLEAPI/NWACosmetics.cs.template` blocked by its existing compile-time `#error` until the FungleAPI-specific registration and asset contract is verified against the target build.
+Keep `Examples/FungleAPI/NWACosmetics.cs.template` blocked by its existing compile-time `#error` until the FungleAPI-specific registration and asset contract is verified against the target build.
 
 ## 5. Next evidence required
 
