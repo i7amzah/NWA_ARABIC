@@ -20,7 +20,7 @@ Accordingly, this document records the requested visual direction without adding
 | Desert Eagle | `Artwork/Weapons/nwa-desert-eagle.jpg` |
 | FAL | `Artwork/Weapons/nwa-fal.jpg` |
 
-## Requested visual/audio direction
+## Asset registration\n\nThe four source images are now indexed in `Artwork/asset-manifest.json` under `weapon_artwork`. Their status is `artwork_reference_only`; `runtime_asset` remains `null`. This is an inventory change only and does not add weapons, kill hooks, animations, or audio to the game.\n\n## Requested visual/audio direction
 
 These are concept briefs only. Do not create realistic weapon-use instructions or copy real-world weapon recordings.
 
