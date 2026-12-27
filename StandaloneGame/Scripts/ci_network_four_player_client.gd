@@ -112,6 +112,22 @@ func _run_test() -> void:
 	started = Time.get_ticks_msec()
 	while Time.get_ticks_msec() - started < TIMEOUT_MS:
 		await process_frame
+		if synced_positions.size() >= 3:
+			break
+	if synced_positions.size() < 3:
+		push_error("FOUR PLAYER CLIENT: did not receive positions from all three clients.")
+		network_manager.close_connection()
+		quit(1)
+		return
+	var selected_disconnect_peer := int(synced_positions.keys().min())
+	if local_peer_id == selected_disconnect_peer:
+		await create_timer(0.5).timeout
+		network_manager.close_connection()
+		quit(0)
+		return
+	started = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - started < TIMEOUT_MS:
+		await process_frame
 		if received_three_player_roster:
 			break
 	if not received_three_player_roster:
