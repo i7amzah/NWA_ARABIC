@@ -26,9 +26,15 @@ const TASK_STATION_INTERACTION_DISTANCE := 4.5
 
 var peer: ENetMultiplayerPeer
 var is_host := false
+var pending_player_name := "Player"
 
 func _ready() -> void:
 	GameRules.phase_changed.connect(_on_server_phase_changed)
+	multiplayer.peer_connected.connect(_on_peer_connected)
+	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	multiplayer.connected_to_server.connect(_on_connected_to_server)
+	multiplayer.connection_failed.connect(_on_connection_failed)
+	multiplayer.server_disconnected.connect(_on_server_disconnected)
 
 func host_game(player_name: String, port: int = DEFAULT_PORT) -> Error:
 	close_connection()
@@ -41,10 +47,6 @@ func host_game(player_name: String, port: int = DEFAULT_PORT) -> Error:
 	is_host = true
 	GameRules.reset_lobby()
 	GameRules.register_player(1, player_name)
-	if not multiplayer.peer_connected.is_connected(_on_peer_connected):
-		multiplayer.peer_connected.connect(_on_peer_connected)
-	if not multiplayer.peer_disconnected.is_connected(_on_peer_disconnected):
-		multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	_broadcast_round_state()
 	connection_status.emit("الغرفة جاهزة. المنفذ: %d" % port)
 	return OK
@@ -62,10 +64,7 @@ func join_game(address: String, player_name: String, port: int = DEFAULT_PORT) -
 		return error
 	multiplayer.multiplayer_peer = peer
 	is_host = false
-	if not multiplayer.connected_to_server.is_connected(_on_connected_to_server):
-		multiplayer.connected_to_server.connect(_on_connected_to_server.bind(player_name))
-	if not multiplayer.connection_failed.is_connected(_on_connection_failed):
-		multiplayer.connection_failed.connect(_on_connection_failed)
+	pending_player_name = player_name.strip_edges().substr(0, 16)
 	connection_status.emit("جارٍ الاتصال بالغرفة...")
 	return OK
 
@@ -217,12 +216,18 @@ func _on_peer_disconnected(peer_id: int) -> void:
 		last_position_times.erase(peer_id)
 		_broadcast_round_state()
 
-func _on_connected_to_server(player_name: String) -> void:
-	connection_status.emit("تم الاتصال بالمضيف.")
-	request_join.rpc_id(1, player_name)
+func _on_connected_to_server() -> void:
+	connection_status.emit("تم الاتصال بالمضيف. جارٍ التحقق من إمكانية الانضمام...")
+	request_join.rpc_id(1, pending_player_name)
 
 func _on_connection_failed() -> void:
-	connection_status.emit("فشل الاتصال بالغرفة.")
+	close_connection()
+	connection_status.emit("فشل الاتصال بالغرفة. تحقق من العنوان والمنفذ وحاول مجدداً.")
+
+func _on_server_disconnected() -> void:
+	close_connection()
+	connection_status.emit("انقطع اتصال المضيف. عادت اللعبة إلى شاشة الاتصال.")
+
 
 func _on_server_phase_changed(_phase: int) -> void:
 	if multiplayer.is_server():
@@ -230,11 +235,30 @@ func _on_server_phase_changed(_phase: int) -> void:
 
 @rpc("any_peer", "reliable")
 func request_join(player_name: String) -> void:
-	if not multiplayer.is_server() or GameRules.phase != GameRules.Phase.LOBBY:
+	if not multiplayer.is_server():
 		return
 	var sender_id := multiplayer.get_remote_sender_id()
+	if sender_id <= 1:
+		return
+	if GameRules.phase != GameRules.Phase.LOBBY:
+		receive_join_rejected.rpc_id(sender_id, "بدأت الجولة بالفعل، ولا يمكن الانضمام حتى تنتهي.")
+		return
+	if GameRules.players.has(sender_id):
+		_broadcast_round_state()
+		return
+	if GameRules.players.size() >= MAX_PLAYERS:
+		receive_join_rejected.rpc_id(sender_id, "الغرفة مكتملة. الحد الأقصى 15 لاعباً.")
+		return
 	GameRules.register_player(sender_id, player_name)
+	if not GameRules.players.has(sender_id):
+		receive_join_rejected.rpc_id(sender_id, "تعذّر تسجيلك في الغرفة. حاول مرة أخرى.")
+		return
 	_broadcast_round_state()
+
+@rpc("authority", "reliable")
+func receive_join_rejected(reason: String) -> void:
+	connection_status.emit(reason)
+	close_connection()
 
 @rpc("any_peer", "reliable")
 func request_start_round() -> void:
