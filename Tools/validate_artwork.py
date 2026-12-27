@@ -453,7 +453,7 @@ def main() -> int:
         errors.extend(validate_file(path))
         errors.extend(validate_master_transparency(path))
         source = path.read_text(encoding="utf-8")
-        if re.search(r"<text\\b", source):
+        if re.search(r"<text\b", source):
             errors.append(f"{path.relative_to(ROOT)}: effect visual masters must use vector paths instead of font-dependent text")
 
     if errors:
