@@ -127,3 +127,12 @@ The same metadata probe found that the built-in `SupportedLangs` enum has no Ara
 ### Follow-up hat member compile check — completed
 
 The compile-only probe in workflow [52036803845](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52036803845) passed. The exact hat view-data image properties and selected `HatData` properties compile against the restored Steam GameLibs package snapshot. This is a stronger source-level contract check than metadata discovery alone, but still does not certify the package against Steam Build ID 26576233 or demonstrate correct in-game sprite layout/rendering. Sprite dimensions, pivot, PPU, import settings, and offsets remain open verification items.
+
+
+## Dedicated hat registration scaffold (27 December 2026)
+
+The pinned FungleAPI source audit now covers the actual `CustomHat.Initialize()` path: it creates `HatData` and `HatViewData`, applies `BlocksVisors` / `NoBounce` / `InFront`, invokes the `HatViewData` callback, copies `MatchPlayerColor`, uses `MainImage` for the preview, and registers the view data. `CosmeticManager.Add()` reads `Hats` multiple times, so the category getter must return a stable cached array.
+
+A blocked scaffold is now present at `Examples/FungleAPI/NWAHats.cs.template`. It models one cap and lists separate resource placeholders for the eight directional/state image properties confirmed by the package probe. It checks lazy sprite loads for null and leaves `BlocksVisors` false. The template is deliberately not buildable: final directional PNGs, resource names, and PPU have not been verified, and the existing 300×375 SVG remains a layout candidate rather than a runtime asset.
+
+The pinned FungleAPI compile-only contract has been expanded to compile the `CustomHat` constructor, category property, flags, and all eight `HatViewData` assignments. This is source-level compile evidence only; it does not prove the pinned source/package combination matches Steam Build ID 26576233 or that the hat renders correctly in-game.
