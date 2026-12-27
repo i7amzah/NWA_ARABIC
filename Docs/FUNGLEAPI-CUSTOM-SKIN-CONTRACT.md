@@ -31,12 +31,21 @@ The source exposes `IdleFrame`, `EjectFrame`, and `MatchPlayerColor` as fields/p
 
 The pinned `LateSprite` constructor requires the caller to provide a `PixelsPerUnit` float. It does not provide a verified NWA default. The source-level contract therefore accepts a caller-supplied `verifiedPixelsPerUnit` value rather than embedding an arbitrary number.
 
-The reviewed `AssetLoader.LoadSprite` implementation provides more concrete loader behavior:\n\n- It creates a `Texture2D` using `TextureFormat.RGBA32` with mipmaps disabled.\n- It loads the embedded resource bytes through `Texture2D.LoadImage`.\n- Its `readable` argument is inverted for `LoadImage`'s `markNonReadable` parameter: the default `readable = false` requests a non-readable texture after loading.\n- It creates a sprite over the full texture rectangle, with a centered pivot `(0.5, 0.5)`, and passes the caller-supplied PPU to `Sprite.Create`.\n- Unless disabled, the resulting sprite is marked `DontUnload`.\n\n`LateSprite` resolves the resource from the calling plugin assembly by its exact manifest-resource name and forwards the PPU to `AssetLoader.LoadSprite`. Therefore, any eventual PNG must be included as an embedded resource and its resource name must match exactly. The repository has not yet verified a target-build image size, PPU, atlas layout, or frame sequence; those values must not be guessed from this loader code.
+The reviewed `AssetLoader.LoadSprite` implementation provides more concrete loader behavior:
+
+- It creates a `Texture2D` using `TextureFormat.RGBA32` with mipmaps disabled.
+- It loads the embedded resource bytes through `Texture2D.LoadImage`.
+- Its `readable` argument is inverted for `LoadImage`'s `markNonReadable` parameter: the default `readable = false` requests a non-readable texture after loading.
+- It creates a sprite over the full texture rectangle, with a centered pivot `(0.5, 0.5)`, and passes the caller-supplied PPU to `Sprite.Create`.
+- Unless disabled, the resulting sprite is marked `DontUnload`.
+
+`LateSprite` resolves the resource from the calling plugin assembly by its exact manifest-resource name and forwards the PPU to `AssetLoader.LoadSprite`. Therefore, any eventual PNG must be included as an embedded resource and its resource name must match exactly. The repository has not yet verified a target-build image size, PPU, atlas layout, or frame sequence; those values must not be guessed from this loader code.
 
 ## What this does not establish
 
 - Exact runtime PNG width or height.
-- A valid PPU value for any NWA outfit.\n- The exact embedded-resource naming convention used by a future NWA project file.
+- A valid PPU value for any NWA outfit.
+- The exact embedded-resource naming convention used by a future NWA project file.
 - Whether every `SkinViewData` field must be assigned for the target build.
 - Whether the game accepts the resulting cosmetic without errors.
 - Whether other players can see the cosmetic in multiplayer.
