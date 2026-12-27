@@ -27,7 +27,7 @@ For each slot, review silhouette, brim direction, crown emblem placement, readab
 
 ## Exact export manifest
 
-When the target-build settings are confirmed, export these 16 independent transparent PNG files under `Assets/Hats/` (filenames must match the embedded resource names in `Examples/FungleAPI/NWAHats.cs.template`):
+When the target-build settings are confirmed, export these 16 independent transparent PNG files to the canonical review paths under `Artwork/Exports/Headwear/` (as listed in `Artwork/Exports/export-manifest.json`). When a verified game project is assembled, package the corresponding files under `Assets/Hats/` so their embedded resource names match `Examples/FungleAPI/NWAHats.cs.template`. Do not treat the review-export folder as an embedded Unity resource folder:
 
 | View/state | Gray jersey cap | Black streetwear cap |
 | --- | --- | --- |
