@@ -1,64 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="300" height="375" viewBox="0 0 300 375" role="img" aria-labelledby="title desc">
   <title id="title">NWA Black Baseball Cap — 4:5 Layout Candidate</title>
-  <desc id="desc">Proportional layout study of the standalone NWA cap, centered on a transparent 4:5 canvas. This is not a verified target-game export.</desc>
+  <desc id="desc">Proportional 4:5 layout study of the isolated cap from approved reference 001, on a transparent canvas. Not a verified game export.</desc>
   <defs>
-    <linearGradient id="crown" x1="0" y1="0" x2="0.9" y2="1">
-      <stop offset="0" stop-color="#34383d"/>
-      <stop offset="0.55" stop-color="#171a1e"/>
-      <stop offset="1" stop-color="#090b0e"/>
+    <linearGradient id="crown" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#454950"/><stop offset="0.42" stop-color="#25292f"/><stop offset="1" stop-color="#0b0d10"/>
+    </linearGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#30343a"/><stop offset="1" stop-color="#111418"/>
     </linearGradient>
     <linearGradient id="brim" x1="0" y1="0" x2="0.7" y2="1">
-      <stop offset="0" stop-color="#30343a"/>
-      <stop offset="1" stop-color="#0b0d10"/>
+      <stop offset="0" stop-color="#343941"/><stop offset="1" stop-color="#080a0d"/>
     </linearGradient>
   </defs>
-  <g transform="translate(-50.5 28.3) scale(0.72)">
-
-
-  <!-- Rear cap crown -->
-  <path d="M116 286
-           C116 191 166 116 244 103
-           C320 90 388 142 404 221
-           L410 273
-           C353 300 282 315 208 309
-           C169 306 137 299 116 286Z"
-        fill="url(#crown)" stroke="#050607" stroke-width="9" stroke-linejoin="round"/>
-  <!-- Crown panels -->
-  <path d="M245 105 C231 163 222 232 220 307" fill="none" stroke="#555b62" stroke-width="5" opacity=".58"/>
-  <path d="M244 105 C286 160 314 222 329 294" fill="none" stroke="#555b62" stroke-width="5" opacity=".48"/>
-  <path d="M158 166 C192 190 214 220 224 258" fill="none" stroke="#454b52" stroke-width="4" opacity=".52"/>
-  <path d="M367 164 C345 195 333 226 330 260" fill="none" stroke="#454b52" stroke-width="4" opacity=".48"/>
-  <!-- Top button -->
-  <path d="M235 103 C239 88 256 82 270 89 C278 93 282 101 282 110" fill="#252a30" stroke="#080a0c" stroke-width="7"/>
-  <!-- Front emblem plaque -->
-  <path d="M255 165 L315 178 L318 236 L255 251 L193 236 L196 178Z"
-        fill="#111418" stroke="#737b84" stroke-width="4" stroke-linejoin="round"/>
-  <!-- Crown icon -->
-  <path d="M220 203 L231 184 L248 198 L263 178 L279 198 L296 184 L307 203 L300 218 L228 218Z"
-        fill="#d3d7dc" stroke="#eef0f2" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M229 224 L299 224" stroke="#8f969e" stroke-width="4" stroke-linecap="round"/>
-  <!-- NWA monogram drawn as geometric strokes -->
-  <g fill="none" stroke="#e2e5e8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M218 238 L218 252 L226 238 L226 252"/>
-    <path d="M235 238 L239 252 L243 238 L247 252"/>
-    <path d="M254 252 L254 238 L263 252 L263 238"/>
-  </g>
-  <!-- Brim -->
-  <path d="M117 278
-           C168 294 231 302 292 295
-           C353 289 397 272 430 269
-           C452 267 466 276 463 290
-           C459 310 421 328 373 339
-           C289 359 184 349 123 322
-           C102 313 91 300 96 289
-           C99 281 106 278 117 278Z"
-        fill="url(#brim)" stroke="#050607" stroke-width="9" stroke-linejoin="round"/>
-  <!-- Brim seam -->
-  <path d="M116 300 C192 330 306 337 421 293" fill="none" stroke="#737b84" stroke-width="4" opacity=".66"/>
-  <path d="M127 311 C208 338 313 341 405 307" fill="none" stroke="#444a51" stroke-width="3" opacity=".85"/>
-  <!-- Lower edge stitching -->
-  <path d="M132 282 C198 299 294 300 377 281" fill="none" stroke="#59616a" stroke-width="3" stroke-dasharray="5 8" opacity=".7"/>
-
+  <g transform="translate(-31.7 5.5) scale(0.72)">
+    <path d="M82 302 C83 214 119 145 181 113 C220 93 278 88 324 106 C376 126 414 176 423 239 L424 287 C367 316 286 332 205 328 C151 326 108 316 82 302Z" fill="url(#crown)" stroke="#050607" stroke-width="11" stroke-linejoin="round"/>
+    <path d="M181 113 C163 167 153 233 155 318 C128 316 102 310 82 302 C83 214 119 145 181 113Z" fill="url(#side)" stroke="#080a0d" stroke-width="7"/>
+    <path d="M181 113 C202 171 220 245 223 327" fill="none" stroke="#596069" stroke-width="5" opacity=".8"/>
+    <path d="M281 99 C285 163 300 235 330 314" fill="none" stroke="#555b63" stroke-width="4" opacity=".58"/>
+    <path d="M360 133 C344 183 345 238 366 303" fill="none" stroke="#444a52" stroke-width="4" opacity=".55"/>
+    <path d="M243 96 C246 80 266 76 278 88 C284 94 285 101 284 109" fill="#30343a" stroke="#080a0c" stroke-width="7"/>
+    <g fill="#e1e4e8" stroke="#090b0e" stroke-width="5" stroke-linejoin="round">
+      <path d="M220 180 L240 180 L263 224 L263 180 L282 180 L282 251 L262 251 L239 208 L239 251 L220 251Z"/>
+      <path d="M287 180 L306 180 L316 224 L326 180 L345 180 L355 251 L336 251 L331 213 L321 251 L309 251 L299 213 L294 251 L275 251Z"/>
+      <path d="M362 251 L382 180 L404 180 L426 251 L405 251 L402 239 L384 239 L381 251Z M389 222 L398 222 L394 205Z"/>
+    </g>
+    <path d="M107 228 L120 204 L139 219 L153 196 L168 219 L184 204 L194 230 L187 246 L115 246Z" fill="#d8dce1" stroke="#080a0d" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M116 254 L185 254" fill="none" stroke="#858c95" stroke-width="5" stroke-linecap="round"/>
+    <path d="M91 294 C174 329 303 340 418 285" fill="none" stroke="#747b84" stroke-width="4" opacity=".7"/>
+    <path d="M88 292 C150 315 226 325 297 315 C356 307 405 282 443 279 C464 278 478 289 470 305 C460 330 409 354 350 366 C257 385 151 370 93 338 C69 325 65 309 73 300 C77 295 82 292 88 292Z" fill="url(#brim)" stroke="#050607" stroke-width="11" stroke-linejoin="round"/>
+    <path d="M83 311 C166 350 301 367 432 305" fill="none" stroke="#7a818a" stroke-width="4" opacity=".7"/>
+    <path d="M99 329 C189 365 313 371 413 327" fill="none" stroke="#454b53" stroke-width="3"/>
+    <path d="M102 299 C187 327 306 329 401 299" fill="none" stroke="#59616a" stroke-width="3" stroke-dasharray="6 9" opacity=".8"/>
   </g>
 </svg>
