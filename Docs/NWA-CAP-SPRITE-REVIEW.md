@@ -10,6 +10,16 @@ Status: concept studies only. Neither cap is a game-ready export.
 
 The original reference images must remain unchanged. The study sheet is schematic and is not an atlas; do not crop it into sprites. The Gray Jersey Cap master has been recolored to a lighter gray. Requested orientation reversal is recorded for the gray cap only: the former back view is assigned to the front slot and the former front view to the back slot, including the corresponding left-facing pair. In the in-game front-facing pose, the cap's rear opening/adjustment strap must face the viewer and the brim must point away behind the crewmate; in the rear-facing pose, the brim and front NWA crown panel must face away from the viewer. This is a worn-backwards cap, not a mirrored drawing. The black streetwear cap remains unchanged. The gray cap's backwards-worn orientation must be consistent in every state: the four climb/floor sprites must be authored with the cap worn backwards too (they are not fixed by swapping the front/back slots). Do not horizontally mirror the art or reverse the lettering as a shortcut. Compare each proposed view against the approved references before exporting.
 
+## Additional visual reference files found in the repository
+
+The following existing artwork files are useful as design references and must be preserved unchanged:
+
+- `Artwork/WhatsApp Image 2026-12-27 at 3.54.22 AM.jpeg`: composite NWA character/outfit sheet that also shows a cap from front, side, and rear.
+- `Artwork/صورة ChatGPT 27 ديسمبر 2026، 03_57_31 ص.png`: gray-cap character concept sheet with front, side, and rear character views plus a separate cap illustration.
+- `Artwork/صورة ChatGPT 27 ديسمبر 2026، 03_57_50 ص.png`: black-cap character concept sheet with front, side, and rear character views plus a separate cap illustration.
+
+These are full concept/reference sheets, not transparent, independently aligned runtime sprites. Do not crop the character views or the small cap illustrations directly into the 16 export slots. The gray reference sheet depicts the cap in its ordinary forward-worn orientation; the approved final gray cap must still be redrawn as worn backwards according to the brief below (rear opening/strap toward the viewer in the front-facing pose, brim pointing behind). The black reference remains normally worn. The two later hoodie sheets in `Artwork/` are clothing references, not cap sprite sources.
+
 ## Per-view drawing brief
 
 Treat the eight slots as eight separately authored views/states, not eight crops of one illustration. Keep the cap's silhouette, scale, attachment point, and character-relative placement consistent across the set.
