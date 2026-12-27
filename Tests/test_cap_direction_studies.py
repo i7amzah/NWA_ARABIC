@@ -32,6 +32,21 @@ class CapDirectionStudyTests(unittest.TestCase):
         self.assertIn("#error", template)
         self.assertIn("PixelsPerUnitToConfirm = 0f", template)
 
+    def test_gray_backwards_wear_guide_documents_both_required_angles(self):
+        guide = ROOT / "Artwork/Concepts/Headwear/gray-cap-backwards-wear-guide.svg"
+        root = ET.parse(guide).getroot()
+        title = root.find("s:title", NS)
+        desc = root.find("s:desc", NS)
+        self.assertIn("Backwards Wear Guide", title.text)
+        self.assertIn("rear opening", desc.text.lower())
+        self.assertIn("adjustment strap", desc.text.lower())
+        self.assertIn("brim points behind", desc.text.lower())
+        self.assertIn("front crown panel", desc.text.lower())
+        labels = [node.text for node in root.findall(".//s:text", NS) if node.text]
+        self.assertTrue(any("CREWMATE FACING VIEWER" in label for label in labels))
+        self.assertTrue(any("CREWMATE FACING AWAY" in label for label in labels))
+        self.assertTrue(any("not a transparent runtime sprite" in label.lower() for label in labels))
+
 
 if __name__ == "__main__":
     unittest.main()
