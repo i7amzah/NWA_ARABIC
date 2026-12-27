@@ -22,6 +22,14 @@ public sealed class ContractPlugin : BasePlugin, IFungleBasePlugin
 
 public sealed class ContractCosmetics : ModCosmetics
 {
+    // Source-level proof that this pinned API exposes a dedicated hat category.
+    // No NWA asset is registered here and no runtime compatibility is implied.
+    public override CustomHat[] Hats
+    {
+        get => Array.Empty<CustomHat>();
+        protected set => base.Hats = value;
+    }
+
     private static readonly Translator BlackEdition = new("NWA Black Edition");
     private static readonly Translator ReverseEdition = new("NWA Reverse Edition");
     private static readonly Translator ShadowEdition = new("NWA Shadow Edition");
