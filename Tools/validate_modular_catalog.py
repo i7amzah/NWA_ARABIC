@@ -18,6 +18,10 @@ EXPECTED_COMPONENT_MASTERS = {
     "NWA_001_CAP": "Artwork/Masters/Modular/Headwear/nwa-cap-gray-jersey.svg",
     "NWA_002_CAP": "Artwork/Masters/Modular/Headwear/nwa-cap-black-streetwear.svg",
 }
+EXPECTED_CAP_TITLES = {
+    "NWA_001_CAP": "NWA Gray Jersey Set Cap — Reference 001",
+    "NWA_002_CAP": "NWA Black Streetwear Cap",
+}
 EXPECTED_CONCEPT_ART = {
     "NWA_001_FACE_COVER": "Artwork/Concepts/Components/nwa-face-covering-concept.svg",
     "NWA_002_FACE_COVER": "Artwork/Concepts/Components/nwa-gray-face-covering-concept.svg",
@@ -150,6 +154,10 @@ def validate(path: Path = CATALOG) -> list[str]:
                             svg_root = ET.parse(master_path).getroot()
                             if svg_root.tag != "{http://www.w3.org/2000/svg}svg":
                                 errors.append(f"modular catalog: {component_id} artwork master must be SVG")
+                            if component_id in EXPECTED_CAP_TITLES:
+                                title = svg_root.find("{http://www.w3.org/2000/svg}title")
+                                if title is None or (title.text or "").strip() != EXPECTED_CAP_TITLES[component_id]:
+                                    errors.append(f"modular catalog: {component_id} SVG title must identify its own approved design set")
                             allowed_viewboxes = {"0 0 512 512", "0 0 300 375"}
                             if svg_root.get("viewBox") not in allowed_viewboxes:
                                 errors.append(f"modular catalog: {component_id} artwork master must use an approved 512 square or 300x375 layout viewBox")
