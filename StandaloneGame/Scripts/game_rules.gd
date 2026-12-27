@@ -15,6 +15,8 @@ var completed_tasks: int = 0
 var total_tasks: int = 0
 var meeting_votes: Dictionary = {}
 var ejected_player_id: int = 0
+var round_winner: String = ""
+var round_end_reason: String = ""
 const TASK_IDS: Array[String] = ["task_01", "task_02", "task_03", "task_04", "task_05", "task_06", "task_07", "task_08", "task_09", "task_10", "task_11", "task_12", "task_13", "task_14", "task_15"]
 const TASK_STATION_BY_ID := {
 	"task_01": "central", "task_02": "central", "task_03": "central", "task_04": "central",
@@ -41,6 +43,8 @@ func reset_lobby() -> void:
 	total_tasks = 0
 	meeting_votes.clear()
 	ejected_player_id = 0
+	round_winner = ""
+	round_end_reason = ""
 	_set_phase(Phase.LOBBY)
 	roster_changed.emit(get_public_roster())
 
@@ -263,6 +267,8 @@ func _check_victory() -> void:
 		_finish_game("CREWMATES", "أكمل الطاقم جميع المهام.")
 
 func _finish_game(winner: String, reason: String) -> void:
+	round_winner = winner
+	round_end_reason = reason
 	_set_phase(Phase.ENDED)
 	game_finished.emit(winner, reason)
 	round_message.emit(reason)
