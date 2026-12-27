@@ -17,6 +17,10 @@ A scoped source search for `CustomEffect` and `CustomVFX` returned no matching s
 
 Therefore, the current evidence does **not** establish a supported way to register five independent NWA effect animations. Do not implement them by patching role animations or by changing role-specific rendering: that risks altering gameplay presentation and could reveal role information.
 
+## Artwork cleanup
+
+The NWA Crown visual master now uses vector paths for its `NWA` wordmark rather than font-dependent SVG text. This makes the source rendering deterministic across environments. The master remains static concept artwork; this change does not implement runtime animation or effect registration.
+
 ## Effect-by-effect tracking
 
 | Effect ID | Concept | Current status | Required evidence before implementation |
