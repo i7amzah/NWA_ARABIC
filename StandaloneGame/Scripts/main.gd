@@ -22,7 +22,7 @@ func _build_interface() -> void:
 	add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(520, 520)
+	panel.custom_minimum_size = Vector2(520, 570)
 	center.add_child(panel)
 
 	var layout := VBoxContainer.new()
@@ -30,18 +30,24 @@ func _build_interface() -> void:
 	panel.add_child(layout)
 
 	var title := Label.new()
-	title.text = "NWA"
+	title.text = "PHOENIX NWA"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 52)
+	title.add_theme_font_size_override("font_size", 46)
 	title.add_theme_color_override("font_color", Color("#e5e7eb"))
 	layout.add_child(title)
 
 	var subtitle := Label.new()
-	subtitle.text = "لعبة اجتماعية مستقلة"
+	subtitle.text = "خريطة الحي — النسخة المستقلة"
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle.add_theme_font_size_override("font_size", 20)
 	subtitle.add_theme_color_override("font_color", Color("#aeb4bd"))
 	layout.add_child(subtitle)
+
+	var map_button := Button.new()
+	map_button.text = "استعراض خريطة Phoenix NWA"
+	map_button.custom_minimum_size = Vector2(0, 48)
+	map_button.pressed.connect(_open_map_preview)
+	layout.add_child(map_button)
 
 	name_input = LineEdit.new()
 	name_input.placeholder_text = "اسم اللاعب"
@@ -72,6 +78,9 @@ func _build_interface() -> void:
 	roster_label.text = "اللاعبون: —"
 	roster_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	layout.add_child(roster_label)
+
+func _open_map_preview() -> void:
+	get_tree().change_scene_to_file("res://Scenes/PhoenixMap.tscn")
 
 func _on_host_pressed() -> void:
 	NetworkManager.host_game(name_input.text)
