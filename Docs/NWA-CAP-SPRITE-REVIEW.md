@@ -8,7 +8,7 @@ Status: concept studies only. Neither cap is a game-ready export.
 - Black streetwear cap: `Artwork/Masters/Modular/Headwear/nwa-cap-black-streetwear.svg`
 - Direction study: `Artwork/Concepts/Headwear/nwa-cap-direction-studies.svg`
 
-The original reference images must remain unchanged. The study sheet is schematic and is not an atlas; do not crop it into sprites. The Gray Jersey Cap master has been recolored to a lighter gray. Requested orientation reversal is recorded for the gray cap only: the former back view is assigned to the front slot and the former front view to the back slot, including the corresponding left-facing pair. The black streetwear cap remains unchanged. Compare each proposed view against the approved references before exporting.
+The original reference images must remain unchanged. The study sheet is schematic and is not an atlas; do not crop it into sprites. The Gray Jersey Cap master has been recolored to a lighter gray. Requested orientation reversal is recorded for the gray cap only: the former back view is assigned to the front slot and the former front view to the back slot, including the corresponding left-facing pair. The black streetwear cap remains unchanged. The gray cap's backwards-worn orientation must be consistent in every state: the four climb/floor sprites must be authored with the cap worn backwards too (they are not fixed by swapping the front/back slots). Do not horizontally mirror the art or reverse the lettering as a shortcut. Compare each proposed view against the approved references before exporting.
 
 ## Review checklist for each cap
 
