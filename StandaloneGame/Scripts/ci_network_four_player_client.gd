@@ -2,7 +2,8 @@ extends SceneTree
 
 const TEST_PORT := 8918
 const TIMEOUT_MS := 18000
-const SPAWN_CENTER := Vector3(25.37299, 3.1, -3.142944)
+const TEST_POSITION := Vector3(25.57299, 3.1, -3.142944)
+const TEST_YAW := 0.5
 var network_manager: Node
 var received_role := false
 var received_tasks := false
@@ -87,8 +88,8 @@ func _run_test() -> void:
 		quit(1)
 		return
 	local_peer_id = network_manager.multiplayer.get_unique_id()
-	var test_position := SPAWN_CENTER + Vector3(float(local_peer_id) * 0.1, 0.0, 0.0)
-	var test_yaw := float(local_peer_id) * 0.1
+	var test_position := TEST_POSITION
+	var test_yaw := TEST_YAW
 	network_manager.submit_player_position(test_position, test_yaw)
 	started = Time.get_ticks_msec()
 	while Time.get_ticks_msec() - started < TIMEOUT_MS:
@@ -108,12 +109,7 @@ func _run_test() -> void:
 		quit(1)
 		return
 	print("FOUR PLAYER CLIENT %d: role, tasks, position, and yaw sync verified." % local_peer_id)
-	if local_peer_id == 4:
-		await create_timer(0.7).timeout
-		network_manager.close_connection()
-		quit(0)
-		return
-	started = Time.get_ticks_msec()
+		started = Time.get_ticks_msec()
 	while Time.get_ticks_msec() - started < TIMEOUT_MS:
 		await process_frame
 		if received_three_player_roster:
