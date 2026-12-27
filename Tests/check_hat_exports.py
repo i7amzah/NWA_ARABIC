@@ -12,7 +12,13 @@ import sys
 CAPS = ("gray-jersey-cap", "black-streetwear-cap")
 VIEWS = ("main", "back", "left-main", "left-back", "climb", "floor",
          "left-climb", "left-floor")
-SIGNATURE = b"\x89PNG\r\n\x1a\n"
+SIGNATURE = b"\\x89PNG\\r\\n\\x1a\\n"
+VALID_DEPTHS = {
+    0: (1, 2, 4, 8, 16),
+    2: (8, 16),
+    4: (8, 16),
+    6: (8, 16),
+}
 
 
 def inspect_png(path):
@@ -26,6 +32,10 @@ def inspect_png(path):
         raise ValueError("invalid dimensions")
     if color not in (4, 6):
         raise ValueError("expected grayscale-alpha or RGBA PNG")
+    if depth not in VALID_DEPTHS[color]:
+        raise ValueError("invalid bit depth for PNG color type")
+    if compression != 0 or filtering != 0 or interlace not in (0, 1):
+        raise ValueError("invalid PNG IHDR encoding fields")
     return width, height, depth
 
 
