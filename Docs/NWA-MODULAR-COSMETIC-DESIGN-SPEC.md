@@ -115,3 +115,10 @@ A separate vector master has been added for the NWA cap:
 - The exact game sprite dimensions, pivot, PPU, and animation rules remain unverified.
 
 The BuildProbe now references the `CustomHat[] Hats` category in its compile-only source contract. This is intended to check that the pinned API surface compiles with a dedicated hat category; it does not establish target-build compatibility or a working in-game cosmetic.
+
+
+## Steam package metadata result (27 December 2026)
+
+The package-only GitHub Actions probe completed successfully and inspected 121 assemblies. In its restored package snapshot, `HatViewData` exposes the directional/state sprite properties `MainImage`, `BackImage`, `LeftMainImage`, `LeftBackImage`, `ClimbImage`, `FloorImage`, `LeftClimbImage`, and `LeftFloorImage`, plus `MatchPlayerColor`. `HatData` exposes `ViewDataRef`, `InFront`, `NoBounce`, `BlocksVisors`, `StoreName`, and `RelatedSkin` among its properties. A follow-up compile-only contract check is being added for these exact members. This package metadata does not establish sprite dimensions, pivots, PPU, exact Steam Build ID matching, or runtime behavior.
+
+The same metadata probe found that the built-in `SupportedLangs` enum has no Arabic entry. Arabic localization must therefore use a separately verified custom path; it cannot be selected by assuming an enum value exists.
