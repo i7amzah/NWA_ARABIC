@@ -32,7 +32,7 @@ func _run_client_test() -> void:
 	network_manager = root.get_node("NetworkManager")
 	network_manager.player_position_received.connect(_on_player_position_received)
 	network_manager.connection_status.connect(_on_status_message)
-	multiplayer.server_disconnected.connect(_on_server_disconnected)
+	network_manager.multiplayer.server_disconnected.connect(_on_server_disconnected)
 	var error: Error = network_manager.join_game("127.0.0.1", "CI Client", TEST_PORT)
 	if error != OK:
 		push_error("Could not start ENet test client: %s" % error_string(error))
