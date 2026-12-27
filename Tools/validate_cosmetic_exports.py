@@ -490,7 +490,7 @@ def validate() -> list[str]:
             errors.append(f"{asset_id}: runtime export must be PNG")
             continue
         try:
-            width, height, has_alpha, has_transparency = png_info(candidate)
+            width, height, has_alpha, has_transparency, has_visible_pixels = png_info(candidate)
         except (OSError, ValueError) as exc:
             errors.append(f"{asset_id}: {exc}")
             continue
@@ -504,6 +504,8 @@ def validate() -> list[str]:
             errors.append(f"{asset_id}: PNG does not contain alpha/transparency support")
         if rules.get("transparent_pixels_required") is True and not has_transparency:
             errors.append(f"{asset_id}: PNG has no actually transparent pixels")
+        if not has_visible_pixels:
+            errors.append(f"{asset_id}: PNG contains no visible pixels")
         expected_hash = item.get("sha256")
         actual_hash = hashlib.sha256(candidate.read_bytes()).hexdigest()
         if not isinstance(expected_hash, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_hash):
