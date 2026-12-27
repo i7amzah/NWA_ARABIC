@@ -358,6 +358,14 @@ def validate_effect_catalog(catalog_path: Path | None = None, manifest_path: Pat
         item.get("id") for item in catalog_effects
         if isinstance(item.get("id"), str) and item.get("id")
     ]
+    manifest_ids = [
+        item.get("id") for item in manifest_effects
+        if isinstance(item.get("id"), str) and item.get("id")
+    ]
+    if len(manifest_ids) != len(manifest_effects):
+        errors.append("effect catalog: every artwork manifest effect must have a nonempty string ID")
+    if len(manifest_ids) != len(set(manifest_ids)):
+        errors.append("effect catalog: artwork manifest effect IDs must be unique")
 
     if len(catalog_effects) != 5:
         errors.append(f"effect catalog: expected exactly 5 effects, found {len(catalog_effects)}")
