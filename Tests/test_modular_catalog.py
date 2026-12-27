@@ -67,6 +67,7 @@ class ModularCatalogTests(unittest.TestCase):
     def test_rejects_whole_outfit_master_as_individual_component_art(self):
         data = json.loads(CATALOG.read_text(encoding="utf-8"))
         component = data["designs"][3]["components"][1]
+        component["id"] = "NWA_TEST_PENDING_COMPONENT"
         component["artwork_master"] = "Artwork/Masters/Outfits/black-edition.svg"
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "catalog.json"
@@ -76,6 +77,8 @@ class ModularCatalogTests(unittest.TestCase):
     def test_requires_explicit_pending_status_for_uncreated_component_art(self):
         data = json.loads(CATALOG.read_text(encoding="utf-8"))
         component = data["designs"][3]["components"][1]
+        component["id"] = "NWA_TEST_PENDING_COMPONENT"
+        component["artwork_master"] = None
         component["artwork_status"] = "ready"
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "catalog.json"
