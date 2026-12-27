@@ -56,3 +56,12 @@ The active NWA visual direction is recorded in `Cosmetics/Modular/modular-compon
 A separate cap master is in `Artwork/Masters/Modular/Headwear/nwa-cap-gray-jersey.svg`. The pinned source exposes `CustomHat` and `ModCosmetics.Hats`; the compile-only contract now includes that category. A successful compile would only prove source-level API compatibility, not target-build or runtime compatibility.
 
 The pinned source also exposes `CustomVisor`, but it is not approved as a scarf substitute because the normal Among Us visor must remain visible. The inspected cosmetic container does not expose independent shirt, hoodie, trousers, or backpack categories. Do not register these as multiple full-body skins and claim they are separate clothing slots. See `Docs/FUNGLEAPI-CUSTOM-SKIN-REFERENCE-AUDIT.md` and `Cosmetics/Modular/README.md`.
+
+
+## Dedicated NWA hat template
+
+`NWAHats.cs.template` is a separate, intentionally compile-blocked scaffold for the approved NWA cap. It uses the pinned source's actual `CustomHat(StringNames, Action<HatViewData>, ...)` registration shape and the `ModCosmetics.Hats` category. It keeps one cached `CustomHat[]` because `CosmeticManager.Add()` reads the category property multiple times (null check, then each of the two list additions).
+
+The template declares separate embedded-resource placeholders for the eight `HatViewData` image properties confirmed by the package metadata probe. `MainImage` is also used by `CustomHat.Initialize()` as the preview image. Every loaded sprite is checked for null before assignment. The template intentionally remains blocked by `#error`: no final directional PNG set exists yet, PPU is still a zero sentinel, and the 300×375 artwork is only a layout candidate. Do not remove the block or reuse one front image for every direction/state without reviewing the actual artwork and target-build behavior.
+
+The pinned FungleAPI source contract now compile-checks the `CustomHat` constructor, `Hats` category, `BlocksVisors`, `NoBounce`, `InFront`, and the `HatViewData` callback assignments. A successful compile is source/package compatibility evidence only; it is not a game launch or proof of Steam Build 26576233 compatibility. The hat does not replace the standard visor, and no role-dependent code is used.
