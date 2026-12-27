@@ -135,6 +135,11 @@ def main() -> int:
     for token in ("IsImpostor", "RoleType", "RoleId", "Impostor", "Crewmate"):
         require(token not in hats,
                 f"Hat template must remain role-neutral: {token}")
+    require("private CustomSkin[] RegisteredSkins" in source_contract and
+            "get => RegisteredSkins;" in source_contract,
+            "Compile contract must model stable cached skin registrations.")
+    require("get => new[]" not in source_contract,
+            "Compile contract must not allocate new cosmetic arrays on every property read.")
     require("new CustomHat(ContractHatName, ConfigureHat)" in source_contract,
             "Pinned source compile probe must exercise the CustomHat constructor.")
     for token in ("view.MainImage =", "view.BackImage =", "view.LeftMainImage =",
