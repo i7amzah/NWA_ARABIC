@@ -205,6 +205,38 @@ func _run_rules_test() -> void:
 		quit(1)
 		return
 
-	print("GAME RULES TEST PASSED: round start; private roles; task victory; meeting; abstain; duplicate vote rejection; vote resolution; dead-player restrictions; invalid target; tie; all-abstain resolution.")
+	# Disconnecting an unvoted player must not leave a meeting waiting forever.
+	rules.reset_lobby()
+	for index in range(4):
+		rules.register_player(index + 1, "Disconnect Tester %d" % (index + 1))
+	if not rules.begin_round(1, 0):
+		push_error("Disconnect test round failed to start.")
+		quit(1)
+		return
+	var disconnect_impostor := 0
+	for peer_id in rules.players:
+		if rules.get_role(int(peer_id)) == rules.Role.IMPOSTOR:
+			disconnect_impostor = int(peer_id)
+	# Keep the impostor among the two voters; player 4 is marked dead before the meeting.
+	rules.players[4].role = rules.Role.CREWMATE
+	rules.players[4].alive = false
+	if disconnect_impostor == 3:
+		rules.players[3].role = rules.Role.CREWMATE
+		rules.players[1].role = rules.Role.IMPOSTOR
+	if not rules.call_meeting(1):
+		push_error("Disconnect test meeting failed to start.")
+		quit(1)
+		return
+	if not rules.cast_vote(1, 0) or not rules.cast_vote(2, 0):
+		push_error("Disconnect test voters could not abstain.")
+		quit(1)
+		return
+	rules.remove_player(3)
+	if rules.phase != rules.Phase.PLAYING:
+		push_error("Meeting remained open after the last unvoted living player disconnected.")
+		quit(1)
+		return
+
+	print("GAME RULES TEST PASSED: round start; private roles; task victory; meeting; abstain; duplicate vote rejection; vote resolution; dead-player restrictions; invalid target; tie; all-abstain resolution; disconnect during meeting.")
 	rules.queue_free()
 	quit(0)
