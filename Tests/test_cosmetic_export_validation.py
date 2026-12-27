@@ -597,5 +597,25 @@ class CosmeticExportValidationTests(unittest.TestCase):
 
 
 
+    def test_headwear_manifest_records_gray_backwards_and_black_normal_wear(self):
+        import json
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[1]
+        manifest = json.loads((root / "Artwork" / "Exports" / "export-manifest.json").read_text(encoding="utf-8"))
+        gray = next(hat for hat in manifest["headwear"] if hat["id"] == "NWA_HAT_001")
+        black = next(hat for hat in manifest["headwear"] if hat["id"] == "NWA_HAT_002")
+
+        self.assertEqual(gray["wear_orientation"]["mode"], "worn_backwards")
+        self.assertIn("rear_opening_and_adjustment_strap_face_viewer", gray["wear_orientation"]["front_facing_pose"])
+        self.assertIn("brim_points_behind_crewmate", gray["wear_orientation"]["front_facing_pose"])
+        self.assertIn("front_crown_panel_and_NWA_wordmark_face_away", gray["wear_orientation"]["rear_facing_pose"])
+        self.assertIn("without_horizontal_mirroring", gray["wear_orientation"]["left_facing_views"])
+        self.assertIn("independently_drawn", gray["wear_orientation"]["climb_and_floor_states"])
+
+        self.assertEqual(black["wear_orientation"]["mode"], "worn_normally")
+        self.assertIn("standard_forward_worn_direction", black["wear_orientation"]["note"])
+
+
 if __name__ == "__main__":
     unittest.main()
