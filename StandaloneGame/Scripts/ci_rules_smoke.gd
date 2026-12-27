@@ -233,6 +233,33 @@ func _run_rules_test() -> void:
 		quit(1)
 		return
 
-	print("GAME RULES TEST PASSED: round start; private roles; task victory; meeting; abstain; duplicate vote rejection; vote resolution; dead-player restrictions; invalid target; tie; all-abstain resolution; disconnect during meeting.")
+	# A departing player's already-cast vote must be removed from the tally.
+	rules.reset_lobby()
+	for index in range(4):
+		rules.register_player(index + 1, "Vote Disconnect Tester %d" % (index + 1))
+	if not rules.begin_round(1, 0):
+		push_error("Vote-disconnect test round failed to start.")
+		quit(1)
+		return
+	rules.players[1].role = rules.Role.IMPOSTOR
+	rules.players[2].role = rules.Role.CREWMATE
+	rules.players[3].role = rules.Role.CREWMATE
+	rules.players[4].role = rules.Role.CREWMATE
+	rules.players[4].alive = false
+	if not rules.call_meeting(1):
+		push_error("Vote-disconnect meeting failed to start.")
+		quit(1)
+		return
+	if not rules.cast_vote(1, 0) or not rules.cast_vote(2, 0) or not rules.cast_vote(3, 1):
+		push_error("Vote-disconnect test votes were rejected.")
+		quit(1)
+		return
+	rules.remove_player(3)
+	if rules.ejected_player_id != 0 or rules.phase == rules.Phase.MEETING:
+		push_error("A disconnected player's vote was incorrectly retained in the tally.")
+		quit(1)
+		return
+
+	print("GAME RULES TEST PASSED: round start; private roles; task victory; meeting; abstain; duplicate vote rejection; vote resolution; dead-player restrictions; invalid target; tie; all-abstain resolution; disconnect during meeting; departing vote removal.")
 	rules.queue_free()
 	quit(0)
