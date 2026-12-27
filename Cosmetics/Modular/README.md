@@ -31,3 +31,15 @@ The inspected `ModCosmetics` contract does not expose independent upper-body, lo
 - Runtime PNG exports and in-game selection: not implemented.
 
 Run `python Tools/validate_modular_catalog.py` to check the catalog structure and verify that all five original reference files remain present. This check does not establish game compatibility.
+
+
+## First separate artwork master
+
+The first standalone cap vector master is:
+
+- `Artwork/Masters/Modular/Headwear/nwa-cap-gray-jersey.svg`
+- Component ID: `NWA_001_CAP`
+- Current state: first vector master, pending visual comparison against the approved reference and pending target-build/runtime verification.
+- The same cap master is provisionally linked to the black streetwear set; confirm the reference match before creating a second color/shape variant.
+
+This is an original transparent-canvas SVG design master, not a game-ready PNG. Do not treat its canvas size as the game's required sprite dimensions or infer pixels-per-unit from it.
