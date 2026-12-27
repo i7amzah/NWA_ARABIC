@@ -12,6 +12,23 @@ func _run_rules_test() -> void:
 	var rules = rules_script.new()
 	root.add_child(rules)
 
+	var mapped_stations: Dictionary = {}
+	for task_id in rules.TASK_IDS:
+		var station_id: String = rules.get_task_station_id(task_id)
+		if station_id.is_empty():
+			push_error("Task %s is not assigned to a Phoenix station." % task_id)
+			quit(1)
+			return
+		if rules.get_task_station_position(task_id) == Vector3.ZERO:
+			push_error("Task %s has no valid Phoenix station position." % task_id)
+			quit(1)
+			return
+		mapped_stations[station_id] = true
+	if mapped_stations.size() != 4:
+		push_error("Expected four verified Phoenix task stations.")
+		quit(1)
+		return
+
 	rules.reset_lobby()
 	for index in range(4):
 		rules.register_player(index + 1, "Tester %d" % (index + 1))
