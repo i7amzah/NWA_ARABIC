@@ -5,16 +5,22 @@ const PLAYER_SCRIPT := preload("res://Scripts/map_player.gd")
 const REMOTE_AVATAR_SCRIPT := preload("res://Scripts/remote_avatar.gd")
 
 var status_label: Label
+var task_prompt_label: Label
 var map_bounds := AABB()
 var map_instance: Node3D
 var collision_mesh_count := 0
 var local_player_id := 1
 var remote_avatars: Dictionary = {}
+var current_task_station_id := ""
 
 func _ready() -> void:
 	_build_interface()
 	NetworkManager.player_position_received.connect(_on_player_position_received)
 	NetworkManager.lobby_roster_received.connect(_on_roster_updated)
+	NetworkManager.private_tasks_received.connect(_on_private_tasks_received)
+	NetworkManager.task_completion_received.connect(_on_task_completion_received)
+	NetworkManager.task_completion_rejected.connect(_on_task_completion_rejected)
+	NetworkManager.round_state_received.connect(_on_task_round_state_changed)
 	_load_phoenix_map()
 
 func _build_interface() -> void:
@@ -74,6 +80,17 @@ func _build_interface() -> void:
 	help.add_theme_font_size_override("font_size", 17)
 	ui.add_child(help)
 
+	task_prompt_label = Label.new()
+	task_prompt_label.text = "اقترب من إحدى محطات المهام"
+	task_prompt_label.anchor_left = 0.12
+	task_prompt_label.anchor_top = 0.82
+	task_prompt_label.anchor_right = 0.88
+	task_prompt_label.anchor_bottom = 0.90
+	task_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	task_prompt_label.add_theme_font_size_override("font_size", 20)
+	task_prompt_label.add_theme_color_override("font_color", Color("#ffffff"))
+	ui.add_child(task_prompt_label)
+
 func _load_phoenix_map() -> void:
 	if not ResourceLoader.exists(MAP_SCENE_PATH):
 		status_label.text = "ملف الخريطة غير موجود."
@@ -104,6 +121,8 @@ func _load_phoenix_map() -> void:
 	add_child(local_player)
 	local_player.global_position = spawn_position
 	_spawn_roster_players(spawn_position)
+	_create_task_stations()
+	_update_task_prompt()
 	status_label.text = "الخريطة جاهزة — %d مجسم تصادم — اللاعبون متصلون" % collision_mesh_count
 
 func _spawn_roster_players(_spawn_position: Vector3) -> void:
@@ -138,6 +157,133 @@ func _on_player_position_received(peer_id: int, position: Vector3, yaw: float) -
 		avatar.set_player_name("Player %d" % peer_id)
 		remote_avatars[peer_id] = avatar
 	remote_avatars[peer_id].apply_network_state(position, yaw)
+
+func _process(_delta: float) -> void:
+	if not current_task_station_id.is_empty() and Input.is_action_just_pressed("interact"):
+		_try_complete_station_task()
+
+func _create_task_stations() -> void:
+	for station_id_variant in GameRules.TASK_STATION_POSITIONS.keys():
+		var station_id := str(station_id_variant)
+		var station_position: Vector3 = GameRules.TASK_STATION_POSITIONS[station_id]
+		var station_root := Node3D.new()
+		station_root.name = "TaskStation_%s" % station_id
+		station_root.position = station_position
+		add_child(station_root)
+
+		var base_mesh := MeshInstance3D.new()
+		var base_shape := CylinderMesh.new()
+		base_shape.top_radius = 0.58
+		base_shape.bottom_radius = 0.72
+		base_shape.height = 0.16
+		var base_material := StandardMaterial3D.new()
+		base_material.albedo_color = Color("#59636f")
+		base_material.roughness = 0.55
+		base_shape.material = base_material
+		base_mesh.mesh = base_shape
+		base_mesh.position.y = 0.08
+		station_root.add_child(base_mesh)
+
+		var beacon := MeshInstance3D.new()
+		var beacon_shape := SphereMesh.new()
+		beacon_shape.radius = 0.22
+		beacon_shape.height = 0.44
+		var beacon_material := StandardMaterial3D.new()
+		beacon_material.albedo_color = Color("#c5ced8")
+		beacon_material.emission_enabled = true
+		beacon_material.emission = Color("#7f8b98")
+		beacon_material.emission_energy_multiplier = 0.35
+		beacon_shape.material = beacon_material
+		beacon.mesh = beacon_shape
+		beacon.position.y = 0.55
+		station_root.add_child(beacon)
+
+		var station_label := Label3D.new()
+		station_label.text = GameRules.get_task_station_name(station_id)
+		station_label.position.y = 1.45
+		station_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		station_label.font_size = 28
+		station_label.modulate = Color("#ffffff")
+		station_root.add_child(station_label)
+
+		var area := Area3D.new()
+		area.name = "InteractionArea"
+		area.collision_layer = 0
+		area.collision_mask = 1
+		area.monitoring = true
+		area.position.y = 1.0
+		var area_shape := CollisionShape3D.new()
+		var sphere := SphereShape3D.new()
+		sphere.radius = TASK_STATION_INTERACTION_RADIUS
+		area_shape.shape = sphere
+		area.add_child(area_shape)
+		station_root.add_child(area)
+		area.body_entered.connect(_on_task_station_body_entered.bind(station_id))
+		area.body_exited.connect(_on_task_station_body_exited.bind(station_id))
+
+const TASK_STATION_INTERACTION_RADIUS := 4.5
+
+func _on_task_station_body_entered(body: Node3D, station_id: String) -> void:
+	if body.name != "LocalPlayer":
+		return
+	current_task_station_id = station_id
+	_update_task_prompt()
+
+func _on_task_station_body_exited(body: Node3D, station_id: String) -> void:
+	if body.name != "LocalPlayer" or current_task_station_id != station_id:
+		return
+	current_task_station_id = ""
+	_update_task_prompt()
+
+func _get_pending_tasks_for_station(station_id: String) -> Array[String]:
+	var pending: Array[String] = []
+	for task_variant in NetworkManager.local_private_tasks:
+		var task_id := str(task_variant)
+		if GameRules.get_task_station_id(task_id) == station_id and not NetworkManager.local_completed_task_ids.has(task_id):
+			pending.append(task_id)
+	return pending
+
+func _update_task_prompt() -> void:
+	if not is_instance_valid(task_prompt_label):
+		return
+	if current_task_station_id.is_empty():
+		task_prompt_label.text = "اقترب من إحدى محطات المهام"
+		return
+	if NetworkManager.latest_phase != GameRules.Phase.PLAYING:
+		task_prompt_label.text = "ابدأ الجولة أولاً لتفعيل المهام"
+		return
+	var pending := _get_pending_tasks_for_station(current_task_station_id)
+	if pending.is_empty():
+		task_prompt_label.text = "لا توجد مهام متبقية لك في %s" % GameRules.get_task_station_name(current_task_station_id)
+	else:
+		task_prompt_label.text = "اضغط E لإكمال مهمة في %s — المتبقي هنا: %d" % [
+			GameRules.get_task_station_name(current_task_station_id),
+			pending.size()
+		]
+
+func _try_complete_station_task() -> void:
+	if NetworkManager.latest_phase != GameRules.Phase.PLAYING:
+		_update_task_prompt()
+		return
+	var pending := _get_pending_tasks_for_station(current_task_station_id)
+	if pending.is_empty():
+		_update_task_prompt()
+		return
+	NetworkManager.complete_task(pending[0])
+	task_prompt_label.text = "جارٍ تسجيل المهمة..."
+
+func _on_private_tasks_received(_tasks: Array) -> void:
+	_update_task_prompt()
+
+func _on_task_completion_received(_task_id: String) -> void:
+	_update_task_prompt()
+
+func _on_task_completion_rejected(reason: String) -> void:
+	if is_instance_valid(task_prompt_label):
+		task_prompt_label.text = reason
+
+func _on_task_round_state_changed(_phase: int, _roster: Dictionary) -> void:
+	_update_task_prompt()
 
 func _build_map_collisions(root: Node) -> int:
 	var created := 0
