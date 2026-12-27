@@ -699,5 +699,35 @@ class CosmeticExportValidationTests(unittest.TestCase):
         )
 
 
+    def test_untracked_headwear_png_is_rejected(self):
+        from unittest.mock import patch
+
+        root = Path(__file__).resolve().parents[1]
+        manifest = json.loads((root / "Artwork" / "Exports" / "export-manifest.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as directory:
+            temporary_root = Path(directory)
+            for hat in manifest["headwear"]:
+                source = root / hat["source_svg"]
+                destination = temporary_root / hat["source_svg"]
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source, destination)
+
+            export_directory = temporary_root / "Artwork" / "Exports" / "Headwear"
+            export_directory.mkdir(parents=True)
+            (export_directory / "unlisted-experiment.png").write_bytes(b"not a registered export")
+            manifest_path = temporary_root / "Artwork" / "Exports" / "export-manifest.json"
+            manifest_path.parent.mkdir(parents=True, exist_ok=True)
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+            with patch.object(VALIDATOR, "ROOT", temporary_root), \\
+                 patch.object(VALIDATOR, "MANIFEST", manifest_path):
+                errors = VALIDATOR.validate()
+
+        self.assertTrue(
+            any("untracked headwear PNG" in error and "unlisted-experiment.png" in error for error in errors),
+            errors,
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
