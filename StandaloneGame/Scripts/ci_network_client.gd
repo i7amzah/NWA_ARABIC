@@ -20,7 +20,7 @@ func _run_client_test() -> void:
 			sent_position = true
 			NetworkManager.submit_player_position(Vector3(25.5, 3.1, -3.1), 0.25)
 		if sent_position:
-			var local_id := multiplayer.get_unique_id()
+			var local_id: int = NetworkManager.get_multiplayer().get_unique_id()
 			if NetworkManager.latest_positions.has(local_id):
 				var echoed_position: Vector3 = NetworkManager.latest_positions[local_id]
 				if echoed_position.distance_to(Vector3(25.5, 3.1, -3.1)) <= 0.2:
