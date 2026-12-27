@@ -62,3 +62,10 @@ The package-only probe run [52036542611](https://github.com/i7amzah/NWA_ARABIC/a
 A separate compile-only source file now checks access to these exact members against the restored package. Its workflow run is [52036803845](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52036803845) and is still running at the time of this update. Even a successful compile proves only that the members exist in this package snapshot; it does not prove exact Steam Build ID 26576233 matching or in-game behavior.
 
 The package metadata also shows that the built-in `SupportedLangs` enum has no Arabic entry. Arabic localization needs a separately verified implementation path.
+
+
+### Dedicated hat registration scaffold
+
+`Examples/FungleAPI/NWAHats.cs.template` now records the source-confirmed `CustomHat` path for the first NWA cap. It uses one stable cached `CustomHat[]`, leaves `BlocksVisors` false, and has separate placeholders for the eight `HatViewData` direction/state images. `MainImage` is required for FungleAPI's preview setup. Each lazy sprite is checked for a failed/null load.
+
+This is a compile-blocked template, not a finished asset or plugin. No final directional PNGs exist yet; the PPU remains an explicit zero sentinel; and the 300×375 SVG remains a layout candidate only. Keep the template blocked until the complete sprite set and target-build requirements are verified.
