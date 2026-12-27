@@ -376,6 +376,17 @@ class CosmeticExportValidationTests(unittest.TestCase):
                     self.assertTrue(any("status must be" in error for error in errors))
 
 
+    def test_fungleapi_hat_template_stays_blocked_until_runtime_assets_are_verified(self):
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[1]
+        template_path = root / "Examples" / "FungleAPI" / "NWAHats.cs.template"
+        template = template_path.read_text(encoding="utf-8")
+
+        self.assertIn("#error NWA hat template is intentionally blocked", template)
+        self.assertIn("private const float PixelsPerUnitToConfirm = 0f;", template)
+        self.assertIn("TEMPLATE ONLY — not part of a build project and not installable.", template)
+
     def test_headwear_template_resource_names_match_manifest_views(self):
         import json
         import re
