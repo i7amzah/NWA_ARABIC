@@ -2,27 +2,39 @@ extends Node
 
 signal connection_status(message: String)
 signal lobby_roster_received(roster: Dictionary)
+signal round_state_received(phase: int, roster: Dictionary)
+signal private_role_received(role: int)
 
 const DEFAULT_PORT := 8910
 const MAX_PLAYERS := 15
 
 var peer: ENetMultiplayerPeer
+var is_host := false
+
+func _ready() -> void:
+	GameRules.phase_changed.connect(_on_server_phase_changed)
 
 func host_game(player_name: String, port: int = DEFAULT_PORT) -> Error:
+	close_connection()
 	peer = ENetMultiplayerPeer.new()
 	var error := peer.create_server(port, MAX_PLAYERS - 1)
 	if error != OK:
 		connection_status.emit("تعذّر إنشاء الغرفة: %s" % error_string(error))
 		return error
 	multiplayer.multiplayer_peer = peer
+	is_host = true
 	GameRules.reset_lobby()
 	GameRules.register_player(1, player_name)
-	multiplayer.peer_connected.connect(_on_peer_connected)
-	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	if not multiplayer.peer_connected.is_connected(_on_peer_connected):
+		multiplayer.peer_connected.connect(_on_peer_connected)
+	if not multiplayer.peer_disconnected.is_connected(_on_peer_disconnected):
+		multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	_broadcast_round_state()
 	connection_status.emit("الغرفة جاهزة. المنفذ: %d" % port)
 	return OK
 
 func join_game(address: String, player_name: String, port: int = DEFAULT_PORT) -> Error:
+	close_connection()
 	var clean_address := address.strip_edges()
 	if clean_address.is_empty():
 		connection_status.emit("اكتب عنوان المضيف أولاً.")
@@ -33,6 +45,7 @@ func join_game(address: String, player_name: String, port: int = DEFAULT_PORT) -
 		connection_status.emit("تعذّر الاتصال: %s" % error_string(error))
 		return error
 	multiplayer.multiplayer_peer = peer
+	is_host = false
 	if not multiplayer.connected_to_server.is_connected(_on_connected_to_server):
 		multiplayer.connected_to_server.connect(_on_connected_to_server.bind(player_name))
 	if not multiplayer.connection_failed.is_connected(_on_connection_failed):
@@ -45,15 +58,31 @@ func close_connection() -> void:
 		multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = null
 	peer = null
+	is_host = false
+
+func start_round() -> void:
+	if is_host and multiplayer.is_server():
+		_start_round_on_server()
+	elif multiplayer.multiplayer_peer:
+		request_start_round.rpc_id(1)
+
+func _start_round_on_server() -> void:
+	if not multiplayer.is_server():
+		return
+	if not GameRules.begin_round():
+		return
+	for peer_id in GameRules.players:
+		receive_private_role.rpc_id(int(peer_id), GameRules.get_role(int(peer_id)))
+	_broadcast_round_state()
 
 func _on_peer_connected(_peer_id: int) -> void:
 	if multiplayer.is_server():
-		_broadcast_roster()
+		_broadcast_round_state()
 
 func _on_peer_disconnected(peer_id: int) -> void:
 	if multiplayer.is_server():
 		GameRules.remove_player(peer_id)
-		_broadcast_roster()
+		_broadcast_round_state()
 
 func _on_connected_to_server(player_name: String) -> void:
 	connection_status.emit("تم الاتصال بالمضيف.")
@@ -62,19 +91,39 @@ func _on_connected_to_server(player_name: String) -> void:
 func _on_connection_failed() -> void:
 	connection_status.emit("فشل الاتصال بالغرفة.")
 
+func _on_server_phase_changed(_phase: int) -> void:
+	if multiplayer.is_server():
+		_broadcast_round_state()
+
 @rpc("any_peer", "reliable")
 func request_join(player_name: String) -> void:
 	if not multiplayer.is_server() or GameRules.phase != GameRules.Phase.LOBBY:
 		return
 	var sender_id := multiplayer.get_remote_sender_id()
 	GameRules.register_player(sender_id, player_name)
-	_broadcast_roster()
+	_broadcast_round_state()
 
-func _broadcast_roster() -> void:
+@rpc("any_peer", "reliable")
+func request_start_round() -> void:
+	if not multiplayer.is_server():
+		return
+	_start_round_on_server()
+
+func _broadcast_round_state() -> void:
+	if not multiplayer.is_server():
+		return
 	var roster := GameRules.get_public_roster()
 	receive_roster.rpc(roster)
-	lobby_roster_received.emit(roster)
+	receive_round_state.rpc(int(GameRules.phase), roster)
 
 @rpc("authority", "call_local", "reliable")
 func receive_roster(roster: Dictionary) -> void:
 	lobby_roster_received.emit(roster)
+
+@rpc("authority", "call_local", "reliable")
+func receive_round_state(phase: int, roster: Dictionary) -> void:
+	round_state_received.emit(phase, roster)
+
+@rpc("authority", "reliable")
+func receive_private_role(role: int) -> void:
+	private_role_received.emit(role)
