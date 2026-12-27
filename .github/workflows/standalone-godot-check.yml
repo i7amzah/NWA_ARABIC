@@ -52,7 +52,7 @@ jobs:
           print("PHOENIX_NODE_INVENTORY_BEGIN")
           for index, node in enumerate(nodes):
               if node.get("mesh") is not None:
-                  print(f"PHOENIX_MESH_NODE_{index}: {node.get('name', '<unnamed>')}")
+                  print(f"PHOENIX_MESH_NODE_{index}: {node.get('name', '<unnamed>')} | translation={node.get('translation', [])} | rotation={node.get('rotation', [])} | scale={node.get('scale', [])} | matrix={node.get('matrix', [])}")
           print("PHOENIX_NODE_INVENTORY_END")
           PY
 
