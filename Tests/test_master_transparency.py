@@ -68,6 +68,12 @@ class MasterTransparencyTests(unittest.TestCase):
         )
         self.assertTrue(any("vector-only" in error for error in errors))
 
+    def test_all_repository_effect_masters_use_vector_text_paths(self):
+        for name in sorted(EXPECTED_EFFECT_MASTERS):
+            with self.subTest(master=name):
+                source = (EFFECT_MASTERS / name).read_text(encoding="utf-8")
+                self.assertNotRegex(source, r"<text\\b")
+
 
 if __name__ == "__main__":
     unittest.main()
