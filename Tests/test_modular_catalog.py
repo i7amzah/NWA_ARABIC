@@ -102,7 +102,7 @@ class ModularCatalogTests(unittest.TestCase):
                     self.assertTrue((root / component["artwork_master"]).is_file())
                     self.assertIsNone(component["runtime_export"])
                     checked += 1
-        self.assertEqual(checked, 11)
+        self.assertEqual(checked, 14)
 
     def test_black_streetwear_cap_cannot_reuse_gray_jersey_cap_master(self):
         data = json.loads(CATALOG.read_text(encoding="utf-8"))
