@@ -22,12 +22,40 @@ public sealed class ContractPlugin : BasePlugin, IFungleBasePlugin
 
 public sealed class ContractCosmetics : ModCosmetics
 {
-    // Source-level proof that this pinned API exposes a dedicated hat category.
+    private static readonly Translator ContractHatName = new("NWA API Contract Hat");
+
+    // Cached array mirrors the stable registration pattern required by Add(),
+    // which reads each category property for the null check and both list adds.
+    private CustomHat[] RegisteredHats =
+    {
+        new CustomHat(ContractHatName, ConfigureHat)
+        {
+            BlocksVisors = false,
+            NoBounce = false,
+            InFront = true
+        }
+    };
+
+    // Source-level proof of the dedicated hat category and CustomHat constructor.
     // No NWA asset is registered here and no runtime compatibility is implied.
     public override CustomHat[] Hats
     {
-        get => Array.Empty<CustomHat>();
-        protected set => base.Hats = value;
+        get => RegisteredHats;
+        protected set => RegisteredHats = value;
+    }
+
+    private static void ConfigureHat(HatViewData view)
+    {
+        // Compile-only assignments. This callback is never invoked by the probe.
+        view.MainImage = null!;
+        view.BackImage = null!;
+        view.LeftMainImage = null!;
+        view.LeftBackImage = null!;
+        view.ClimbImage = null!;
+        view.FloorImage = null!;
+        view.LeftClimbImage = null!;
+        view.LeftFloorImage = null!;
+        view.MatchPlayerColor = false;
     }
 
     // Generic compile-contract placeholders only; these are not approved NWA outfits.
