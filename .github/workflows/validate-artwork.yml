@@ -20,6 +20,7 @@ on:
     paths:
       - "Artwork/**"
       - "Cosmetics/Outfits/outfits.json"
+      - "Cosmetics/Effects/effects.json"
       - "Tools/validate_artwork.py"
       - "Tools/validate_artwork_preview.py"
       - "Tools/validate_cosmetic_exports.py"
@@ -27,6 +28,7 @@ on:
       - "Tests/test_master_transparency.py"
       - "Tests/test_artwork_catalog_validation.py"
       - "Tests/test_artwork_preview_language.py"
+      - "Tests/test_cosmetic_catalog_language.py"
       - ".github/workflows/validate-artwork.yml"
   workflow_dispatch:
 
