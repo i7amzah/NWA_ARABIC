@@ -154,6 +154,7 @@ func request_player_position(position: Vector3, yaw: float) -> void:
 @rpc("authority", "unreliable_ordered")
 func receive_player_position(player_id: int, position: Vector3, yaw: float) -> void:
 	latest_positions[player_id] = position
+	latest_yaws[player_id] = yaw
 	player_position_received.emit(player_id, position, yaw)
 
 func _complete_task_on_server(player_id: int, task_id: String) -> void:
