@@ -179,6 +179,9 @@ def validate(path: Path = CATALOG) -> list[str]:
                                         continue
                                     if attribute.lower().startswith("on"):
                                         errors.append(f"modular catalog: {component_id} SVG must not contain event-handler attributes")
+                                    local_attribute = attribute.rsplit("}", 1)[-1].lower()
+                                    if local_attribute == "src" or attribute == "{http://www.w3.org/XML/1998/namespace}base":
+                                        errors.append(f"modular catalog: {component_id} SVG must not define external resource source/base attributes")
                                     if "@import" in value.lower():
                                         errors.append(f"modular catalog: {component_id} SVG must not import external stylesheets")
                                     for match in re.finditer(r"url\((.*?)\)", value):
