@@ -60,6 +60,7 @@ func _register_controls() -> void:
 	_add_key_action("move_left", KEY_LEFT)
 	_add_key_action("move_right", KEY_RIGHT)
 	_add_key_action("jump", KEY_SPACE)
+	_add_key_action("interact", KEY_E)
 
 func _add_key_action(action_name: String, key_code: Key) -> void:
 	if not InputMap.has_action(action_name):
