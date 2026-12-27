@@ -124,6 +124,6 @@ func receive_roster(roster: Dictionary) -> void:
 func receive_round_state(phase: int, roster: Dictionary) -> void:
 	round_state_received.emit(phase, roster)
 
-@rpc("authority", "reliable")
+@rpc("authority", "call_local", "reliable")
 func receive_private_role(role: int) -> void:
 	private_role_received.emit(role)
