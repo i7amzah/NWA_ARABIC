@@ -16,6 +16,24 @@ var total_tasks: int = 0
 var meeting_votes: Dictionary = {}
 var ejected_player_id: int = 0
 const TASK_IDS: Array[String] = ["task_01", "task_02", "task_03", "task_04", "task_05", "task_06", "task_07", "task_08", "task_09", "task_10", "task_11", "task_12", "task_13", "task_14", "task_15"]
+const TASK_STATION_BY_ID := {
+	"task_01": "central", "task_02": "central", "task_03": "central", "task_04": "central",
+	"task_05": "bar", "task_06": "bar", "task_07": "bar", "task_08": "bar",
+	"task_09": "toilet", "task_10": "toilet", "task_11": "toilet", "task_12": "toilet",
+	"task_13": "ladder", "task_14": "ladder", "task_15": "ladder"
+}
+const TASK_STATION_POSITIONS := {
+	"central": Vector3(25.37299, 2.017519, -3.142944),
+	"bar": Vector3(29.20, 2.89625, 13.73),
+	"toilet": Vector3(-1.65, 2.017513, -0.24),
+	"ladder": Vector3(-20.88, 2.017519, 2.61)
+}
+const TASK_STATION_NAMES := {
+	"central": "المنطقة الوسطى",
+	"bar": "البار",
+	"toilet": "دورة المياه",
+	"ladder": "السلالم"
+}
 
 func reset_lobby() -> void:
 	players.clear()
@@ -98,6 +116,17 @@ func get_assigned_tasks(peer_id: int) -> Array:
 	if not players.has(peer_id):
 		return []
 	return (players[peer_id].assigned_tasks as Array).duplicate()
+
+func get_task_station_id(task_id: String) -> String:
+	return str(TASK_STATION_BY_ID.get(task_id, ""))
+
+func get_task_station_position(task_id: String) -> Vector3:
+	var station_id := get_task_station_id(task_id)
+	var position: Vector3 = TASK_STATION_POSITIONS.get(station_id, Vector3.ZERO)
+	return position
+
+func get_task_station_name(station_id: String) -> String:
+	return str(TASK_STATION_NAMES.get(station_id, "محطة مهمة"))
 
 func complete_task(peer_id: int, task_id: String) -> bool:
 	if phase != Phase.PLAYING or not players.has(peer_id):
