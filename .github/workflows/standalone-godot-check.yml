@@ -19,6 +19,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Download Phoenix NWA map asset
+        run: |
+          mkdir -p StandaloneGame/Assets
+          curl -L --fail --retry 3 \
+            https://raw.githubusercontent.com/i7amzah/Phoenix-NWA-Game/main/assets/phoenix-map.glb.glb \
+            -o StandaloneGame/Assets/phoenix-map.glb
+          test -s StandaloneGame/Assets/phoenix-map.glb
+
       - name: Download Godot 4.8
         run: |
           curl -L --fail --retry 3 \
