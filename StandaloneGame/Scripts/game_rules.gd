@@ -1,0 +1,188 @@
+extends Node
+class_name GameRulesState
+
+signal phase_changed(phase: int)
+signal roster_changed(roster: Dictionary)
+signal round_message(message: String)
+signal game_finished(winner: String, reason: String)
+
+enum Phase { MENU, LOBBY, PLAYING, MEETING, ENDED }
+enum Role { CREWMATE, IMPOSTOR }
+
+var phase: Phase = Phase.MENU
+var players: Dictionary = {}
+var completed_tasks: int = 0
+var total_tasks: int = 0
+var meeting_votes: Dictionary = {}
+var ejected_player_id: int = 0
+
+func reset_lobby() -> void:
+	players.clear()
+	completed_tasks = 0
+	total_tasks = 0
+	meeting_votes.clear()
+	ejected_player_id = 0
+	_set_phase(Phase.LOBBY)
+	roster_changed.emit(get_public_roster())
+
+func register_player(peer_id: int, player_name: String) -> void:
+	if phase != Phase.LOBBY or peer_id <= 0:
+		return
+	if players.has(peer_id):
+		return
+	var clean_name := player_name.strip_edges().substr(0, 16)
+	if clean_name.is_empty():
+		clean_name = "Player %d" % peer_id
+	players[peer_id] = {
+		"name": clean_name,
+		"alive": true,
+		"role": Role.CREWMATE,
+		"tasks_done": 0,
+		"tasks_total": 0,
+		"vote": -1
+	}
+	roster_changed.emit(get_public_roster())
+
+func remove_player(peer_id: int) -> void:
+	if not players.has(peer_id):
+		return
+	players.erase(peer_id)
+	roster_changed.emit(get_public_roster())
+	if phase == Phase.PLAYING or phase == Phase.MEETING:
+		_check_victory()
+
+func get_public_roster() -> Dictionary:
+	var result: Dictionary = {}
+	for peer_id in players:
+		var p: Dictionary = players[peer_id]
+		result[peer_id] = {"name": p.name, "alive": p.alive}
+	return result
+
+func begin_round(impostor_count: int = 1, tasks_per_player: int = 5) -> bool:
+	if phase != Phase.LOBBY or players.size() < 4:
+		round_message.emit("تحتاج الجولة إلى أربعة لاعبين على الأقل.")
+		return false
+	var ids: Array = players.keys()
+	ids.shuffle()
+	var safe_impostor_count := clampi(impostor_count, 1, mini(3, ids.size() - 1))
+	total_tasks = 0
+	completed_tasks = 0
+	meeting_votes.clear()
+	for index in ids.size():
+		var peer_id: int = ids[index]
+		var p: Dictionary = players[peer_id]
+		p.role = Role.IMPOSTOR if index < safe_impostor_count else Role.CREWMATE
+		p.alive = true
+		p.vote = -1
+		p.tasks_done = 0
+		p.tasks_total = tasks_per_player if p.role == Role.CREWMATE else 0
+		total_tasks += p.tasks_total
+		players[peer_id] = p
+	_set_phase(Phase.PLAYING)
+	round_message.emit("بدأت الجولة.")
+	return true
+
+func get_role(peer_id: int) -> int:
+	if not players.has(peer_id):
+		return Role.CREWMATE
+	return int(players[peer_id].role)
+
+func complete_task(peer_id: int) -> void:
+	if phase != Phase.PLAYING or not players.has(peer_id):
+		return
+	var p: Dictionary = players[peer_id]
+	if not p.alive or p.role != Role.CREWMATE or p.tasks_done >= p.tasks_total:
+		return
+	p.tasks_done += 1
+	players[peer_id] = p
+	completed_tasks += 1
+	round_message.emit("اكتملت مهمة. %d / %d" % [completed_tasks, total_tasks])
+	_check_victory()
+
+func call_meeting(caller_id: int) -> bool:
+	if phase != Phase.PLAYING or not players.has(caller_id):
+		return false
+	if not players[caller_id].alive:
+		return false
+	meeting_votes.clear()
+	for peer_id in players:
+		var p: Dictionary = players[peer_id]
+		p.vote = -1
+		players[peer_id] = p
+	_set_phase(Phase.MEETING)
+	round_message.emit("بدأ الاجتماع.")
+	return true
+
+func cast_vote(voter_id: int, target_id: int) -> bool:
+	if phase != Phase.MEETING or not players.has(voter_id):
+		return false
+	if not players[voter_id].alive or players[voter_id].vote != -1:
+		return false
+	if target_id != 0 and (not players.has(target_id) or not players[target_id].alive):
+		return false
+	var p: Dictionary = players[voter_id]
+	p.vote = target_id
+	players[voter_id] = p
+	meeting_votes[target_id] = int(meeting_votes.get(target_id, 0)) + 1
+	if _all_alive_players_voted():
+		_resolve_vote()
+	return true
+
+func _all_alive_players_voted() -> bool:
+	for peer_id in players:
+		var p: Dictionary = players[peer_id]
+		if p.alive and p.vote == -1:
+			return false
+	return true
+
+func _resolve_vote() -> void:
+	var highest := 0
+	var leaders: Array[int] = []
+	for target_id in meeting_votes:
+		var count: int = meeting_votes[target_id]
+		if count > highest:
+			highest = count
+			leaders = [int(target_id)]
+		elif count == highest:
+			leaders.append(int(target_id))
+	ejected_player_id = 0
+	if leaders.size() == 1 and leaders[0] != 0:
+		ejected_player_id = leaders[0]
+		var ejected: Dictionary = players[ejected_player_id]
+		ejected.alive = false
+		players[ejected_player_id] = ejected
+		round_message.emit("%s خرج من الجولة." % ejected.name)
+	else:
+		round_message.emit("لم يتم إخراج أي لاعب.")
+	roster_changed.emit(get_public_roster())
+	_set_phase(Phase.PLAYING)
+	_check_victory()
+
+func _check_victory() -> void:
+	if phase != Phase.PLAYING and phase != Phase.MEETING:
+		return
+	var impostors_alive := 0
+	var crew_alive := 0
+	for peer_id in players:
+		var p: Dictionary = players[peer_id]
+		if not p.alive:
+			continue
+		if p.role == Role.IMPOSTOR:
+			impostors_alive += 1
+		else:
+			crew_alive += 1
+	if impostors_alive == 0:
+		_finish_game("CREWMATES", "تم إبعاد جميع المحتالين.")
+	elif impostors_alive >= crew_alive:
+		_finish_game("IMPOSTORS", "تساوى عدد المحتالين مع أفراد الطاقم.")
+	elif total_tasks > 0 and completed_tasks >= total_tasks:
+		_finish_game("CREWMATES", "أكمل الطاقم جميع المهام.")
+
+func _finish_game(winner: String, reason: String) -> void:
+	_set_phase(Phase.ENDED)
+	game_finished.emit(winner, reason)
+	round_message.emit(reason)
+
+func _set_phase(next_phase: Phase) -> void:
+	phase = next_phase
+	phase_changed.emit(phase)
