@@ -37,15 +37,24 @@ func _run_smoke_test() -> void:
 	print("PHOENIX_MAP_BOUNDS: ", map_root.get("map_bounds"))
 	print("PHOENIX_PLAYER_SPAWN: ", player.global_position)
 
-	await physics_frame
+	for _frame in range(30):
+		await physics_frame
 	var spawn_space := player.get_world_3d().direct_space_state
 	var spawn_ray := PhysicsRayQueryParameters3D.create(
-		player.global_position + Vector3.UP * 5.0,
-		player.global_position - Vector3.UP * 5.0
+		player.global_position + Vector3.UP * 0.5,
+		player.global_position - Vector3.UP * 0.2
 	)
 	spawn_ray.collision_mask = 1
-	if spawn_space.intersect_ray(spawn_ray).is_empty():
-		push_error("Player spawn is not above a Phoenix collision surface.")
+	spawn_ray.exclude = [player.get_rid()]
+	var spawn_hit := spawn_space.intersect_ray(spawn_ray)
+	if spawn_hit.is_empty():
+		push_error("Player did not settle above a Phoenix collision surface.")
+		quit(1)
+		return
+	var floor_gap := player.global_position.y - spawn_hit.position.y
+	print("PHOENIX_PLAYER_FLOOR_GAP: ", floor_gap)
+	if absf(floor_gap - 0.025) > 0.35:
+		push_error("Player spawn height is not stable above the playable floor.")
 		quit(1)
 		return
 
