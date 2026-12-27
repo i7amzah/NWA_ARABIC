@@ -30,7 +30,7 @@ jobs:
         run: dotnet restore BuildProbe/NWASteamPackageProbe.csproj --configfile BuildProbe/NuGet.Config
       - name: Build package-only probe and metadata inspector
         run: dotnet build BuildProbe/NWASteamPackageProbe.csproj --configuration Release --no-restore
-      - name: Inspect skin, language enum, and localization API metadata
+      - name: Inspect hat/skin view-data, cosmetic data, language enum, and localization API metadata
         run: dotnet BuildProbe/bin/Release/net6.0/NWA.SteamPackageProbe.dll
       - name: Report probe boundary
         shell: pwsh
