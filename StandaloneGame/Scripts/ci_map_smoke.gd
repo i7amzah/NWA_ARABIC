@@ -52,6 +52,38 @@ func _run_smoke_test() -> void:
 		return
 	remote_avatar.queue_free()
 
+	for task_number in range(1, 16):
+		var task_id := "task_%02d" % task_number
+		map_root.call("_setup_task_minigame", task_id)
+		match task_number % 3:
+			1:
+				var sequence: Array = map_root.get("puzzle_sequence")
+				for value in sequence:
+					map_root.call("_on_sequence_number_pressed", int(value))
+			2:
+				var slider: HSlider = map_root.get("puzzle_slider")
+				var target_value: int = map_root.get("puzzle_target_value")
+				slider.value = target_value
+				map_root.call("_check_calibration")
+			0:
+				var target_mask := (task_number * 5 + 3) % 16
+				var target_states: Array = []
+				for switch_index in range(4):
+					var enabled := (target_mask & (1 << switch_index)) != 0
+					target_states.append(enabled)
+					if enabled:
+						map_root.call("_toggle_task_switch", switch_index)
+				map_root.call("_verify_task_switches", target_states)
+		if not bool(map_root.get("puzzle_solved")):
+			push_error("Interactive task puzzle did not solve for %s." % task_id)
+			quit(1)
+			return
+		var completion_button: Button = map_root.get("task_complete_button")
+		if completion_button.disabled:
+			push_error("Solved task puzzle did not unlock completion for %s." % task_id)
+			quit(1)
+			return
+
 	var task_stations := map_root.find_children("TaskStation_*", "Node3D", true, false)
 	if task_stations.size() != 4:
 		push_error("Phoenix map did not create all four task stations.")
