@@ -21,6 +21,9 @@ namespace NWAArabic.Cosmetics
         private static readonly Translator GrayJerseyCapName =
             new Translator("NWA Gray Jersey Cap");
 
+        private static readonly Translator BlackStreetwearCapName =
+            new Translator("NWA Black Streetwear Cap");
+
         // The resource names are placeholders until transparent PNG exports exist.
         // Separate source files are listed because HatViewData exposes directional
         // and state images; do not silently reuse a front-facing sprite for all views.
@@ -41,11 +44,35 @@ namespace NWAArabic.Cosmetics
         private static readonly LateSprite LeftFloorImage =
             new LateSprite("NWAArabic.Assets.Hats.gray-jersey-cap.left-floor.png", PixelsPerUnitToConfirm);
 
+        // Separate directional/state resources for the black streetwear cap.
+        private static readonly LateSprite BlackMainImage =
+            new LateSprite("NWAArabic.Assets.Hats.black-streetwear-cap.main.png", PixelsPerUnitToConfirm);
+        private static readonly LateSprite BlackBackImage =
+            new LateSprite("NWAArabic.Assets.Hats.black-streetwear-cap.back.png", PixelsPerUnitToConfirm);
+        private static readonly LateSprite BlackLeftMainImage =
+            new LateSprite("NWAArabic.Assets.Hats.black-streetwear-cap.left-main.png", PixelsPerUnitToConfirm);
+        private static readonly LateSprite BlackLeftBackImage =
+            new LateSprite("NWAArabic.Assets.Hats.black-streetwear-cap.left-back.png", PixelsPerUnitToConfirm);
+        private static readonly LateSprite BlackClimbImage =
+            new LateSprite("NWAArabic.Assets.Hats.black-streetwear-cap.climb.png", PixelsPerUnitToConfirm);
+        private static readonly LateSprite BlackFloorImage =
+            new LateSprite("NWAArabic.Assets.Hats.black-streetwear-cap.floor.png", PixelsPerUnitToConfirm);
+        private static readonly LateSprite BlackLeftClimbImage =
+            new LateSprite("NWAArabic.Assets.Hats.black-streetwear-cap.left-climb.png", PixelsPerUnitToConfirm);
+        private static readonly LateSprite BlackLeftFloorImage =
+            new LateSprite("NWAArabic.Assets.Hats.black-streetwear-cap.left-floor.png", PixelsPerUnitToConfirm);
+
         // CosmeticManager.Add reads Hats more than once. Keep the same array and
         // CustomHat instance stable across all getter calls.
         private CustomHat[] RegisteredHats =
         {
             new CustomHat(GrayJerseyCapName, ConfigureGrayJerseyCap)
+            {
+                BlocksVisors = false,
+                NoBounce = false,
+                InFront = true
+            },
+            new CustomHat(BlackStreetwearCapName, ConfigureBlackStreetwearCap)
             {
                 BlocksVisors = false,
                 NoBounce = false,
@@ -80,6 +107,19 @@ namespace NWAArabic.Cosmetics
             view.LeftFloorImage = RequireSprite(LeftFloorImage, nameof(view.LeftFloorImage));
 
             // Preserve the standard player color behavior; this is not a visor.
+            view.MatchPlayerColor = false;
+        }
+
+        private static void ConfigureBlackStreetwearCap(HatViewData view)
+        {
+            view.MainImage = RequireSprite(BlackMainImage, nameof(view.MainImage));
+            view.BackImage = RequireSprite(BlackBackImage, nameof(view.BackImage));
+            view.LeftMainImage = RequireSprite(BlackLeftMainImage, nameof(view.LeftMainImage));
+            view.LeftBackImage = RequireSprite(BlackLeftBackImage, nameof(view.LeftBackImage));
+            view.ClimbImage = RequireSprite(BlackClimbImage, nameof(view.ClimbImage));
+            view.FloorImage = RequireSprite(BlackFloorImage, nameof(view.FloorImage));
+            view.LeftClimbImage = RequireSprite(BlackLeftClimbImage, nameof(view.LeftClimbImage));
+            view.LeftFloorImage = RequireSprite(BlackLeftFloorImage, nameof(view.LeftFloorImage));
             view.MatchPlayerColor = false;
         }
     }
