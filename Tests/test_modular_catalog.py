@@ -84,6 +84,23 @@ class ModularCatalogTests(unittest.TestCase):
             for node in root.iter()
         ))
 
+    def test_validator_rejects_mislabeled_4x5_layout_candidate(self):
+        from unittest.mock import patch
+        import xml.etree.ElementTree as ET
+        candidate = CATALOG.parents[2] / "Artwork/Masters/Modular/Headwear/nwa-cap-4x5-layout-candidate.svg"
+        original_parse = ET.parse
+        with tempfile.TemporaryDirectory() as directory:
+            altered_path = Path(directory) / "mislabelled-layout.svg"
+            source = candidate.read_text(encoding="utf-8")
+            altered_path.write_text(source.replace("NWA Gray Jersey Set Cap — 4:5 Layout Candidate", "NWA Black Baseball Cap", 1), encoding="utf-8")
+            def parse_with_mislabel(path):
+                if Path(path) == candidate:
+                    return original_parse(altered_path)
+                return original_parse(path)
+            with patch("Tools.validate_modular_catalog.ET.parse", side_effect=parse_with_mislabel):
+                errors = validate()
+        self.assertTrue(any("4:5 layout candidate title must identify the Gray Jersey cap" in error for error in errors))
+
     def test_cap_has_unverified_4x5_layout_candidate(self):
         data = json.loads(CATALOG.read_text(encoding="utf-8"))
         cap = data["designs"][0]["components"][0]
