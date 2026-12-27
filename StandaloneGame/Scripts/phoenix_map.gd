@@ -115,10 +115,7 @@ func _load_phoenix_map() -> void:
 
 	var spawn_position := _find_ground_spawn()
 	local_player_id = multiplayer.get_unique_id() if multiplayer.multiplayer_peer else 1
-	var spawn_slot := maxi(0, local_player_id - 1)
-	if spawn_slot > 0:
-		var spawn_angle := float(spawn_slot) * 2.39996323
-		spawn_position += Vector3(cos(spawn_angle) * 2.2, 0.0, sin(spawn_angle) * 2.2)
+	spawn_position = _get_spawn_position_for_peer(spawn_position, local_player_id)
 	var local_player := CharacterBody3D.new()
 	local_player.name = "LocalPlayer"
 	local_player.set_script(PLAYER_SCRIPT)
@@ -128,6 +125,13 @@ func _load_phoenix_map() -> void:
 	_create_task_stations()
 	_update_task_prompt()
 	status_label.text = "الخريطة جاهزة — %d مجسم تصادم — اللاعبون متصلون" % collision_mesh_count
+
+func _get_spawn_position_for_peer(base_position: Vector3, peer_id: int) -> Vector3:
+	var spawn_slot := maxi(0, peer_id - 1)
+	if spawn_slot == 0:
+		return base_position
+	var spawn_angle := float(spawn_slot) * 2.39996323
+	return base_position + Vector3(cos(spawn_angle) * 2.2, 0.0, sin(spawn_angle) * 2.2)
 
 func _spawn_roster_players(_spawn_position: Vector3) -> void:
 	_on_roster_updated(NetworkManager.get_latest_roster())
