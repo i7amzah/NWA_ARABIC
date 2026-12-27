@@ -27,6 +27,26 @@ During initialization, the framework creates a `SkinViewData`, invokes the confi
 
 The source exposes `IdleFrame`, `EjectFrame`, and `MatchPlayerColor` as fields/properties used by the current compile-only contract. Their correct runtime values, required frame content, and target-build expectations still need a matching reference skin and in-game test.
 
+### 2.1. Callback and preview behavior
+
+The pinned `CustomSkin` implementation has two separate callbacks:
+
+- `Action<SkinViewData>` configures the actual skin view data. The callback is invoked synchronously inside the individual `CustomSkin.Initialize()` path, after the framework creates the `SkinViewData` ScriptableObject and before it registers that object.
+- The optional `Action<PreviewViewData>` is passed to `BaseCosmetic`. If it is absent, `SetPreview(viewData.IdleFrame)` creates the preview data and assigns that supplied idle sprite as `PreviewSprite`. If it is present, the callback configures preview data instead of the default sprite assignment.
+
+The callback order matters: the preview callback is executed by `SetPreview` after the skin configuration callback. A preview callback does not replace or populate the in-game `SkinViewData` fields. The framework also does not validate that `IdleFrame` is non-null before passing it into the default preview path. A future implementation must validate the resolved sprite before relying on either the in-game view data or default preview. No field values or sprite assignment strategy are selected here.
+
+### 2.2. Compile-probe field coverage
+
+The repository's compile-only `BuildProbe/SkinApiCompileProbe.cs` checks read/write access for the following members against its configured generated interop references:
+
+- `SkinViewData.IdleFrame` and `SkinViewData.EjectFrame` as `UnityEngine.Sprite` references.
+- `SkinViewData.MatchPlayerColor` as a `bool`.
+- `SkinViewData.IdleAnim` and `SkinViewData.RunAnim` as `UnityEngine.AnimationClip` references.
+- `SkinData.ViewDataRef` and `SkinData.StoreName`.
+
+This confirms that those members compile against the references supplied to that probe. It does not establish that the package is byte-for-byte the official target Steam depot for Build ID `26576233`, that every field is required, or that any particular animation reference is valid for an NWA skin. The exact target-build assembly identity and runtime behavior remain unverified.
+
 ### 3. Sprite loading and scale
 
 The pinned `LateSprite` constructor requires the caller to provide a `PixelsPerUnit` float. It does not provide a verified NWA default. The source-level contract therefore accepts a caller-supplied `verifiedPixelsPerUnit` value rather than embedding an arbitrary number.
