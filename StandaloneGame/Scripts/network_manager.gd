@@ -132,9 +132,11 @@ func _accept_player_position(player_id: int, position: Vector3, yaw: float) -> v
 	if latest_positions.has(player_id):
 		var previous: Vector3 = latest_positions[player_id]
 		var elapsed := maxf(0.05, now - float(last_position_times.get(player_id, now)))
-		var allowed_distance := 5.5 * elapsed + 0.85
+		var allowed_distance := 5.5 * minf(elapsed, 0.5) + 0.35
 		if previous.distance_to(position) > allowed_distance:
 			return
+	if not position.is_finite() or not is_finite(yaw):
+		return
 	latest_positions[player_id] = position
 	last_position_times[player_id] = now
 	player_position_received.emit(player_id, position, yaw)
@@ -194,9 +196,13 @@ func _start_round_on_server() -> void:
 		receive_private_tasks.rpc_id(player_id, GameRules.get_assigned_tasks(player_id))
 	_broadcast_round_state()
 
-func _on_peer_connected(_peer_id: int) -> void:
-	if multiplayer.is_server():
-		_broadcast_round_state()
+func _on_peer_connected(peer_id: int) -> void:
+	if not multiplayer.is_server():
+		return
+	for existing_id in latest_positions:
+		var existing_position: Vector3 = latest_positions[existing_id]
+		receive_player_position.rpc_id(peer_id, int(existing_id), existing_position, 0.0)
+	_broadcast_round_state()
 
 func _on_peer_disconnected(peer_id: int) -> void:
 	if multiplayer.is_server():
