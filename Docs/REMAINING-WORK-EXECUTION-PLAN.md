@@ -8,21 +8,22 @@ This plan separates work that can be completed in repository automation from wor
 
 Latest pinned FungleAPI source-contract check: [run 52022197285](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52022197285), commit `4a6d0b4570503dcfdb413ed08b5fb8e3ce338a4e` — **success**. This is a compile/source-contract check only, not an in-game load test.
 
-Latest completed repository validation: [run 52027117738](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52027117738) — **success**. The expanded artwork workflow completed all nine steps, including SVG/master validation, preview references, export-manifest validation, PNG export tests, vector-master transparency tests, and outfit-catalog/role-neutral tests. The follow-up transparency-test update also passed in [run 52027554258](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52027554258) and [run 52027554385](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52027554385); the new unit test explicitly covers all five effect masters as well as the four outfit masters. Earlier repository/source checks remain recorded in [run 52025437785](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52025437785). Package-only metadata inspection was previously verified in [run 51986223638](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51986223638), with 121 assemblies scanned and metadata-only output.
+Latest completed repository validation on commit [`c585fb7`](https://github.com/i7amzah/NWA_ARABIC/commit/c585fb729a7879524c725e80c85a6fcc71699136): artwork workflow [run 52031063154](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52031063154) — **success**; localization/RTL workflow [run 52031063058](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52031063058) — **success**. The latter completed RTL adapter contract compilation/tests, localization and Unicode checks, SVG validation, presentation-only outfit preview rendering/upload, export-manifest validation, FungleAPI template checks, semantic mapping checks, and supporting test suites. The latest test-only correction fixed PNG fixture byte escapes; it did not change runtime code or mark any asset as game-ready. Earlier expanded artwork and transparency checks remain recorded in [run 52027117738](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52027117738), [run 52027554258](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52027554258), and [run 52027554385](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52027554385). Package-only metadata inspection was previously verified in [run 51986223638](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51986223638), with 121 assemblies scanned and metadata-only output.
 
 ## 1. Repository validation
 
-Status: **automated checks passing on the latest completed run**
+Status: **automated checks passing on the latest completed runs**
 
 - Localization catalogs and placeholder/Unicode validation.
 - Semantic mapping structure and target inventory validation.
 - Call-site evidence template validation.
-- RTL fixture completeness.
+- RTL fixture completeness and compile-only adapter contract tests.
 - SVG artwork and cosmetic export-manifest validation.
+- Presentation-only outfit preview rendering.
 - FungleAPI template safety checks.
 - Python unit tests.
 
-Latest completed validation run: GitHub Actions run [52025437785](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52025437785), conclusion **success**. The preview-rendering tests validate the generated PNG signature and exact 1024 × 1024 output dimensions in addition to checking that outputs stay in the requested output directory.
+Latest completed runs: artwork [52031063154](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52031063154) and localization/RTL [52031063058](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52031063058), both on commit `c585fb729a7879524c725e80c85a6fcc71699136`, conclusion **success**. Preview-rendering validation is repository automation only; the previews are not game-ready sprites and do not prove in-game rendering.
 
 ## 2. Translation mapping (deferred)
 
