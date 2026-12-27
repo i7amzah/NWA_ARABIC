@@ -78,3 +78,19 @@ This ordering means a configured, valid `IdleFrame` is required by the preview s
 - [CustomSkin.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/CustomSkin.cs)
 - [ModCosmetics.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/ModCosmetics.cs)
 - [ExileControllerPatch.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/GlobalPatches/ExileControllerPatch.cs)
+
+
+### Custom hat asset and registration path
+
+The pinned `Cosmetics/CustomHat.cs` source confirms the constructor shape `CustomHat(StringNames, Action<HatViewData>, Action<PreviewViewData>?)`. During `Initialize()`, FungleAPI creates `HatData`, copies the `BlocksVisors`, `NoBounce`, and `InFront` flags from the `CustomHat` instance, creates a `HatViewData`, invokes the supplied configuration callback, copies `MatchPlayerColor` to `PreviewCrewmateColor`, sets the preview from `MainImage`, and registers the view data as `ViewData.<ProductId>`.
+
+Consequences for NWA:
+- `MainImage` must be a successfully loaded sprite because FungleAPI passes it directly to `SetPreview()`.
+- The eight image members confirmed in the package metadata are represented as separate resource placeholders in `Examples/FungleAPI/NWAHats.cs.template`; this avoids silently treating a front image as a valid back/left/climb/floor image.
+- The NWA hat sets `BlocksVisors = false` so the standard visor is not intentionally blocked.
+- The template checks each lazy sprite for null, but remains blocked by `#error` until all final assets and target-build settings are verified.
+- `CustomHat.Initialize()` source behavior does not supply sprite dimensions, PPU, pivot, crop, or a target-build asset recipe.
+
+`CosmeticManager.Add()` reads each category property repeatedly: it checks for null, then reads the property again for `AllHats.AddRange`, and again for `AllCosmetics.AddRange`. Therefore, the NWA `Hats` getter must return the same cached array and same `CustomHat` instances each time. Do not allocate a new array in the getter.
+
+The new compile-only source contract covers the constructor, `Hats` category, three hat flags, and all eight `HatViewData` image assignments plus `MatchPlayerColor`. It does not instantiate the game, load sprites, or prove Build ID 26576233 compatibility.
