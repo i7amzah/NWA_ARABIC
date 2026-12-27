@@ -88,6 +88,38 @@ class OutfitPreviewRenderingTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "cannot be decompressed"):
                 validate_preview_png(path)
 
+    def test_rejects_nonconsecutive_idat_chunks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "split-idat.png"
+            ihdr = struct.pack(">IIBBBBB", PREVIEW_SIZE, PREVIEW_SIZE, 8, 6, 0, 0, 0)
+            compressed = zlib.compress(b"\\x00" + (b"\\x00" * PREVIEW_SIZE * 4) * PREVIEW_SIZE)
+            split = len(compressed) // 2
+            path.write_bytes(
+                PNG_SIGNATURE
+                + png_chunk(b"IHDR", ihdr)
+                + png_chunk(b"IDAT", compressed[:split])
+                + png_chunk(b"tEXt", b"note\\x00between IDAT chunks")
+                + png_chunk(b"IDAT", compressed[split:])
+                + png_chunk(b"IEND", b"")
+            )
+            with self.assertRaisesRegex(RuntimeError, "must be consecutive"):
+                validate_preview_png(path)
+
+    def test_rejects_trailing_bytes_after_zlib_stream(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "trailing-zlib-data.png"
+            ihdr = struct.pack(">IIBBBBB", PREVIEW_SIZE, PREVIEW_SIZE, 8, 6, 0, 0, 0)
+            scanline = b"\\x00" + (b"\\x00" * PREVIEW_SIZE * 4)
+            compressed = zlib.compress(scanline * PREVIEW_SIZE) + b"unexpected"
+            path.write_bytes(
+                PNG_SIGNATURE
+                + png_chunk(b"IHDR", ihdr)
+                + png_chunk(b"IDAT", compressed)
+                + png_chunk(b"IEND", b"")
+            )
+            with self.assertRaisesRegex(RuntimeError, "trailing zlib stream"):
+                validate_preview_png(path)
+
     def test_rejects_wrong_preview_dimensions(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "wrong-size.png"
