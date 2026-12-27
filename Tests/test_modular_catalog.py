@@ -91,6 +91,18 @@ class ModularCatalogTests(unittest.TestCase):
             path.write_text(json.dumps(data), encoding="utf-8")
             self.assertTrue(any("must not claim a runtime export" in error for error in validate(path)))
 
+    def test_black_streetwear_cap_cannot_reuse_gray_jersey_cap_master(self):
+        data = json.loads(CATALOG.read_text(encoding="utf-8"))
+        cap = data["designs"][1]["components"][0]
+        self.assertEqual(cap["id"], "NWA_002_CAP")
+        self.assertIsNone(cap["artwork_master"])
+        self.assertEqual(cap["artwork_status"], "not_created_component_artwork_pending_reference_specific_master")
+        data["designs"][1]["components"][0]["artwork_master"] = data["designs"][0]["components"][0]["artwork_master"]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "catalog.json"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            self.assertTrue(any("must not point to a whole-outfit or unreviewed component master" in error for error in validate(path)))
+
 
 if __name__ == "__main__":
     unittest.main()
