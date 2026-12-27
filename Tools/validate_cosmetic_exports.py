@@ -289,6 +289,7 @@ def validate_headwear(manifest: dict, errors: list[str]) -> None:
         errors.append("headwear must be a JSON array")
         return
     seen_ids = []
+    seen_export_hashes: dict[str, str] = {}
     for index, hat in enumerate(hats):
         if not isinstance(hat, dict):
             errors.append(f"headwear[{index}] must be a JSON object")
@@ -374,6 +375,14 @@ def validate_headwear(manifest: dict, errors: list[str]) -> None:
             if not has_alpha or not has_transparency:
                 errors.append(f"{hat_id}/{view_name}: PNG must contain alpha and transparent pixels")
             digest = hashlib.sha256(candidate.read_bytes()).hexdigest()
+            previous_export = seen_export_hashes.get(digest)
+            if previous_export is not None:
+                errors.append(
+                    f"{hat_id}/{view_name}: PNG content duplicates {previous_export}; "
+                    "each directional/state export must be a distinct image"
+                )
+            else:
+                seen_export_hashes[digest] = f"{hat_id}/{view_name}"
             if view.get("sha256") != digest:
                 errors.append(f"{hat_id}/{view_name}: SHA-256 checksum mismatch")
     if set(seen_ids) != set(EXPECTED_HEADWEAR) or len(seen_ids) != len(EXPECTED_HEADWEAR):
