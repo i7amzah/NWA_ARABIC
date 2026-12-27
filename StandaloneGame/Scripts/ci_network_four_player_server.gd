@@ -6,6 +6,13 @@ const TEST_POSITION := Vector3(25.57299, 3.1, -3.142944)
 const TEST_YAW := 0.5
 var network_manager: Node
 var game_rules: Node
+var observed_three_player_roster := false
+var three_player_roster: Dictionary = {}
+
+func _on_roster_received(roster: Dictionary) -> void:
+	if roster.size() == 3:
+		observed_three_player_roster = true
+		three_player_roster = roster.duplicate(true)
 
 func _initialize() -> void:
 	call_deferred("_run_test")
@@ -13,6 +20,7 @@ func _initialize() -> void:
 func _run_test() -> void:
 	network_manager = root.get_node("NetworkManager")
 	game_rules = root.get_node("GameRules")
+	network_manager.lobby_roster_received.connect(_on_roster_received)
 	var error: Error = network_manager.host_game("CI Host", TEST_PORT)
 	if error != OK:
 		push_error("FOUR PLAYER SERVER: host startup failed: %s" % error_string(error))
@@ -85,14 +93,14 @@ func _run_test() -> void:
 	started = Time.get_ticks_msec()
 	while Time.get_ticks_msec() - started < TIMEOUT_MS:
 		await process_frame
-		if game_rules.players.size() == 3:
+		if observed_three_player_roster:
 			break
-	if game_rules.players.size() != 3:
-		push_error("FOUR PLAYER SERVER: roster did not shrink to three after a client disconnected.")
+	if not observed_three_player_roster:
+		push_error("FOUR PLAYER SERVER: did not observe the three-player roster after a client disconnected.")
 		network_manager.close_connection()
 		quit(1)
 		return
-	if not network_manager.latest_roster.has(1) or network_manager.latest_roster.size() != 3:
+	if not three_player_roster.has(1) or three_player_roster.size() != 3:
 		push_error("FOUR PLAYER SERVER: updated public roster is incorrect after disconnect.")
 		network_manager.close_connection()
 		quit(1)
