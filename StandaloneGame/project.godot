@@ -3,8 +3,8 @@
 config_version=5
 
 [application]
-config/name="NWA Standalone"
-run/main_scene="res://Scenes/Main.tscn"
+config/name="Phoenix NWA"
+run/main_scene="res://Scenes/PhoenixMap.tscn"
 
 [autoload]
 GameRules="*res://Scripts/game_rules.gd"
