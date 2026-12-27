@@ -4,5 +4,5 @@
 <desc id="desc">Silver NWA crown emblem on transparent background. Static artwork only.</desc>
 <path d="M65 354L99 119L205 226L256 67L307 226L413 119L447 354Z" fill="#aeb7c1" stroke="#eef1f4" stroke-width="16" stroke-linejoin="round"/>
 <path d="M89 382H423" stroke="#e0e5ea" stroke-width="23" stroke-linecap="round"/>
-<text x="256" y="318" text-anchor="middle" font-family="Arial,sans-serif" font-size="57" font-weight="700" letter-spacing="3" fill="#20252c">NWA</text>
+<path id="nwa-wordmark" transform="translate(-106 -147) scale(1.4)" d="M220 306 H226 L237 321 V306 H243 V332 H237 L226 317 V332 H220 Z M247 306 H253 L257 322 L261 306 H267 L271 322 L275 306 H281 L274 332 H268 L264 317 L260 332 H254 Z M285 332 L294 306 H300 L309 332 H302 L300 326 H293 L291 332 Z M295 320 H298 L296.5 314 Z" fill="#20252c" fill-rule="evenodd"/>
 </svg>
