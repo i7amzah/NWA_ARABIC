@@ -53,3 +53,12 @@ A second file, `Artwork/Masters/Modular/Headwear/nwa-cap-4x5-layout-candidate.sv
 - The 300×375 file is a layout candidate only; it is not approved as a final game texture.
 - The hat's actual in-game dimensions, pivot, offsets, preview setup, and view-data requirements remain unverified.
 - Do not export or register it as a game-ready asset until those values are confirmed against a working hat on Steam Build 26576233.
+
+
+## Restored Steam package metadata findings (27 December 2026)
+
+The package-only probe run [52036542611](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52036542611) completed successfully, restored the configured `AmongUs.GameLibs.Steam` package, built the metadata inspector, and inspected 121 assemblies. The inspected `HatViewData` exposes `MainImage`, `BackImage`, `LeftMainImage`, `LeftBackImage`, `ClimbImage`, `FloorImage`, `LeftClimbImage`, `LeftFloorImage`, and `MatchPlayerColor`. The `HatData` contract includes `ViewDataRef`, `InFront`, `NoBounce`, and `BlocksVisors`.
+
+A separate compile-only source file now checks access to these exact members against the restored package. Its workflow run is [52036803845](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52036803845) and is still running at the time of this update. Even a successful compile proves only that the members exist in this package snapshot; it does not prove exact Steam Build ID 26576233 matching or in-game behavior.
+
+The package metadata also shows that the built-in `SupportedLangs` enum has no Arabic entry. Arabic localization needs a separately verified implementation path.
