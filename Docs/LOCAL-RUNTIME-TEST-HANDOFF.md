@@ -7,7 +7,9 @@
 ## A. Before a test build is issued
 
 - [ ] Confirm the local Steam Among Us installation is on the public branch.
-- [ ] Confirm the installed Build ID is `26576233` using the local Steam app manifest for App ID `945360`. Share only the Build ID/version text, not account details or the full manifest.
+- [ ] Run the repository's read-only PowerShell check from the repository root: `powershell -ExecutionPolicy Bypass -File .\\Tools\\inspect_local_steam_build.ps1`. It checks Steam App ID `945360`, reports the installed Build ID, and verifies the presence of the install folder, IL2CPP metadata, and `GameAssembly.dll`. It does not modify or upload game files.
+- [ ] Confirm the output reports `BuildIdMatch=TRUE` for target Build ID `26576233`. If it reports a different ID or exits with an error, stop here; do not install a test plugin.
+- [ ] Share only these output lines: `InstalledBuildId`, `BuildIdMatch`, `InstallDirectoryExists`, `GlobalMetadataPresent`, and `GameAssemblyPresent`. Do not share the full Steam manifest or account details.
 - [ ] Record the exact FungleAPI release/source artifact and its SHA-256. Do not mix the GitHub release tag, NuGet package version, and source commit.
 - [ ] Resolve the framework package/source provenance and license review before packaging.
 - [ ] Produce a plugin build against the verified game/framework references.
