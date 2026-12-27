@@ -66,3 +66,18 @@ jobs:
       - name: Smoke test Phoenix map scene
         run: |
           ./Godot_v4.8-stable_linux.x86_64 --headless --path StandaloneGame --script res://Scripts/ci_map_smoke.gd
+
+      - name: Package standalone project with Phoenix map
+        run: |
+          test -s StandaloneGame/Assets/phoenix-map.glb
+          mkdir -p dist
+          zip -qr dist/NWA-Standalone-Phoenix-Project.zip StandaloneGame -x "StandaloneGame/.godot/*"
+          unzip -l dist/NWA-Standalone-Phoenix-Project.zip | grep -F "StandaloneGame/Assets/phoenix-map.glb"
+
+      - name: Upload standalone project package
+        uses: actions/upload-artifact@v4
+        with:
+          name: NWA-Standalone-Phoenix-Project
+          path: dist/NWA-Standalone-Phoenix-Project.zip
+          if-no-files-found: error
+          retention-days: 14
