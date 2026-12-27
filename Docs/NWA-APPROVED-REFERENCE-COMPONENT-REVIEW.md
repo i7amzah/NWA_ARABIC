@@ -50,3 +50,8 @@ These are separate visual assets, not a combined outfit and not runtime exports:
 - `Artwork/Concepts/Components/nwa-black-hoodie-concept.svg`
 
 The hoodie includes its attached hood as one garment. The concepts must remain separate/selectable only if a legitimate independent slot is later confirmed for the target build. Until then, do not claim in-game equip/removal support.
+
+- `Artwork/Concepts/Components/nwa-light-gray-hoodie-trousers-concept.svg`
+- `Artwork/Concepts/Components/nwa-light-gray-hoodie-backpack-concept.svg`
+
+These two additional assets are coordinated with the light-gray hoodie reference and remain presentation-only concepts, not confirmed game cosmetic exports.
