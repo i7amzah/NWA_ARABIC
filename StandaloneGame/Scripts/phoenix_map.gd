@@ -67,20 +67,14 @@ func _build_interface() -> void:
 	row.add_theme_constant_override("separation", 18)
 	top_bar.add_child(row)
 
-	var back_button := Button.new()
-	back_button.text = "رجوع"
-	back_button.custom_minimum_size = Vector2(120, 42)
-	back_button.pressed.connect(func(): get_tree().change_scene_to_file("res://Scenes/Main.tscn"))
-	row.add_child(back_button)
-
 	var title := Label.new()
-	title.text = "PHOENIX NWA — ساحة اللعب"
+	title.text = "PHOENIX NWA"
 	title.add_theme_font_size_override("font_size", 22)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(title)
 
 	status_label = Label.new()
-	status_label.text = "جاري تحميل الخريطة..."
+	status_label.text = ""
 	status_label.add_theme_font_size_override("font_size", 16)
 	row.add_child(status_label)
 
@@ -185,7 +179,7 @@ func _load_phoenix_map() -> void:
 	_spawn_roster_players(spawn_position)
 	_create_task_stations()
 	_update_task_prompt()
-	status_label.text = "الخريطة جاهزة — %d مجسم تصادم — اللاعبون متصلون" % collision_mesh_count
+	status_label.text = ""
 
 func _get_spawn_position_for_peer(base_position: Vector3, peer_id: int) -> Vector3:
 	var spawn_slot := maxi(0, peer_id - 1)
