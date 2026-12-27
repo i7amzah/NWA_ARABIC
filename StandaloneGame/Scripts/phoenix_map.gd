@@ -14,6 +14,7 @@ var remote_avatars: Dictionary = {}
 func _ready() -> void:
 	_build_interface()
 	NetworkManager.player_position_received.connect(_on_player_position_received)
+	NetworkManager.lobby_roster_received.connect(_on_roster_updated)
 	_load_phoenix_map()
 
 func _build_interface() -> void:
@@ -105,24 +106,26 @@ func _load_phoenix_map() -> void:
 	_spawn_roster_players(spawn_position)
 	status_label.text = "الخريطة جاهزة — %d مجسم تصادم — اللاعبون متصلون" % collision_mesh_count
 
-func _spawn_roster_players(spawn_position: Vector3) -> void:
-	var roster := NetworkManager.get_latest_roster()
-	var index := 0
+func _spawn_roster_players(_spawn_position: Vector3) -> void:
+	_on_roster_updated(NetworkManager.get_latest_roster())
+
+func _on_roster_updated(roster: Dictionary) -> void:
+	for existing_id in remote_avatars.keys():
+		if not roster.has(existing_id):
+			remote_avatars[existing_id].queue_free()
+			remote_avatars.erase(existing_id)
 	for peer_id in roster:
 		var id := int(peer_id)
-		if id == local_player_id:
+		if id == local_player_id or remote_avatars.has(id):
 			continue
 		var avatar := Node3D.new()
 		avatar.name = "RemotePlayer_%d" % id
 		avatar.set_script(REMOTE_AVATAR_SCRIPT)
 		add_child(avatar)
-		var angle := TAU * float(index) / float(maxi(1, roster.size()))
-		avatar.global_position = spawn_position + Vector3(cos(angle) * 2.0, 0.0, sin(angle) * 2.0)
 		avatar.set_player_name(str(roster[peer_id].get("name", "Player")))
 		remote_avatars[id] = avatar
 		if NetworkManager.latest_positions.has(id):
 			avatar.apply_network_state(NetworkManager.latest_positions[id], 0.0)
-		index += 1
 
 func _on_player_position_received(peer_id: int, position: Vector3, yaw: float) -> void:
 	if peer_id == local_player_id:
