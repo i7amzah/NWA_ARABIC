@@ -40,3 +40,13 @@ No inspected public project currently proves a compatible independent upper-body
 ## Evidence limits
 
 All findings above are source/documentation-level. The game is not installed in the current development environment, so no target-build or multiplayer runtime test has been performed.
+
+## Hat registration contract inspection (27 December 2026)
+
+A direct inspection of the pinned FungleAPI source confirms the following `CustomHat` behavior:
+
+- Its constructor accepts a `StringNames` value, an `Action<HatViewData>` configuration callback, and an optional preview callback.
+- During initialization, it creates a `HatData` object and a `HatViewData` object, invokes the configuration callback, reads `MatchPlayerColor` and `MainImage`, assigns the preview, and registers the view data reference.
+- `BlocksVisors`, `NoBounce`, and `InFront` are exposed as `CustomHat` behavior flags.
+
+This narrows the next verification task to the actual `HatViewData` member definitions and the target-build sprite conventions. The pinned FungleAPI repository does not define `HatViewData` itself; it comes from the game assemblies. Therefore, no texture field names, pivots, offsets, pixels-per-unit values, or exact sprite dimensions are asserted here. The existing 300×375 SVG remains only a layout candidate, not a verified runtime texture.
