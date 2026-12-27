@@ -132,7 +132,12 @@ func _run_test() -> void:
 		var host_tasks: Array = game_rules.get_assigned_tasks(1)
 		var task_id: String = host_tasks[0]
 		var station: Vector3 = game_rules.get_task_station_position(task_id)
-		network_manager.submit_player_position(station + Vector3.UP, 0.0)
+		var current := TEST_POSITION
+		network_manager.submit_player_position(current, 0.0)
+		while current.distance_to(station + Vector3.UP) > 0.01:
+			current = current.move_toward(station + Vector3.UP, 0.4)
+			network_manager.submit_player_position(current, 0.0)
+			await create_timer(0.1).timeout
 		network_manager.complete_task(task_id)
 	started = Time.get_ticks_msec()
 	while Time.get_ticks_msec() - started < TIMEOUT_MS:
@@ -154,6 +159,27 @@ func _run_test() -> void:
 		quit(1)
 		return
 	print("FOUR PLAYER SERVER: network task completion and public progress verified.")
+	# Complete the host's remaining tasks; remote clients complete theirs.
+	if game_rules.get_role(1) == 0:
+		var tasks: Array = game_rules.get_assigned_tasks(1)
+		for i in range(1, tasks.size()):
+			var task_id: String = tasks[i]
+			var station: Vector3 = game_rules.get_task_station_position(task_id) + Vector3.UP
+			var current: Vector3 = network_manager.latest_positions[1]
+			while current.distance_to(station) > 0.01:
+				current = current.move_toward(station, 0.4)
+				network_manager.submit_player_position(current, 0.0)
+				await create_timer(0.1).timeout
+			network_manager.complete_task(task_id)
+	started = Time.get_ticks_msec()
+	while game_rules.phase != game_rules.Phase.ENDED and Time.get_ticks_msec() - started < TIMEOUT_MS:
+		await process_frame
+	if game_rules.phase != game_rules.Phase.ENDED or game_rules.round_winner != "CREWMATES" or game_rules.completed_tasks != 15:
+		push_error("FOUR PLAYER SERVER: crew task victory failed.")
+		network_manager.close_connection()
+		quit(1)
+		return
+	print("FOUR PLAYER SERVER: crew victory verified at 15/15 tasks.")
 	started = Time.get_ticks_msec()
 	while Time.get_ticks_msec() - started < TIMEOUT_MS:
 		await process_frame
