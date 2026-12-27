@@ -66,6 +66,34 @@ func start_round() -> void:
 	elif multiplayer.multiplayer_peer:
 		request_start_round.rpc_id(1)
 
+func call_meeting() -> void:
+	if not multiplayer.multiplayer_peer:
+		return
+	if multiplayer.is_server():
+		_call_meeting_on_server(1)
+	else:
+		request_call_meeting.rpc_id(1)
+
+func cast_vote(target_peer_id: int) -> void:
+	if not multiplayer.multiplayer_peer:
+		return
+	if multiplayer.is_server():
+		_cast_vote_on_server(1, target_peer_id)
+	else:
+		request_cast_vote.rpc_id(1, target_peer_id)
+
+func _call_meeting_on_server(caller_id: int) -> void:
+	if not multiplayer.is_server():
+		return
+	if GameRules.call_meeting(caller_id):
+		_broadcast_round_state()
+
+func _cast_vote_on_server(voter_id: int, target_peer_id: int) -> void:
+	if not multiplayer.is_server():
+		return
+	if GameRules.cast_vote(voter_id, target_peer_id):
+		_broadcast_round_state()
+
 func _start_round_on_server() -> void:
 	if not multiplayer.is_server():
 		return
@@ -108,6 +136,18 @@ func request_start_round() -> void:
 	if not multiplayer.is_server():
 		return
 	_start_round_on_server()
+
+@rpc("any_peer", "reliable")
+func request_call_meeting() -> void:
+	if not multiplayer.is_server():
+		return
+	_call_meeting_on_server(multiplayer.get_remote_sender_id())
+
+@rpc("any_peer", "reliable")
+func request_cast_vote(target_peer_id: int) -> void:
+	if not multiplayer.is_server():
+		return
+	_cast_vote_on_server(multiplayer.get_remote_sender_id(), target_peer_id)
 
 func _broadcast_round_state() -> void:
 	if not multiplayer.is_server():
