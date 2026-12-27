@@ -72,19 +72,19 @@ class CosmeticExportValidationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "rgba.png"
             path.write_bytes(make_png(8, 6, 6))
-            self.assertEqual(VALIDATOR.png_info(path), (8, 6, 1, 1))
+            self.assertEqual(VALIDATOR.png_info(path), (8, 6, 1, 1, 0))
 
     def test_rgb_png_is_detected_as_without_alpha(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "rgb.png"
             path.write_bytes(make_png(4, 3, 2))
-            self.assertEqual(VALIDATOR.png_info(path), (4, 3, 0, 0))
+            self.assertEqual(VALIDATOR.png_info(path), (4, 3, 0, 0, 1))
 
     def test_palette_png_with_transparency_is_detected(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "palette.png"
             path.write_bytes(make_png(2, 2, 3, palette_alpha=b"\x80"))
-            self.assertEqual(VALIDATOR.png_info(path), (2, 2, 1, 1))
+            self.assertEqual(VALIDATOR.png_info(path), (2, 2, 1, 1, 1))
 
     def test_transparent_pixels_are_detected_after_each_png_filter(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -122,11 +122,17 @@ class CosmeticExportValidationTests(unittest.TestCase):
                 with self.subTest(filter_type=filter_type):
                     self.assertEqual(VALIDATOR.png_info(path), (2, 2, 1, 1))
 
+    def test_fully_transparent_rgba_png_is_not_a_visible_export(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "invisible.png"
+            path.write_bytes(make_png(2, 2, 6, alpha=0))
+            self.assertEqual(VALIDATOR.png_info(path), (2, 2, 1, 1, 0))
+
     def test_opaque_rgba_png_has_alpha_channel_but_no_transparent_pixels(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "opaque-rgba.png"
             path.write_bytes(make_png(2, 2, 6, alpha=255))
-            self.assertEqual(VALIDATOR.png_info(path), (2, 2, 1, 0))
+            self.assertEqual(VALIDATOR.png_info(path), (2, 2, 1, 0, 1))
 
     def test_palette_transparency_table_must_be_used_by_a_pixel(self):
         with tempfile.TemporaryDirectory() as directory:
