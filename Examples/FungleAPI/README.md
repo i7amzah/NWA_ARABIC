@@ -5,7 +5,7 @@ These are source templates only. They are not a compiled plugin and cannot be in
 ## Files
 
 - `NWAArabicPlugin.cs.template`: BepInEx entry point implementing `IFungleBasePlugin` and declaring a dependency on FungleAPI.
-- `NWACosmetics.cs.template`: one `ModCosmetics` implementation registering the four NWA outfit concepts as `CustomSkin` entries.
+- `NWACosmetics.cs.template`: legacy full-skin API example only. Its four placeholder entries are not approved NWA clothing designs and must not be used as substitutes for the five uploaded reference images or their modular pieces.
 
 ## Verified FungleAPI lifecycle
 
@@ -47,3 +47,12 @@ Do not include Among Us game binaries or proprietary game assets in this reposit
 - Verified end-to-end `CustomSkin` sample for Build 26576233: not located in the inspected public FungleAPI snapshot.
 - Arabic in-game integration: not implemented.
 - Build 26576233 compatibility: unverified.
+
+
+## Approved modular clothing direction (27 December 2026)
+
+The active NWA visual direction is recorded in `Cosmetics/Modular/modular-components.json`. The four earlier presentation-only editions are not approved designs. The five uploaded reference images remain unchanged and are the only approved source references.
+
+A separate cap master is in `Artwork/Masters/Modular/Headwear/nwa-cap-gray-jersey.svg`. The pinned source exposes `CustomHat` and `ModCosmetics.Hats`; the compile-only contract now includes that category. A successful compile would only prove source-level API compatibility, not target-build or runtime compatibility.
+
+The pinned source also exposes `CustomVisor`, but it is not approved as a scarf substitute because the normal Among Us visor must remain visible. The inspected cosmetic container does not expose independent shirt, hoodie, trousers, or backpack categories. Do not register these as multiple full-body skins and claim they are separate clothing slots. See `Docs/FUNGLEAPI-CUSTOM-SKIN-REFERENCE-AUDIT.md` and `Cosmetics/Modular/README.md`.
