@@ -115,6 +115,10 @@ func _load_phoenix_map() -> void:
 
 	var spawn_position := _find_ground_spawn()
 	local_player_id = multiplayer.get_unique_id() if multiplayer.multiplayer_peer else 1
+	var spawn_slot := maxi(0, local_player_id - 1)
+	if spawn_slot > 0:
+		var spawn_angle := float(spawn_slot) * 2.39996323
+		spawn_position += Vector3(cos(spawn_angle) * 2.2, 0.0, sin(spawn_angle) * 2.2)
 	var local_player := CharacterBody3D.new()
 	local_player.name = "LocalPlayer"
 	local_player.set_script(PLAYER_SCRIPT)
