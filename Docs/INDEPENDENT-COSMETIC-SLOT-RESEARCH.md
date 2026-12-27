@@ -95,3 +95,20 @@ For NWA, retain the existing 300×375 SVG only as a proportion/layout candidate.
 References:
 - TheOtherRolesAU / TheOtherHats: https://github.com/TheOtherRolesAU/TheOtherHats
 - SpexGH / TheOtherUs: https://github.com/SpexGH/TheOtherUs
+
+
+## Presentation-preview inspection (27 December 2026)
+
+The latest presentation-only preview workflow completed successfully in run [52037847742](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52037847742). Its artifact contains four 1024×1024 PNG previews, one for each visual master. The previews were inspected after download.
+
+Important distinction: these four previews are complete character mockups, not independently selectable clothing sprites. Each corresponding `Artwork/Masters/Outfits/*.svg` file is a single composed SVG containing the character body, visor, clothing treatment, headwear/hood treatment, and backpack silhouette as one drawing. They do not yet provide isolated, independently exportable hat, face-covering, shirt/hoodie, trousers, or backpack master files. The previews are for visual presentation only and must not be used as in-game texture exports.
+
+This inspection confirms the current art stage is still concept/mockup stage. It does not change the API support decision above: only the cap has a plausible dedicated FungleAPI category, while separate upper-body, lower-body, and backpack categories remain unproven. The standard visor must remain unchanged, so the face covering also needs a separately proven rendering layer before it can be implemented.
+
+### Required next art split
+
+- Keep the four complete outfit mockups as reference/presentation assets.
+- Create new, separate transparent artwork masters for each independently selectable component; never edit or overwrite the approved reference images or the existing complete mockups.
+- Start with the cap because `CustomHat` is the only matching independent clothing-like category currently evidenced.
+- Keep the face covering, upper-body garments, trousers, and backpacks as artwork-only components until a compatible target-build rendering slot is proven.
+- Do not combine component images into a single full-body skin to make the catalog appear modular.
