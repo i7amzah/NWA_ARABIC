@@ -172,12 +172,22 @@ def validate(path: Path = CATALOG) -> list[str]:
                             known_ids = set(element_ids)
                             local_refs = set()
                             for node in svg_root.iter():
+                                if node.tag in ("{http://www.w3.org/2000/svg}script", "{http://www.w3.org/2000/svg}foreignObject"):
+                                    errors.append(f"modular catalog: {component_id} SVG must not contain scripts or foreign content")
                                 for attribute, value in node.attrib.items():
                                     if not isinstance(value, str):
                                         continue
-                                    local_refs.update(match.group(1) for match in re.finditer(r"url\(#([^)]+)\)", value))
-                                    if attribute in ("href", "{http://www.w3.org/1999/xlink}href") and value.startswith("#"):
-                                        local_refs.add(value[1:])
+                                    for match in re.finditer(r"url\((.*?)\)", value):
+                                        target = match.group(1).strip().strip("\\"' ")
+                                        if not target.startswith("#"):
+                                            errors.append(f"modular catalog: {component_id} SVG must not load external resources")
+                                        else:
+                                            local_refs.add(target[1:])
+                                    if attribute in ("href", "{http://www.w3.org/1999/xlink}href"):
+                                        if value.startswith("#"):
+                                            local_refs.add(value[1:])
+                                        else:
+                                            errors.append(f"modular catalog: {component_id} SVG must not load external resources")
                                     if attribute == "aria-labelledby":
                                         local_refs.update(value.split())
                             missing_refs = sorted(local_refs - known_ids)
