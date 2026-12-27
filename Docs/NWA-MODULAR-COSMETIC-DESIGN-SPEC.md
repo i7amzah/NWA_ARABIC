@@ -4,7 +4,7 @@
 **Target:** Among Us Steam App ID 945360 / Build ID 26576233  
 **Original reference:** `Artwork/WhatsApp Image 2026-12-27 at 3.54.22 AM.jpeg`  
 **Additional approved references:** four images under `Artwork/` listed below.  
-**Status:** Five reference images inspected and catalogued. Modular artwork and independent in-game accessory slots are not yet implemented or API-verified.
+**Status:** Five user-approved reference images catalogued; visual asset-by-asset verification remains pending. Modular artwork and independent in-game accessory slots are not yet implemented or API-verified.
 
 ## User decision
 
@@ -40,17 +40,15 @@ Keep all five uploaded references unchanged. References 2 and 3 depict the same 
 
 ### C. Light-gray hoodie set (reference 4)
 
-1. **NWA Hood** — light-gray hood with black trim and crown/NWA branding; keep it as a separate headwear piece only if the target API supports that slot.
-2. **NWA Hoodie** — light-gray hooded sweatshirt body with front NWA/crown mark, drawstrings, pocket, and dark panel/stripe details.
-3. **NWA Trousers** — light-gray/charcoal trousers with dark panel lines, pockets, and belt/strap details.
-4. **NWA Backpack** — light-gray backpack with dark trim and crown mark.
+1. **NWA Hoodie** — light-gray hooded sweatshirt with attached hood, front NWA/crown mark, drawstrings, pocket, and dark panel/stripe details. The hood remains part of the garment.
+2. **NWA Trousers** — light-gray/charcoal trousers with dark panel lines, pockets, and belt/strap details.
+3. **NWA Backpack** — light-gray backpack with dark trim and crown mark.
 
 ### D. Black hoodie set (reference 5)
 
-1. **NWA Hood** — black hood with gray trim and crown/NWA branding; separate headwear only if supported by the target API.
-2. **NWA Hoodie** — black hooded sweatshirt body with NWA/crown mark, drawstrings, pocket, and gray stripe/panel details.
-3. **NWA Trousers** — black trousers with gray panel stripes and pocket details.
-4. **NWA Backpack** — black backpack with gray trim and crown mark.
+1. **NWA Hoodie** — black hooded sweatshirt with attached hood, NWA/crown mark, drawstrings, pocket, and gray stripe/panel details. The hood remains part of the garment.
+2. **NWA Trousers** — black trousers with gray panel stripes and pocket details.
+3. **NWA Backpack** — black backpack with gray trim and crown mark.
 
 ## Shared rules and visual invariants
 
@@ -81,6 +79,7 @@ Therefore:
 
 - [x] All five approved reference images are present and visually inspected.
 - [x] Each reference has been catalogued without altering the uploaded source file.
+- [ ] Verify each source image visually against its component descriptions before final artwork approval.
 - [x] First standalone NWA cap vector master created at `Artwork/Masters/Modular/Headwear/nwa-cap-gray-jersey.svg` (pending user visual approval and reference-match review).
 - [ ] Separate artwork masters are prepared for every remaining approved component and color variant.
 - [ ] Each master has a stable ID, display name, preview, and export-manifest entry.
