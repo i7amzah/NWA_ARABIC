@@ -274,6 +274,99 @@ def png_info(path: Path) -> tuple[int, int, int, int]:
     return width, height, int(has_alpha), int(has_transparency)
 
 
+
+EXPECTED_HEADWEAR = {
+    "NWA_HAT_001": ("Gray Jersey Cap", "Artwork/Masters/Modular/Headwear/nwa-cap-gray-jersey.svg", "gray-jersey-cap"),
+    "NWA_HAT_002": ("Black Streetwear Cap", "Artwork/Masters/Modular/Headwear/nwa-cap-black-streetwear.svg", "black-streetwear-cap"),
+}
+EXPECTED_HAT_VIEWS = ("main", "back", "left-main", "left-back", "climb", "floor", "left-climb", "left-floor")
+
+
+def validate_headwear(manifest: dict, errors: list[str]) -> None:
+    """Validate the two modular caps and their independent directional exports."""
+    hats = manifest.get("headwear")
+    if not isinstance(hats, list):
+        errors.append("headwear must be a JSON array")
+        return
+    seen_ids = []
+    for index, hat in enumerate(hats):
+        if not isinstance(hat, dict):
+            errors.append(f"headwear[{index}] must be a JSON object")
+            continue
+        hat_id = hat.get("id")
+        if not isinstance(hat_id, str) or not hat_id:
+            errors.append(f"headwear[{index}]: id must be a nonempty string")
+            continue
+        seen_ids.append(hat_id)
+        expected = EXPECTED_HEADWEAR.get(hat_id)
+        if expected is None:
+            errors.append(f"{hat_id}: unexpected headwear ID")
+            continue
+        name, source_svg, stem = expected
+        if hat.get("name") != name:
+            errors.append(f"{hat_id}: name does not match the agreed headwear catalog")
+        if hat.get("source_svg") != source_svg:
+            errors.append(f"{hat_id}: source_svg must be {source_svg}")
+        else:
+            source_path = (ROOT / source_svg).resolve()
+            if not source_path.is_relative_to(ROOT) or not source_path.is_file():
+                errors.append(f"{hat_id}: source SVG is missing or escapes repository")
+        if hat.get("status") not in ("not_exported", "exported_pending_review"):
+            errors.append(f"{hat_id}: unsupported headwear status {hat.get('status')!r}")
+        if hat.get("file") is not None:
+            errors.append(f"{hat_id}: top-level file must remain null; each view exports independently")
+        views = hat.get("views")
+        if not isinstance(views, list):
+            errors.append(f"{hat_id}: views must be a JSON array")
+            continue
+        names = [v.get("view") for v in views if isinstance(v, dict)]
+        if len(views) != len(EXPECTED_HAT_VIEWS) or tuple(names) != EXPECTED_HAT_VIEWS:
+            errors.append(f"{hat_id}: views must contain the eight agreed views in order")
+        for view_index, view in enumerate(views):
+            if not isinstance(view, dict):
+                errors.append(f"{hat_id}: views[{view_index}] must be a JSON object")
+                continue
+            view_name = view.get("view")
+            if view_name not in EXPECTED_HAT_VIEWS:
+                errors.append(f"{hat_id}: unexpected view {view_name!r}")
+                continue
+            planned = f"Artwork/Exports/Headwear/{stem}.{view_name}.png"
+            if view.get("planned_export_path") != planned:
+                errors.append(f"{hat_id}/{view_name}: planned_export_path must be {planned}")
+                continue
+            status = view.get("status")
+            if status == "not_exported":
+                for key in ("file", "width", "height", "sha256"):
+                    if view.get(key) is not None:
+                        errors.append(f"{hat_id}/{view_name}: {key} must be null while not_exported")
+                continue
+            if status != "exported_pending_review":
+                errors.append(f"{hat_id}/{view_name}: unsupported export status {status!r}")
+                continue
+            file_value = view.get("file")
+            if file_value != planned:
+                errors.append(f"{hat_id}/{view_name}: file must match planned_export_path")
+                continue
+            candidate = (ROOT / file_value).resolve()
+            if not candidate.is_relative_to(ROOT) or not candidate.is_file() or candidate.suffix.lower() != ".png":
+                errors.append(f"{hat_id}/{view_name}: export PNG is missing, invalid, or escapes repository")
+                continue
+            try:
+                width, height, has_alpha, has_transparency = png_info(candidate)
+            except (OSError, ValueError) as exc:
+                errors.append(f"{hat_id}/{view_name}: {exc}")
+                continue
+            if view.get("width") != width or view.get("height") != height:
+                errors.append(f"{hat_id}/{view_name}: recorded dimensions do not match PNG")
+            if not has_alpha or not has_transparency:
+                errors.append(f"{hat_id}/{view_name}: PNG must contain alpha and transparent pixels")
+            digest = hashlib.sha256(candidate.read_bytes()).hexdigest()
+            if view.get("sha256") != digest:
+                errors.append(f"{hat_id}/{view_name}: SHA-256 checksum mismatch")
+    if set(seen_ids) != set(EXPECTED_HEADWEAR) or len(seen_ids) != len(EXPECTED_HEADWEAR):
+        errors.append("manifest must contain each of the two agreed headwear IDs exactly once")
+
+
 def validate() -> list[str]:
     errors: list[str] = []
     try:
@@ -395,6 +488,7 @@ def validate() -> list[str]:
         elif expected_hash != actual_hash:
             errors.append(f"{asset_id}: SHA-256 checksum mismatch")
 
+    validate_headwear(manifest, errors)
     return errors
 
 def main() -> int:
