@@ -1,6 +1,6 @@
 # NWA Arabic — Project Readiness
 
-**Recorded:** 2026-12-27 (refreshed after workflow 52025437785)  
+**Recorded:** 2026-12-27 (refreshed after cosmetic catalog safeguards and CI trigger update)  
 **Target:** Among Us Steam App ID `945360`, Build ID `26576233`  
 **Repository:** `i7amzah/NWA_ARABIC`
 
@@ -14,6 +14,8 @@ The current project decision is to keep the game in **English** for this phase. 
 - The updated artwork workflow, including the preview-language test, passed in [workflow 52027933283](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52027933283).
 - Outfit and effect catalog descriptions are now English while their stable IDs, names, concept-only statuses, and role-neutral rules remain unchanged. The artwork validation workflow passed after the outfit catalog update in [workflow 52027994168](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52027994168).
 - These are repository/catalog checks only. They do not establish runtime compatibility, game-ready exports, or in-game behavior.
+- Every effect entry now explicitly declares `non_graphic: true` and `must_not_reveal_role: true`; the catalog-language test requires both flags on every effect. Both artwork and localization workflows passed on commit `8e94aba` in [52029252903](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52029252903) and [52029252904](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52029252904). The preceding artwork workflow [52029248354](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52029248354) also passed on the catalog update.
+- The artwork workflow's pull-request path filters now include `Cosmetics/Effects/effects.json` and `Tests/test_cosmetic_catalog_language.py`, matching the push filters. Validation of this workflow-trigger change is tracked in [52029450136](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52029450136) and must complete before treating the CI adjustment itself as verified.
 
 ## Current verified progress
 
