@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="375" viewBox="0 0 300 375" role="img" aria-labelledby="title desc">
+  <title id="title">NWA Black Baseball Cap — 4:5 Layout Candidate</title>
+  <desc id="desc">Proportional layout study of the standalone NWA cap, centered on a transparent 4:5 canvas. This is not a verified target-game export.</desc>
+  <defs>
+    <linearGradient id="crown" x1="0" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#34383d"/>
+      <stop offset="0.55" stop-color="#171a1e"/>
+      <stop offset="1" stop-color="#090b0e"/>
+    </linearGradient>
+    <linearGradient id="brim" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#30343a"/>
+      <stop offset="1" stop-color="#0b0d10"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(-50.5 28.3) scale(0.72)">
+
+
+  <!-- Rear cap crown -->
+  <path d="M116 286
+           C116 191 166 116 244 103
+           C320 90 388 142 404 221
+           L410 273
+           C353 300 282 315 208 309
+           C169 306 137 299 116 286Z"
+        fill="url(#crown)" stroke="#050607" stroke-width="9" stroke-linejoin="round"/>
+  <!-- Crown panels -->
+  <path d="M245 105 C231 163 222 232 220 307" fill="none" stroke="#555b62" stroke-width="5" opacity=".58"/>
+  <path d="M244 105 C286 160 314 222 329 294" fill="none" stroke="#555b62" stroke-width="5" opacity=".48"/>
+  <path d="M158 166 C192 190 214 220 224 258" fill="none" stroke="#454b52" stroke-width="4" opacity=".52"/>
+  <path d="M367 164 C345 195 333 226 330 260" fill="none" stroke="#454b52" stroke-width="4" opacity=".48"/>
+  <!-- Top button -->
+  <path d="M235 103 C239 88 256 82 270 89 C278 93 282 101 282 110" fill="#252a30" stroke="#080a0c" stroke-width="7"/>
+  <!-- Front emblem plaque -->
+  <path d="M255 165 L315 178 L318 236 L255 251 L193 236 L196 178Z"
+        fill="#111418" stroke="#737b84" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Crown icon -->
+  <path d="M220 203 L231 184 L248 198 L263 178 L279 198 L296 184 L307 203 L300 218 L228 218Z"
+        fill="#d3d7dc" stroke="#eef0f2" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M229 224 L299 224" stroke="#8f969e" stroke-width="4" stroke-linecap="round"/>
+  <!-- NWA monogram drawn as geometric strokes -->
+  <g fill="none" stroke="#e2e5e8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M218 238 L218 252 L226 238 L226 252"/>
+    <path d="M235 238 L239 252 L243 238 L247 252"/>
+    <path d="M254 252 L254 238 L263 252 L263 238"/>
+  </g>
+  <!-- Brim -->
+  <path d="M117 278
+           C168 294 231 302 292 295
+           C353 289 397 272 430 269
+           C452 267 466 276 463 290
+           C459 310 421 328 373 339
+           C289 359 184 349 123 322
+           C102 313 91 300 96 289
+           C99 281 106 278 117 278Z"
+        fill="url(#brim)" stroke="#050607" stroke-width="9" stroke-linejoin="round"/>
+  <!-- Brim seam -->
+  <path d="M116 300 C192 330 306 337 421 293" fill="none" stroke="#737b84" stroke-width="4" opacity=".66"/>
+  <path d="M127 311 C208 338 313 341 405 307" fill="none" stroke="#444a51" stroke-width="3" opacity=".85"/>
+  <!-- Lower edge stitching -->
+  <path d="M132 282 C198 299 294 300 377 281" fill="none" stroke="#59616a" stroke-width="3" stroke-dasharray="5 8" opacity=".7"/>
+
+  </g>
+</svg>
