@@ -15,7 +15,7 @@ var completed_tasks: int = 0
 var total_tasks: int = 0
 var meeting_votes: Dictionary = {}
 var ejected_player_id: int = 0
-const TASK_IDS: Array[String] = ["task_01", "task_02", "task_03", "task_04", "task_05"]
+const TASK_IDS: Array[String] = ["task_01", "task_02", "task_03", "task_04", "task_05", "task_06", "task_07", "task_08", "task_09", "task_10", "task_11", "task_12", "task_13", "task_14", "task_15"]
 
 func reset_lobby() -> void:
 	players.clear()
@@ -78,7 +78,9 @@ func begin_round(impostor_count: int = 1, tasks_per_player: int = 5) -> bool:
 		p.alive = true
 		p.vote = -1
 		p.tasks_done = 0
-		p.assigned_tasks = TASK_IDS.slice(0, clampi(tasks_per_player, 0, TASK_IDS.size())) if p.role == Role.CREWMATE else []
+		var available_tasks := TASK_IDS.duplicate()
+		available_tasks.shuffle()
+		p.assigned_tasks = available_tasks.slice(0, clampi(tasks_per_player, 0, TASK_IDS.size())) if p.role == Role.CREWMATE else []
 		p.completed_task_ids = []
 		p.tasks_total = p.assigned_tasks.size()
 		total_tasks += p.tasks_total
