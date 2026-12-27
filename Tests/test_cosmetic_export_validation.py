@@ -388,7 +388,7 @@ class CosmeticExportValidationTests(unittest.TestCase):
             for hat in manifest["headwear"]
             for view in hat["views"]
         }
-        declared_resources = set(re.findall(r'"(NWAArabic\\.Assets\\.Hats\\.[^"]+)"', template))
+        declared_resources = set(re.findall(r'"(NWAArabic\.Assets\.Hats\.[^"]+)"', template))
         self.assertEqual(len(expected_resources), 16)
         self.assertEqual(declared_resources, expected_resources)
 
