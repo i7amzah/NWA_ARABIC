@@ -20,16 +20,19 @@ func _run_server_test() -> void:
 	var started := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - started < TIMEOUT_MS:
 		await process_frame
-		if game_rules.players.size() >= 2 and network_manager.latest_positions.has(2):
-			var remote_position: Vector3 = network_manager.latest_positions[2]
-			if remote_position.distance_to(Vector3(25.5, 3.1, -3.1)) > 0.2:
-				push_error("Server received an unexpected client position.")
-				quit(1)
+		if game_rules.players.size() >= 2:
+			for peer_id in network_manager.latest_positions:
+				if int(peer_id) == 1 or not game_rules.players.has(peer_id):
+					continue
+				var remote_position: Vector3 = network_manager.latest_positions[peer_id]
+				if remote_position.distance_to(Vector3(25.5, 3.1, -3.1)) > 0.2:
+					push_error("Server received an unexpected client position.")
+					quit(1)
+					return
+				print("NETWORK SERVER PASSED: client joined and position reached host.")
+				network_manager.close_connection()
+				quit(0)
 				return
-			print("NETWORK SERVER PASSED: client joined and position reached host.")
-			network_manager.close_connection()
-			quit(0)
-			return
 	push_error("Timed out waiting for client join and position synchronization.")
 	network_manager.close_connection()
 	quit(1)
