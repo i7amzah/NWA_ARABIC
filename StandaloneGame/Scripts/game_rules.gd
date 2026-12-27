@@ -15,6 +15,7 @@ var completed_tasks: int = 0
 var total_tasks: int = 0
 var meeting_votes: Dictionary = {}
 var ejected_player_id: int = 0
+const TASK_IDS: Array[String] = ["task_01", "task_02", "task_03", "task_04", "task_05"]
 
 func reset_lobby() -> void:
 	players.clear()
@@ -39,6 +40,8 @@ func register_player(peer_id: int, player_name: String) -> void:
 		"role": Role.CREWMATE,
 		"tasks_done": 0,
 		"tasks_total": 0,
+		"assigned_tasks": [],
+		"completed_task_ids": [],
 		"vote": -1
 	}
 	roster_changed.emit(get_public_roster())
@@ -55,7 +58,7 @@ func get_public_roster() -> Dictionary:
 	var result: Dictionary = {}
 	for peer_id in players:
 		var p: Dictionary = players[peer_id]
-		result[peer_id] = {"name": p.name, "alive": p.alive, "has_voted": p.vote != -1}
+		result[peer_id] = {"name": p.name, "alive": p.alive, "has_voted": p.vote != -1, "tasks_done": p.tasks_done, "tasks_total": p.tasks_total}
 	return result
 
 func begin_round(impostor_count: int = 1, tasks_per_player: int = 5) -> bool:
@@ -75,7 +78,9 @@ func begin_round(impostor_count: int = 1, tasks_per_player: int = 5) -> bool:
 		p.alive = true
 		p.vote = -1
 		p.tasks_done = 0
-		p.tasks_total = tasks_per_player if p.role == Role.CREWMATE else 0
+		p.assigned_tasks = TASK_IDS.slice(0, clampi(tasks_per_player, 0, TASK_IDS.size())) if p.role == Role.CREWMATE else []
+		p.completed_task_ids = []
+		p.tasks_total = p.assigned_tasks.size()
 		total_tasks += p.tasks_total
 		players[peer_id] = p
 	_set_phase(Phase.PLAYING)
@@ -87,17 +92,27 @@ func get_role(peer_id: int) -> int:
 		return Role.CREWMATE
 	return int(players[peer_id].role)
 
-func complete_task(peer_id: int) -> void:
+func get_assigned_tasks(peer_id: int) -> Array:
+	if not players.has(peer_id):
+		return []
+	return (players[peer_id].assigned_tasks as Array).duplicate()
+
+func complete_task(peer_id: int, task_id: String) -> bool:
 	if phase != Phase.PLAYING or not players.has(peer_id):
-		return
+		return false
 	var p: Dictionary = players[peer_id]
-	if not p.alive or p.role != Role.CREWMATE or p.tasks_done >= p.tasks_total:
-		return
-	p.tasks_done += 1
+	if not p.alive or p.role != Role.CREWMATE:
+		return false
+	if not p.assigned_tasks.has(task_id) or p.completed_task_ids.has(task_id):
+		return false
+	p.completed_task_ids.append(task_id)
+	p.tasks_done = p.completed_task_ids.size()
 	players[peer_id] = p
 	completed_tasks += 1
 	round_message.emit("اكتملت مهمة. %d / %d" % [completed_tasks, total_tasks])
+	roster_changed.emit(get_public_roster())
 	_check_victory()
+	return true
 
 func call_meeting(caller_id: int) -> bool:
 	if phase != Phase.PLAYING or not players.has(caller_id):
