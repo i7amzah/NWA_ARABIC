@@ -1,8 +1,7 @@
 """Check provisional NWA hat PNG exports before integration.
 
 Usage: python Tests/check_hat_exports.py <directory>
-Expected layout: gray-jersey-cap.main.png, etc.
-This checks PNG headers only, not artwork, pivots or game compatibility.
+Checks PNG headers only; it does not validate artwork, pivots or game compatibility.
 """
 import argparse
 from pathlib import Path
@@ -12,19 +11,14 @@ import sys
 CAPS = ("gray-jersey-cap", "black-streetwear-cap")
 VIEWS = ("main", "back", "left-main", "left-back", "climb", "floor",
          "left-climb", "left-floor")
-SIGNATURE = b"\x89PNG\\r\\n\x1a\\n"
-VALID_DEPTHS = {
-    0: (1, 2, 4, 8, 16),
-    2: (8, 16),
-    4: (8, 16),
-    6: (8, 16),
-}
+SIGNATURE = bytes((137, 80, 78, 71, 13, 10, 26, 10))
+VALID_DEPTHS = {0: (1, 2, 4, 8, 16), 2: (8, 16), 4: (8, 16), 6: (8, 16)}
 
 
 def inspect_png(path):
     with path.open("rb") as stream:
-        header = stream.read(33)
-    if len(header) < 33 or header[:8] != SIGNATURE or header[12:16] != b"IHDR":
+        header = stream.read(29)
+    if len(header) < 29 or header[:8] != SIGNATURE or header[12:16] != b"IHDR":
         raise ValueError("not a PNG with a valid IHDR header")
     width, height, depth, color, compression, filtering, interlace = struct.unpack(
         ">IIBBBBB", header[16:29])
