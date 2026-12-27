@@ -64,16 +64,18 @@ public sealed class ContractCosmetics : ModCosmetics
     private static readonly Translator ContractSkinThree = new("NWA API Contract Skin Three");
     private static readonly Translator ContractSkinFour = new("NWA API Contract Skin Four");
 
+    private CustomSkin[] RegisteredSkins =
+    {
+        new CustomSkin(ContractSkinOne, Configure),
+        new CustomSkin(ContractSkinTwo, Configure),
+        new CustomSkin(ContractSkinThree, Configure),
+        new CustomSkin(ContractSkinFour, Configure)
+    };
+
     public override CustomSkin[] Skins
     {
-        get => new[]
-        {
-            new CustomSkin(ContractSkinOne, Configure),
-            new CustomSkin(ContractSkinTwo, Configure),
-            new CustomSkin(ContractSkinThree, Configure),
-            new CustomSkin(ContractSkinFour, Configure)
-        };
-        protected set => base.Skins = value;
+        get => RegisteredSkins;
+        protected set => RegisteredSkins = value;
     }
 
     private static LateSprite MakeLateSprite(string embeddedResourceName, float verifiedPixelsPerUnit)
