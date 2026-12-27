@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
+<title id="t">NWA Black Hoodie Trousers — Isolated Concept</title><desc id="d">Standalone near-black trousers with gray side panels, knee seams and cargo details, coordinated with the black NWA hoodie. Transparent canvas; presentation concept only.</desc>
+<defs><linearGradient id="p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#414852"/><stop offset="1" stop-color="#090c10"/></linearGradient></defs>
+<path d="M163 82 L349 82 L365 204 L346 430 L267 430 L255 236 L243 430 L164 430 L147 204Z" fill="url(#p)" stroke="#080a0d" stroke-width="12" stroke-linejoin="round"/>
+<path d="M163 82 L349 82 L355 139 L157 139Z" fill="#555e69" stroke="#171b21" stroke-width="8"/>
+<path d="M157 177 L211 193 L194 414 L164 414 L147 204Z M355 177 L301 193 L318 414 L348 414 L365 204Z" fill="#252b33"/>
+<path d="M147 222 L207 242 L198 270 L151 255Z M365 222 L305 242 L314 270 L361 255Z" fill="#a2aab4"/>
+<path d="M166 296 L210 307 L202 352 L160 340Z M346 296 L302 307 L310 352 L352 340Z" fill="#171b21" stroke="#747e89" stroke-width="5"/>
+<path d="M190 380 L218 391 M322 380 L294 391" stroke="#aab1ba" stroke-width="6" stroke-linecap="round"/>
+<path d="M256 140 L256 230" stroke="#07090c" stroke-width="7"/>
+</svg>
