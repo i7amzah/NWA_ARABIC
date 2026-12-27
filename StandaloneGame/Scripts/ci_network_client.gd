@@ -9,9 +9,19 @@ var network_manager: Node
 var sent_position := false
 var received_host_position := false
 var ack_flush_frames := 0
+var awaiting_server_shutdown := false
+var server_disconnected := false
+var host_disconnect_status := ""
 
 func _initialize() -> void:
 	call_deferred("_run_client_test")
+
+func _on_server_disconnected() -> void:
+	server_disconnected = true
+
+func _on_status_message(message: String) -> void:
+	if message.contains("انقطع اتصال المضيف"):
+		host_disconnect_status = message
 
 func _on_player_position_received(peer_id: int, position: Vector3, _yaw: float) -> void:
 	if peer_id == 1 and position.distance_to(HOST_POSITION) <= 0.2 and not received_host_position:
@@ -21,6 +31,8 @@ func _on_player_position_received(peer_id: int, position: Vector3, _yaw: float) 
 func _run_client_test() -> void:
 	network_manager = root.get_node("NetworkManager")
 	network_manager.player_position_received.connect(_on_player_position_received)
+	network_manager.connection_status.connect(_on_status_message)
+	multiplayer.server_disconnected.connect(_on_server_disconnected)
 	var error: Error = network_manager.join_game("127.0.0.1", "CI Client", TEST_PORT)
 	if error != OK:
 		push_error("Could not start ENet test client: %s" % error_string(error))
@@ -35,10 +47,15 @@ func _run_client_test() -> void:
 		if received_host_position:
 			ack_flush_frames += 1
 			if ack_flush_frames >= 20:
-				print("NETWORK CLIENT PASSED: roster, client-to-server position, and server-to-client position.")
-				network_manager.close_connection()
-				quit(0)
+				awaiting_server_shutdown = true
+		if awaiting_server_shutdown and server_disconnected:
+			if host_disconnect_status.is_empty():
+				push_error("Server disconnected, but the client did not receive the host-disconnect status.")
+				quit(1)
 				return
-	push_error("Timed out waiting for roster or server-to-client position.")
+			print("NETWORK CLIENT PASSED: roster, bidirectional position sync, and host-disconnect recovery.")
+			quit(0)
+			return
+	push_error("Timed out waiting for position synchronization or host-disconnect recovery.")
 	network_manager.close_connection()
 	quit(1)
