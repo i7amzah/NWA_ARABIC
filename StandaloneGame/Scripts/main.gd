@@ -150,7 +150,7 @@ func _show_roster(roster: Dictionary) -> void:
 	var names: PackedStringArray = []
 	for peer_id in roster:
 		var player: Dictionary = roster[peer_id]
-		names.append("%s (#%s)" % [player.name, str(peer_id)])
+		names.append("%s (#%s) — مهام %d/%d" % [player.name, str(peer_id), int(player.get("tasks_done", 0)), int(player.get("tasks_total", 0))])
 	if is_instance_valid(roster_label):
 		roster_label.text = "اللاعبون (%d): %s" % [names.size(), "، ".join(names)]
 	if is_instance_valid(start_round_button) and NetworkManager.is_host:
