@@ -102,6 +102,10 @@ def main() -> int:
     require("Animation" not in cosmetics or "animation" not in cosmetics,
             "Do not add unverified animation configuration to the blocked template.")
 
+    for token in ("IsImpostor", "RoleType", "RoleId", "Impostor", "Crewmate"):
+        require(token not in cosmetics,
+                f"Role-neutral outfit template must not branch on or expose role-specific code: {token}")
+
     require("not a compiled plugin" in guide,
             "Template guide must clearly state that these files are not compiled.")
     require("Build 26576233 compatibility: unverified" in guide,
