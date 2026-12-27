@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "Artwork/**"
+      - "Docs/NWA-CAP-SPRITE-REVIEW.md"
       - "Cosmetics/Outfits/outfits.json"
       - "Cosmetics/Modular/**"
       - "Cosmetics/Effects/effects.json"
@@ -30,6 +31,7 @@ on:
   pull_request:
     paths:
       - "Artwork/**"
+      - "Docs/NWA-CAP-SPRITE-REVIEW.md"
       - "Cosmetics/Outfits/outfits.json"
       - "Cosmetics/Modular/**"
       - "Cosmetics/Effects/effects.json"
