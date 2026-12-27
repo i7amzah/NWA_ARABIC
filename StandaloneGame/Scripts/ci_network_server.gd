@@ -31,5 +31,5 @@ func _run_server_test() -> void:
 			quit(0)
 			return
 	push_error("Timed out waiting for client join and position synchronization.")
-	NetworkManager.close_connection()
+	network_manager.close_connection()
 	quit(1)
