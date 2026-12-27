@@ -6,6 +6,12 @@ const REMOTE_AVATAR_SCRIPT := preload("res://Scripts/remote_avatar.gd")
 
 var status_label: Label
 var task_prompt_label: Label
+var task_panel: PanelContainer
+var task_title_label: Label
+var task_instruction_label: Label
+var task_check_box: CheckBox
+var task_complete_button: Button
+var active_task_id := ""
 var map_bounds := AABB()
 var map_instance: Node3D
 var collision_mesh_count := 0
@@ -91,6 +97,48 @@ func _build_interface() -> void:
 	task_prompt_label.add_theme_color_override("font_color", Color("#ffffff"))
 	ui.add_child(task_prompt_label)
 
+	task_panel = PanelContainer.new()
+	task_panel.anchor_left = 0.28
+	task_panel.anchor_top = 0.28
+	task_panel.anchor_right = 0.72
+	task_panel.anchor_bottom = 0.72
+	task_panel.visible = false
+	ui.add_child(task_panel)
+
+	var task_layout := VBoxContainer.new()
+	task_layout.add_theme_constant_override("separation", 14)
+	task_panel.add_child(task_layout)
+
+	task_title_label = Label.new()
+	task_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	task_title_label.add_theme_font_size_override("font_size", 26)
+	task_title_label.add_theme_color_override("font_color", Color("#f1f5f9"))
+	task_layout.add_child(task_title_label)
+
+	task_instruction_label = Label.new()
+	task_instruction_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	task_instruction_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	task_instruction_label.add_theme_font_size_override("font_size", 18)
+	task_instruction_label.add_theme_color_override("font_color", Color("#c5ced8"))
+	task_layout.add_child(task_instruction_label)
+
+	task_check_box = CheckBox.new()
+	task_check_box.text = "أكملت فحص المحطة وتأكدت من المؤشرات"
+	task_check_box.toggled.connect(_on_task_check_toggled)
+	task_layout.add_child(task_check_box)
+
+	task_complete_button = Button.new()
+	task_complete_button.text = "تأكيد إتمام المهمة"
+	task_complete_button.disabled = true
+	task_complete_button.custom_minimum_size = Vector2(0, 46)
+	task_complete_button.pressed.connect(_confirm_task_completion)
+	task_layout.add_child(task_complete_button)
+
+	var task_close_button := Button.new()
+	task_close_button.text = "إغلاق"
+	task_close_button.pressed.connect(_close_task_interface)
+	task_layout.add_child(task_close_button)
+
 func _load_phoenix_map() -> void:
 	if not ResourceLoader.exists(MAP_SCENE_PATH):
 		status_label.text = "ملف الخريطة غير موجود."
@@ -174,7 +222,9 @@ func _on_player_position_received(peer_id: int, position: Vector3, yaw: float) -
 
 func _process(_delta: float) -> void:
 	if not current_task_station_id.is_empty() and Input.is_action_just_pressed("interact"):
-		_try_complete_station_task()
+		_open_task_interface()
+	if task_panel.visible and Input.is_action_just_pressed("ui_cancel"):
+		_close_task_interface()
 
 func _create_task_stations() -> void:
 	for station_id_variant in GameRules.TASK_STATION_POSITIONS.keys():
@@ -247,6 +297,7 @@ func _on_task_station_body_exited(body: Node3D, station_id: String) -> void:
 	if body.name != "LocalPlayer" or current_task_station_id != station_id:
 		return
 	current_task_station_id = ""
+	_close_task_interface()
 	_update_task_prompt()
 
 func _get_pending_tasks_for_station(station_id: String) -> Array[String]:
@@ -264,6 +315,7 @@ func _update_task_prompt() -> void:
 		task_prompt_label.text = "اقترب من إحدى محطات المهام"
 		return
 	if NetworkManager.latest_phase != GameRules.Phase.PLAYING:
+		_close_task_interface()
 		task_prompt_label.text = "ابدأ الجولة أولاً لتفعيل المهام"
 		return
 	var pending := _get_pending_tasks_for_station(current_task_station_id)
@@ -275,24 +327,58 @@ func _update_task_prompt() -> void:
 			pending.size()
 		]
 
-func _try_complete_station_task() -> void:
+func _open_task_interface() -> void:
 	if NetworkManager.latest_phase != GameRules.Phase.PLAYING:
 		_update_task_prompt()
+		return
+	if task_panel.visible:
 		return
 	var pending := _get_pending_tasks_for_station(current_task_station_id)
 	if pending.is_empty():
 		_update_task_prompt()
 		return
-	NetworkManager.complete_task(pending[0])
-	task_prompt_label.text = "جارٍ تسجيل المهمة..."
+	active_task_id = pending[0]
+	task_title_label.text = GameRules.get_task_title(active_task_id)
+	task_instruction_label.text = GameRules.get_task_instruction(active_task_id)
+	task_check_box.button_pressed = false
+	task_complete_button.disabled = true
+	task_panel.visible = true
+	task_prompt_label.text = "المهمة مفتوحة — أكمل الفحص ثم أكد"
+
+func _on_task_check_toggled(checked: bool) -> void:
+	task_complete_button.disabled = not checked
+
+func _confirm_task_completion() -> void:
+	if active_task_id.is_empty() or not task_check_box.button_pressed:
+		return
+	if not GameRules.is_player_near_task_station(active_task_id, get_node("LocalPlayer").global_position, TASK_STATION_INTERACTION_RADIUS):
+		task_instruction_label.text = "اقترب من المحطة لإتمام المهمة."
+		return
+	task_complete_button.disabled = true
+	task_complete_button.text = "جارٍ تسجيل المهمة..."
+	NetworkManager.complete_task(active_task_id)
+
+func _close_task_interface() -> void:
+	if is_instance_valid(task_panel):
+		task_panel.visible = false
+	active_task_id = ""
+	if is_instance_valid(task_complete_button):
+		task_complete_button.text = "تأكيد إتمام المهمة"
+		task_complete_button.disabled = true
 
 func _on_private_tasks_received(_tasks: Array) -> void:
 	_update_task_prompt()
 
-func _on_task_completion_received(_task_id: String) -> void:
+func _on_task_completion_received(task_id: String) -> void:
+	if task_id == active_task_id:
+		_close_task_interface()
 	_update_task_prompt()
 
 func _on_task_completion_rejected(reason: String) -> void:
+	if task_panel.visible:
+		task_instruction_label.text = reason
+		task_complete_button.text = "إعادة المحاولة"
+		task_complete_button.disabled = not task_check_box.button_pressed
 	if is_instance_valid(task_prompt_label):
 		task_prompt_label.text = reason
 
