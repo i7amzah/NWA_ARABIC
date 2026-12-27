@@ -1,0 +1,86 @@
+#error NWA hat template is intentionally blocked until the final direction/state sprites and target-build asset settings are verified.
+
+// TEMPLATE ONLY — not part of a build project and not installable.
+// This demonstrates the pinned FungleAPI CustomHat registration path.
+// Replace every resource name and the PPU sentinel only after validating the
+// actual PNGs, embedded manifest names, and matching target-build sprite setup.
+
+using System;
+using FungleAPI.Assets.Late;
+using FungleAPI.Cosmetics;
+using FungleAPI.Translation;
+using UnityEngine;
+
+namespace NWAArabic.Cosmetics
+{
+    public sealed class NWAHats : ModCosmetics
+    {
+        // Never use this sentinel in a real build. PPU affects sprite world size.
+        private const float PixelsPerUnitToConfirm = 0f;
+
+        private static readonly Translator GrayJerseyCapName =
+            new Translator("NWA Gray Jersey Cap");
+
+        // The resource names are placeholders until transparent PNG exports exist.
+        // Separate source files are listed because HatViewData exposes directional
+        // and state images; do not silently reuse a front-facing sprite for all views.
+        private static readonly LateSprite MainImage =
+            new LateSprite("NWAArabic.Assets.Hats.gray-jersey-cap.main.png", PixelsPerUnitToConfirm);
+        private static readonly LateSprite BackImage =
+            new LateSprite("NWAArabic.Assets.Hats.gray-jersey-cap.back.png", PixelsPerUnitToConfirm);
+        private static readonly LateSprite LeftMainImage =
+            new LateSprite("NWAArabic.Assets.Hats.gray-jersey-cap.left-main.png", PixelsPerUnitToConfirm);
+        private static readonly LateSprite LeftBackImage =
+            new LateSprite("NWAArabic.Assets.Hats.gray-jersey-cap.left-back.png", PixelsPerUnitToConfirm);
+        private static readonly LateSprite ClimbImage =
+            new LateSprite("NWAArabic.Assets.Hats.gray-jersey-cap.climb.png", PixelsPerUnitToConfirm);
+        private static readonly LateSprite FloorImage =
+            new LateSprite("NWAArabic.Assets.Hats.gray-jersey-cap.floor.png", PixelsPerUnitToConfirm);
+        private static readonly LateSprite LeftClimbImage =
+            new LateSprite("NWAArabic.Assets.Hats.gray-jersey-cap.left-climb.png", PixelsPerUnitToConfirm);
+        private static readonly LateSprite LeftFloorImage =
+            new LateSprite("NWAArabic.Assets.Hats.gray-jersey-cap.left-floor.png", PixelsPerUnitToConfirm);
+
+        // CosmeticManager.Add reads Hats more than once. Keep the same array and
+        // CustomHat instance stable across all getter calls.
+        private CustomHat[] RegisteredHats =
+        {
+            new CustomHat(GrayJerseyCapName, ConfigureGrayJerseyCap)
+            {
+                BlocksVisors = false,
+                NoBounce = false,
+                InFront = true
+            }
+        };
+
+        public override CustomHat[] Hats
+        {
+            get => RegisteredHats;
+            protected set => RegisteredHats = value;
+        }
+
+        private static Sprite RequireSprite(LateSprite source, string label)
+        {
+            Sprite sprite = source.Asset;
+            if (sprite == null)
+                throw new InvalidOperationException($"NWA hat sprite failed to load: {label}");
+            return sprite;
+        }
+
+        private static void ConfigureGrayJerseyCap(HatViewData view)
+        {
+            // MainImage is also used by CustomHat.Initialize() for the preview.
+            view.MainImage = RequireSprite(MainImage, nameof(view.MainImage));
+            view.BackImage = RequireSprite(BackImage, nameof(view.BackImage));
+            view.LeftMainImage = RequireSprite(LeftMainImage, nameof(view.LeftMainImage));
+            view.LeftBackImage = RequireSprite(LeftBackImage, nameof(view.LeftBackImage));
+            view.ClimbImage = RequireSprite(ClimbImage, nameof(view.ClimbImage));
+            view.FloorImage = RequireSprite(FloorImage, nameof(view.FloorImage));
+            view.LeftClimbImage = RequireSprite(LeftClimbImage, nameof(view.LeftClimbImage));
+            view.LeftFloorImage = RequireSprite(LeftFloorImage, nameof(view.LeftFloorImage));
+
+            // Preserve the standard player color behavior; this is not a visor.
+            view.MatchPlayerColor = false;
+        }
+    }
+}
