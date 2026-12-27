@@ -41,6 +41,23 @@ The reviewed `AssetLoader.LoadSprite` implementation provides more concrete load
 
 `LateSprite` resolves the resource from the calling plugin assembly by its exact manifest-resource name and forwards the PPU to `AssetLoader.LoadSprite`. Therefore, any eventual PNG must be included as an embedded resource and its resource name must match exactly. The repository has not yet verified a target-build image size, PPU, atlas layout, or frame sequence; those values must not be guessed from this loader code.
 
+### 3.1 Lazy sprite resolution and failure behavior
+
+The pinned `LateAsset<T>` and `LateSprite` implementations add an important timing constraint:
+
+- Constructing a `LateSprite` stores the assembly, manifest-resource name, and PPU; it does not immediately create the Unity sprite.
+- `LateAsset<T>.Asset` returns the default value while `Helpers.GameIsRunning` is false. Once the game is running, it calls `LoadAsset()` lazily and caches the returned object.
+- The `LateAsset<T>` constructor also registers a deferred accessor in `AssetLoader.LateAssets`.
+- `LateSprite.LoadAsset()` catches load exceptions, logs the failure, and returns its local sprite variable. A failed load can therefore leave `Asset` null; the wrapper does not supply a substitute sprite.
+- `AssetLoader.LoadSprite` resolves the exact embedded manifest-resource name from the selected assembly, decodes the PNG bytes, and creates the sprite using the caller-supplied PPU.
+
+Consequently, a future skin callback must not assume that a `LateSprite` field is already a valid `Sprite` merely because the wrapper was constructed. The callback needs an evidence-backed runtime timing point and a deliberate null/load-failure path before assigning any view-data member. Do not add a guessed fallback image or assign a null sprite to make the template compile. The existing compile guard remains in place.
+
+Pinned source files:
+- [LateAsset.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Assets/Late/LateAsset.cs)
+- [LateSprite.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Assets/Late/LateSprite.cs)
+- [AssetLoader.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Assets/AssetLoader.cs)
+
 ## What this does not establish
 
 - Exact runtime PNG width or height.
