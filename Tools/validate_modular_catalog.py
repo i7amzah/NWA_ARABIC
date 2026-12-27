@@ -6,6 +6,7 @@ This validates repository metadata only. It does not claim game API support.
 from __future__ import annotations
 
 import json
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -100,6 +101,27 @@ def validate(path: Path = CATALOG) -> list[str]:
             for field in ("name", "description"):
                 if not isinstance(component.get(field), str) or not component[field].strip():
                     errors.append(f"modular catalog: {design_id} component {field} must be nonempty")
+            artwork_master = component.get("artwork_master")
+            if artwork_master is not None:
+                if not isinstance(artwork_master, str) or not artwork_master:
+                    errors.append(f"modular catalog: {component_id} artwork_master must be a nonempty path")
+                else:
+                    master_path = (ROOT / artwork_master).resolve()
+                    if not master_path.is_relative_to(ROOT) or not master_path.is_file():
+                        errors.append(f"modular catalog: {component_id} artwork master is missing or unsafe")
+                    else:
+                        try:
+                            svg_root = ET.parse(master_path).getroot()
+                            if svg_root.tag != "{http://www.w3.org/2000/svg}svg":
+                                errors.append(f"modular catalog: {component_id} artwork master must be SVG")
+                            if svg_root.get("viewBox") != "0 0 512 512":
+                                errors.append(f"modular catalog: {component_id} artwork master must use 512 viewBox")
+                            if any(node.tag == "{http://www.w3.org/2000/svg}image" for node in svg_root.iter()):
+                                errors.append(f"modular catalog: {component_id} artwork master must remain vector-only")
+                            if any(node.tag == "{http://www.w3.org/2000/svg}rect" and node.get("width") == "512" and node.get("height") == "512" and node.get("fill", "black") not in ("none", "transparent") for node in svg_root.iter()):
+                                errors.append(f"modular catalog: {component_id} artwork master must retain transparent canvas")
+                        except (ET.ParseError, OSError):
+                            errors.append(f"modular catalog: {component_id} artwork master is invalid SVG")
     if set(set_ids) != EXPECTED_SET_IDS or len(set_ids) != len(EXPECTED_SET_IDS):
         errors.append("modular catalog: exactly four unique approved design sets are required")
     if len(component_ids) != len(set(component_ids)):
