@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">NWA Gray Jersey — Isolated Artwork Concept</title>
+<desc id="desc">Front-facing gray short-sleeved jersey artwork concept with black shoulder and diagonal side accents, small NWA chest mark and crown emblem, transparent background. Presentation artwork only; not a verified Among Us clothing slot export.</desc>
+<defs><linearGradient id="fabric" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c5c9ce"/><stop offset=".48" stop-color="#858b93"/><stop offset="1" stop-color="#555b63"/></linearGradient></defs>
+<path d="M174 104 L221 78 L291 78 L338 104 L411 143 L375 238 L333 220 L333 421 L179 421 L179 220 L137 238 L101 143Z" fill="url(#fabric)" stroke="#15181d" stroke-width="12" stroke-linejoin="round"/>
+<path d="M174 104 L221 78 L239 122 L205 155 L157 129Z M338 104 L291 78 L273 122 L307 155 L355 129Z" fill="#20242a" stroke="#111418" stroke-width="7" stroke-linejoin="round"/>
+<path d="M179 220 L137 238 L101 143 L129 129 L168 205Z M333 220 L375 238 L411 143 L383 129 L344 205Z" fill="#292e35"/>
+<path d="M190 164 L190 405 M322 164 L322 405" stroke="#d7dbe0" stroke-width="5" opacity=".42"/>
+<path d="M211 182 L301 182 L301 196 L211 196Z" fill="#20242a"/>
+<path d="M232 218 L244 198 L256 210 L268 198 L280 218 L275 231 L237 231Z" fill="#dfe3e8" stroke="#101317" stroke-width="4" stroke-linejoin="round"/>
+<text x="256" y="270" text-anchor="middle" font-family="Arial,sans-serif" font-size="35" font-weight="900" letter-spacing="2" fill="#f1f3f5" stroke="#171a1f" stroke-width="1">NWA</text>
+<path d="M193 309 L219 309 M293 309 L319 309" stroke="#252a31" stroke-width="7" stroke-linecap="round"/>
+<path d="M179 421 L333 421" stroke="#252a31" stroke-width="12"/>
+</svg>
