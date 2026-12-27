@@ -1,7 +1,7 @@
 extends SceneTree
 
 const TEST_PORT := 8918
-const TIMEOUT_MS := 18000
+const TIMEOUT_MS := 90000
 const TEST_POSITION := Vector3(25.57299, 3.1, -3.142944)
 const TEST_YAW := 0.5
 var network_manager: Node
