@@ -25,9 +25,11 @@ func _run_rules_test() -> void:
 		return
 
 	var impostor_count := 0
+	var impostor_id := 0
 	for peer_id in rules.players:
 		if rules.get_role(int(peer_id)) == rules.Role.IMPOSTOR:
 			impostor_count += 1
+			impostor_id = int(peer_id)
 	if impostor_count != 1:
 		push_error("Expected exactly one impostor in the four-player test.")
 		quit(1)
@@ -48,6 +50,39 @@ func _run_rules_test() -> void:
 		quit(1)
 		return
 
-	print("GAME RULES TEST PASSED: four-player start; one impostor; roles private in public roster; task victory.")
+	rules.reset_lobby()
+	for index in range(4):
+		rules.register_player(index + 1, "Meeting Tester %d" % (index + 1))
+	if not rules.begin_round(1, 1):
+		push_error("Meeting test round failed to start.")
+		quit(1)
+		return
+	impostor_id = 0
+	for peer_id in rules.players:
+		if rules.get_role(int(peer_id)) == rules.Role.IMPOSTOR:
+			impostor_id = int(peer_id)
+	if not rules.call_meeting(1):
+		push_error("Living player could not call a meeting.")
+		quit(1)
+		return
+	if not rules.cast_vote(1, 0):
+		push_error("Abstain vote was rejected.")
+		quit(1)
+		return
+	if rules.cast_vote(1, impostor_id):
+		push_error("Duplicate vote was accepted.")
+		quit(1)
+		return
+	for voter_id in [2, 3, 4]:
+		if not rules.cast_vote(voter_id, impostor_id):
+			push_error("A valid meeting vote was rejected.")
+			quit(1)
+			return
+	if rules.ejected_player_id != impostor_id:
+		push_error("Meeting vote did not eject the player with the most votes.")
+		quit(1)
+		return
+
+	print("GAME RULES TEST PASSED: round start; private roles; task victory; meeting; abstain; duplicate vote rejection; vote resolution.")
 	rules.queue_free()
 	quit(0)
