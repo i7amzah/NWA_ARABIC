@@ -157,3 +157,38 @@ This means there is currently no newer public package on that index that can sim
 Sources checked 27 December 2026:
 - https://nuget.bepinex.dev/packages/AmongUs.GameLibs.Steam
 - https://steamdb.info/patchnotes/26576233/
+
+
+## 8. Follow-up audit: the pinned API does expose several cosmetic categories
+
+A later complete-tree review of the **same pinned FungleAPI commit** found additional category classes that were not included in the earlier narrow skin-only review. The source tree contains `CustomHat.cs`, `CustomVisor.cs`, `CustomPet.cs`, and `CustomNamePlate.cs`. `ModCosmetics.cs` exposes arrays for `Hats`, `Skins`, `Visors`, `Pets`, and `NamePlates`; `CosmeticManager.Add()` collects each category into its corresponding manager list.
+
+This changes the earlier API conclusion:
+
+| Requested NWA component | Pinned API evidence | Assessment |
+|---|---|---|
+| Baseball cap | `CustomHat` and `ModCosmetics.Hats` | **Category exists**; artwork, view-data contract, target-build compilation and runtime still need verification. |
+| Scarf/face covering while preserving the standard visor | `CustomVisor` exists, but it registers a visor cosmetic | **Not a proven fit**. Treating the scarf as a visor replacement may replace/obscure the standard visor, contrary to the approved visual requirement. |
+| Jersey / T-shirt / hoodie as an independently selectable upper-body garment | No upper-body clothing category in the inspected `ModCosmetics` arrays | **Not exposed by this pinned API surface.** A `CustomSkin` is a full skin, not an independently selectable shirt. |
+| Trousers as an independently selectable lower-body garment | No lower-body clothing category in the inspected `ModCosmetics` arrays | **Not exposed by this pinned API surface.** |
+| Backpack as an independently selectable back accessory | No backpack/back-accessory category in the inspected `ModCosmetics` arrays | **Not exposed by this pinned API surface.** |
+| Hoodie hood separately from hoodie body | No independent hood category; the hoodie reference depicts an attached hood | Keep hood attached to the hoodie. |
+
+The `CustomHat` source exposes `BlocksVisors`, `NoBounce`, and `InFront`, and its configuration callback receives `HatViewData`. The `CustomVisor` source exposes `BehindHats` and configures `VisorViewData`. These are source-level API facts only; no unverified sprite dimensions, PPU, pivot, or target-build behavior should be inferred from them.
+
+### Revised implementation decision
+
+1. Continue with a separately registered NWA cap as the first plausible modular component, but keep it pending matching build evidence and a valid hat sprite/view-data setup.
+2. Do not implement the face covering as a visor unless a safe approach is proven that retains the standard visor exactly as requested.
+3. Do not fake shirts, trousers, hoodies, or backpacks as multiple full-body skins. Those categories are not independently exposed by the inspected `ModCosmetics` contract.
+4. Keep the full set in the design catalog, with per-slot support clearly marked. Do not claim all pieces can be independently equipped until a compatible extension or API is proven.
+5. Any alternative such as a separate extension/patch for missing clothing slots requires its own source audit, target-build compatibility proof, and multiplayer test before implementation.
+
+### Pinned source files
+
+- [CustomHat.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/CustomHat.cs)
+- [CustomVisor.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/CustomVisor.cs)
+- [CustomPet.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/CustomPet.cs)
+- [CustomNamePlate.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/CustomNamePlate.cs)
+- [ModCosmetics.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/ModCosmetics.cs)
+- [CosmeticManager.cs](https://github.com/OBit508/FungleAPI/blob/95402669e0d7068b195b8e6c882bc39100d7289f/Cosmetics/CosmeticManager.cs)
