@@ -30,19 +30,20 @@ public sealed class ContractCosmetics : ModCosmetics
         protected set => base.Hats = value;
     }
 
-    private static readonly Translator BlackEdition = new("NWA Black Edition");
-    private static readonly Translator ReverseEdition = new("NWA Reverse Edition");
-    private static readonly Translator ShadowEdition = new("NWA Shadow Edition");
-    private static readonly Translator GrayEdition = new("NWA Gray Edition");
+    // Generic compile-contract placeholders only; these are not approved NWA outfits.
+    private static readonly Translator ContractSkinOne = new("NWA API Contract Skin One");
+    private static readonly Translator ContractSkinTwo = new("NWA API Contract Skin Two");
+    private static readonly Translator ContractSkinThree = new("NWA API Contract Skin Three");
+    private static readonly Translator ContractSkinFour = new("NWA API Contract Skin Four");
 
     public override CustomSkin[] Skins
     {
         get => new[]
         {
-            new CustomSkin(BlackEdition, Configure),
-            new CustomSkin(ReverseEdition, Configure),
-            new CustomSkin(ShadowEdition, Configure),
-            new CustomSkin(GrayEdition, Configure)
+            new CustomSkin(ContractSkinOne, Configure),
+            new CustomSkin(ContractSkinTwo, Configure),
+            new CustomSkin(ContractSkinThree, Configure),
+            new CustomSkin(ContractSkinFour, Configure)
         };
         protected set => base.Skins = value;
     }
