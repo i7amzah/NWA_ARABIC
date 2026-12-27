@@ -125,25 +125,20 @@ func submit_player_position(position: Vector3, yaw: float) -> void:
 
 func _accept_player_position(player_id: int, position: Vector3, yaw: float) -> void:
 	if not multiplayer.is_server() or not GameRules.players.has(player_id):
-		print("CI POSITION REJECTED: unregistered peer %d" % player_id)
 		return
 	var now := Time.get_ticks_msec() / 1000.0
 	if not latest_positions.has(player_id):
 		var initial_distance := Vector2(position.x, position.z).distance_to(Vector2(INITIAL_SPAWN_CENTER.x, INITIAL_SPAWN_CENTER.z))
 		if initial_distance > MAX_INITIAL_SPAWN_DISTANCE or absf(position.y - 3.1) > 5.0:
-			print("CI POSITION REJECTED: initial bounds peer=%d distance=%s y=%s" % [player_id, initial_distance, position.y])
 			return
 	if latest_positions.has(player_id):
 		var previous: Vector3 = latest_positions[player_id]
 		var elapsed := maxf(0.05, now - float(last_position_times.get(player_id, now)))
 		var allowed_distance := 5.5 * minf(elapsed, 0.5) + 0.35
 		if previous.distance_to(position) > allowed_distance:
-			print("CI POSITION REJECTED: speed peer=%d distance=%s allowed=%s" % [player_id, previous.distance_to(position), allowed_distance])
 			return
 	if not position.is_finite() or not is_finite(yaw):
-		print("CI POSITION REJECTED: non-finite peer=%d" % player_id)
 		return
-	print("CI POSITION ACCEPTED: peer=%d" % player_id)
 	latest_positions[player_id] = position
 	latest_yaws[player_id] = yaw
 	last_position_times[player_id] = now
@@ -154,7 +149,6 @@ func _accept_player_position(player_id: int, position: Vector3, yaw: float) -> v
 func request_player_position(position: Vector3, yaw: float) -> void:
 	if not multiplayer.is_server():
 		return
-	print("CI POSITION RPC RECEIVED: sender=%d position=%s yaw=%s registered=%s" % [multiplayer.get_remote_sender_id(), position, yaw, GameRules.players.has(multiplayer.get_remote_sender_id())])
 	_accept_player_position(multiplayer.get_remote_sender_id(), position, yaw)
 
 @rpc("authority", "unreliable_ordered")
