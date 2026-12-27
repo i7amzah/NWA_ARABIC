@@ -178,7 +178,7 @@ def validate(path: Path = CATALOG) -> list[str]:
                                     if not isinstance(value, str):
                                         continue
                                     for match in re.finditer(r"url\((.*?)\)", value):
-                                        target = match.group(1).strip().strip("\\"' ")
+                                        target = match.group(1).strip().strip(chr(34) + chr(39))
                                         if not target.startswith("#"):
                                             errors.append(f"modular catalog: {component_id} SVG must not load external resources")
                                         else:
