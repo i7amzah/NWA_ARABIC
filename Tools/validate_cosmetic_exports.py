@@ -30,7 +30,7 @@ LEGAL_BIT_DEPTHS = {
 }
 
 
-def png_info(path: Path) -> tuple[int, int, int, int]:
+def png_info(path: Path) -> tuple[int, int, int, int, int]:
     """Parse and checksum a complete PNG; return width, height, alpha flag."""
     data = path.read_bytes()
     if len(data) < 8 or data[:8] != PNG_SIGNATURE:
@@ -199,6 +199,7 @@ def png_info(path: Path) -> tuple[int, int, int, int]:
     bytes_per_pixel = max(1, (bits_per_pixel + 7) // 8)
     bytes_per_sample = 2 if bit_depth == 16 else 1
     has_transparency = False
+    has_visible_pixels = False
     cursor = 0
     for pass_width, pass_height, row_bytes in scanline_layout:
         previous_row = bytearray(row_bytes)
@@ -225,24 +226,24 @@ def png_info(path: Path) -> tuple[int, int, int, int]:
                     predictor = 0
                 row[index] = (row[index] + predictor) & 0xFF
 
-            if color_type in (4, 6):
-                alpha_offset = (1 if color_type == 4 else 3) * bytes_per_sample
-                for pixel_index in range(pass_width):
+            for pixel_index in range(pass_width):
+                visible = True
+                if color_type in (4, 6):
+                    alpha_offset = (1 if color_type == 4 else 3) * bytes_per_sample
                     start = pixel_index * bytes_per_pixel + alpha_offset
                     alpha = row[start] if bit_depth == 8 else (row[start] << 8) | row[start + 1]
+                    visible = alpha > 0
                     if alpha < ((1 << bit_depth) - 1):
                         has_transparency = True
-                        break
-            elif color_type == 3 and palette_transparency:
-                for pixel_index in range(pass_width):
+                elif color_type == 3:
                     bit_offset = pixel_index * bit_depth
                     shift = 8 - bit_depth - (bit_offset % 8)
                     palette_index = (row[bit_offset // 8] >> shift) & ((1 << bit_depth) - 1)
-                    if palette_index < len(palette_transparency) and palette_transparency[palette_index] < 255:
+                    alpha = palette_transparency[palette_index] if palette_index < len(palette_transparency) else 255
+                    visible = alpha > 0
+                    if alpha < 255:
                         has_transparency = True
-                        break
-            elif color_type == 0 and transparent_gray_sample is not None:
-                for pixel_index in range(pass_width):
+                elif color_type == 0 and transparent_gray_sample is not None:
                     if bit_depth == 16:
                         sample = struct.unpack(">H", row[pixel_index * 2:pixel_index * 2 + 2])[0]
                     elif bit_depth == 8:
@@ -251,19 +252,17 @@ def png_info(path: Path) -> tuple[int, int, int, int]:
                         bit_offset = pixel_index * bit_depth
                         shift = 8 - bit_depth - (bit_offset % 8)
                         sample = (row[bit_offset // 8] >> shift) & ((1 << bit_depth) - 1)
-                    if sample == transparent_gray_sample:
+                    visible = sample != transparent_gray_sample
+                    if not visible:
                         has_transparency = True
-                        break
-            elif color_type == 2 and transparent_rgb_sample is not None:
-                for pixel_index in range(pass_width):
+                elif color_type == 2 and transparent_rgb_sample is not None:
                     start = pixel_index * bytes_per_pixel
-                    if bit_depth == 16:
-                        samples = struct.unpack(">HHH", row[start:start + 6])
-                    else:
-                        samples = tuple(row[start:start + 3])
-                    if samples == transparent_rgb_sample:
+                    samples = struct.unpack(">HHH", row[start:start + 6]) if bit_depth == 16 else tuple(row[start:start + 3])
+                    visible = samples != transparent_rgb_sample
+                    if not visible:
                         has_transparency = True
-                        break
+                if visible:
+                    has_visible_pixels = True
 
             previous_row = row
 
@@ -271,7 +270,7 @@ def png_info(path: Path) -> tuple[int, int, int, int]:
     has_alpha = color_type in (4, 6) or (color_type == 3 and palette_has_alpha) or (
         color_type in (0, 2) and (transparent_gray_sample is not None or transparent_rgb_sample is not None)
     )
-    return width, height, int(has_alpha), int(has_transparency)
+    return width, height, int(has_alpha), int(has_transparency), int(has_visible_pixels)
 
 
 
@@ -366,7 +365,7 @@ def validate_headwear(manifest: dict, errors: list[str]) -> None:
                 errors.append(f"{hat_id}/{view_name}: export PNG is missing, invalid, or escapes repository")
                 continue
             try:
-                width, height, has_alpha, has_transparency = png_info(candidate)
+                width, height, has_alpha, has_transparency, has_visible_pixels = png_info(candidate)
             except (OSError, ValueError) as exc:
                 errors.append(f"{hat_id}/{view_name}: {exc}")
                 continue
@@ -374,6 +373,8 @@ def validate_headwear(manifest: dict, errors: list[str]) -> None:
                 errors.append(f"{hat_id}/{view_name}: recorded dimensions do not match PNG")
             if not has_alpha or not has_transparency:
                 errors.append(f"{hat_id}/{view_name}: PNG must contain alpha and transparent pixels")
+            if not has_visible_pixels:
+                errors.append(f"{hat_id}/{view_name}: PNG must contain at least one visible pixel")
             digest = hashlib.sha256(candidate.read_bytes()).hexdigest()
             previous_export = seen_export_hashes.get(digest)
             if previous_export is not None:
