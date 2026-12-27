@@ -46,8 +46,8 @@ func _build_camera() -> void:
 	camera_3d.name = "FollowCamera"
 	camera_3d.current = true
 	camera_3d.position = Vector3(0.0, camera_height, camera_distance)
-	camera_3d.look_at(Vector3.ZERO, Vector3.UP)
 	camera_pivot.add_child(camera_3d)
+	camera_3d.look_at(Vector3.ZERO, Vector3.UP)
 
 func _register_controls() -> void:
 	_add_key_action("move_forward", KEY_W)
