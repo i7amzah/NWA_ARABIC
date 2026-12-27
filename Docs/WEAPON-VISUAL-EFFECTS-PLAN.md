@@ -1,53 +1,46 @@
 # NWA Weapon Visual Effects — Production Plan
 
-**Status:** Design specification only; no runtime implementation.
+**Status:** Original preview assets created; game runtime integration not implemented.
 **Project:** NWA Arabic
 **Target game:** Among Us, Steam Build ID 26576233
 **Compatibility:** Unverified
 
 ## Scope and project boundary
 
-The four weapon images are artwork assets, not runtime weapon models or proof of a supported gameplay API. The current NWA Arabic project is explicitly scoped to role-neutral cosmetics and preservation of the original game mechanics. It does not currently contain a verified kill-event integration or a supported custom weapon/effect runtime.
+The four user-provided weapon pictures remain artwork references. This project is scoped to role-neutral cosmetics and preservation of original game mechanics. There is no verified kill-event integration or supported custom weapon/effect runtime.
 
-Accordingly, this document records the requested visual direction without adding a kill hook, changing gameplay, assigning an effect to an impostor role, or claiming that the effects work in-game.
+The new files are abstract arcade-style presentation assets only. They do not add usable weapons, firing behavior, kill hooks, role checks, or changes to gameplay.
 
-## Existing artwork
+## Original preview assets
 
-| Weapon | Artwork |
-|---|---|
-| M4 | `Artwork/Weapons/nwa-m4.jpg` |
-| M16 | `Artwork/Weapons/nwa-m16.jpg` |
-| Desert Eagle | `Artwork/Weapons/nwa-desert-eagle.jpg` |
-| FAL | `Artwork/Weapons/nwa-fal.jpg` |
+| Reference | Animated visual | Original electronic sound |
+|---|---|---|
+| M4 | `Artwork/Weapon-Effects/m4-arc-flash.svg` | `Artwork/Weapon-Effects/Audio/m4-soft-chime.wav` |
+| M16 | `Artwork/Weapon-Effects/m16-pulse-sequence.svg` | `Artwork/Weapon-Effects/Audio/m16-triple-pulse.wav` |
+| Desert Eagle | `Artwork/Weapon-Effects/desert-eagle-orbit-pop.svg` | `Artwork/Weapon-Effects/Audio/desert-eagle-orbit-tone.wav` |
+| FAL | `Artwork/Weapon-Effects/fal-heavy-wave.svg` | `Artwork/Weapon-Effects/Audio/fal-low-wave.wav` |
 
-## Asset registration\n\nThe four source images are now indexed in `Artwork/asset-manifest.json` under `weapon_artwork`. Their status is `artwork_reference_only`; `runtime_asset` remains `null`. This is an inventory change only and does not add weapons, kill hooks, animations, or audio to the game.\n\n## Requested visual/audio direction
+The four WAV files are original synthesized electronic tones (mono PCM, 16-bit, 22,050 Hz). They are deliberately arcade-like and are not realistic weapon recordings. The SVG files use abstract silver/gray geometric light effects and contain no injury or impact depiction.
 
-These are concept briefs only. Do not create realistic weapon-use instructions or copy real-world weapon recordings.
+## Integration status
 
-- **M4:** brief silver-white flash, compact stylized motion accent, original synthetic game sound.
-- **M16:** short sequence of distinct light pulses, original synthetic sound distinct from M4.
-- **Desert Eagle:** one stronger silver flash and a brief exaggerated cartoon-style visual recoil, original synthetic sound.
-- **FAL:** heavier-looking single flash and a short gray motion accent, original synthetic sound.
+These assets are preview-ready, not game-ready. The pinned FungleAPI research has not established a general custom VFX/audio API for target Steam Build ID 26576233. No runtime code references these files, and no sound/animation is triggered by any in-game event.
 
-All visual effects must remain non-graphic. No injury depiction, blood, or realistic impact detail.
+## Runtime gates
 
-## Runtime gates — all unresolved
-
-- [ ] Confirm whether the intended target is a cosmetic-only effect or a gameplay/kill-event feature.
-- [ ] Verify a version-matched API for the target Steam build before implementing any event hook.
-- [ ] Verify whether the API supports locally rendered effects and multiplayer synchronization without exposing hidden roles.
-- [ ] Define an audio asset format, loading path, and cleanup/lifetime behavior from a verified framework sample.
-- [ ] Produce original audio assets and record their source/license and technical properties.
-- [ ] Test effect timing, cleanup, host/client visibility, and role privacy in a private session.
-- [ ] Update the asset manifest only after actual assets exist and have been validated.
+- [ ] Verify a version-matched API for loading custom animated visual effects and playing original audio.
+- [ ] Verify safe asset lifetime, cleanup, volume behavior, and client synchronization.
+- [ ] Keep effects role-neutral and never attach them to an impostor-only event.
+- [ ] Test the effect previews in the actual target game before marking them integrated.
+- [ ] Record test evidence and only then update runtime export status.
 
 ## Explicit non-goals
 
-- No modification to the game's kill rules, cooldowns, or player state.
-- No role-specific cosmetic that reveals an impostor or other hidden role.
-- No claim of runtime compatibility based only on artwork or source inspection.
-- No fabricated sound files, sprite dimensions, animation frame counts, or API calls.
+- No gameplay, kill-rule, cooldown, or player-state changes.
+- No role-specific visual or audio cues that reveal hidden roles.
+- No realistic weapon-use audio or injury depiction.
+- No claim of runtime compatibility based only on source inspection or successful CI.
 
 ## Current decision
 
-Keep this feature at the design stage until the project scope and a supported, build-matched runtime API are established. The existing weapon artwork remains unchanged.
+The original visual and electronic audio preview assets are now stored in this repository. Runtime integration remains blocked on a documented, build-matched, role-neutral API and an actual game test.
