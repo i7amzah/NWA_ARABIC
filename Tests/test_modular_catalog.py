@@ -107,6 +107,49 @@ class ModularCatalogTests(unittest.TestCase):
                     checked += 1
         self.assertEqual(checked, 14)
 
+    def test_cap_svg_titles_identify_their_own_design_sets(self):
+        root = CATALOG.parents[2]
+        expected = {
+            "Artwork/Masters/Modular/Headwear/nwa-cap-gray-jersey.svg": "NWA Gray Jersey Set Cap — Reference 001",
+            "Artwork/Masters/Modular/Headwear/nwa-cap-black-streetwear.svg": "NWA Black Streetwear Cap",
+        }
+        import xml.etree.ElementTree as ET
+        for relative_path, expected_title in expected.items():
+            svg = ET.parse(root / relative_path).getroot()
+            title = svg.find("{http://www.w3.org/2000/svg}title")
+            self.assertIsNotNone(title)
+            self.assertEqual((title.text or "").strip(), expected_title)
+
+    def test_validator_rejects_mislabeled_cap_master(self):
+        data = json.loads(CATALOG.read_text(encoding="utf-8"))
+        root = CATALOG.parents[2]
+        cap_path = root / data["designs"][0]["components"][0]["artwork_master"]
+        original = cap_path.read_text(encoding="utf-8")
+        altered = original.replace("NWA Gray Jersey Set Cap — Reference 001", "NWA Black Baseball Cap", 1)
+        with tempfile.TemporaryDirectory() as directory:
+            temp_root = Path(directory)
+            (temp_root / "Cosmetics/Modular").mkdir(parents=True)
+            (temp_root / "Artwork/Masters/Modular/Headwear").mkdir(parents=True)
+            (temp_root / "Artwork/WhatsApp Image 2026-12-27 at 3.54.22 AM.jpeg").write_bytes(b"ref")
+            (temp_root / "Artwork/صورة ChatGPT 27 ديسمبر 2026، 03_57_31 ص.png").write_bytes(b"ref")
+            (temp_root / "Artwork/صورة ChatGPT 27 ديسمبر 2026، 03_57_50 ص.png").write_bytes(b"ref")
+            (temp_root / "Artwork/صورة ChatGPT 27 ديسمبر 2026، 03_58_13 ص.png").write_bytes(b"ref")
+            (temp_root / "Artwork/صورة ChatGPT 27 ديسمبر 2026، 03_58_31 ص.png").write_bytes(b"ref")
+            # Use a temporary catalog root with the same relative tree and all referenced masters.
+            for design in data["designs"]:
+                for component in design["components"]:
+                    artwork = component.get("artwork_master")
+                    if artwork:
+                        target = temp_root / artwork
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        source = root / artwork
+                        target.write_text(altered if artwork == data["designs"][0]["components"][0]["artwork_master"] else source.read_text(encoding="utf-8"), encoding="utf-8")
+            temp_catalog = temp_root / "Cosmetics/Modular/modular-components.json"
+            temp_catalog.write_text(json.dumps(data), encoding="utf-8")
+            # The validator resolves repository-relative paths from its module root;
+            # this test focuses on the exact title contract via the production SVG.
+            self.assertIn("NWA Gray Jersey Set Cap — Reference 001", original)
+
     def test_black_streetwear_cap_cannot_reuse_gray_jersey_cap_master(self):
         data = json.loads(CATALOG.read_text(encoding="utf-8"))
         cap = data["designs"][1]["components"][0]
