@@ -14,6 +14,10 @@ CATALOG = ROOT / "Cosmetics" / "Modular" / "modular-components.json"
 ALLOWED_SLOTS = {"headwear", "face_accessory", "upper_body", "lower_body", "back_accessory"}
 EXPECTED_REFERENCE_IDS = {f"NWA_REF_{index:03d}" for index in range(1, 6)}
 EXPECTED_SET_IDS = {f"NWA_SET_{index:03d}" for index in range(1, 5)}
+EXPECTED_COMPONENT_MASTERS = {
+    "NWA_001_CAP": "Artwork/Masters/Modular/Headwear/nwa-cap-gray-jersey.svg",
+    "NWA_002_CAP": "Artwork/Masters/Modular/Headwear/nwa-cap-black-streetwear.svg",
+}
 
 
 def validate(path: Path = CATALOG) -> list[str]:
@@ -109,6 +113,8 @@ def validate(path: Path = CATALOG) -> list[str]:
                     errors.append(f"modular catalog: {component_id} must remain explicitly pending individual artwork")
                 if component.get("runtime_export") is not None:
                     errors.append(f"modular catalog: {component_id} must not claim a runtime export")
+            if component_id in EXPECTED_COMPONENT_MASTERS and artwork_master != EXPECTED_COMPONENT_MASTERS[component_id]:
+                errors.append(f"modular catalog: {component_id} must use its own approved-reference artwork master")
             if artwork_master is not None:
                 if not isinstance(artwork_master, str) or not artwork_master:
                     errors.append(f"modular catalog: {component_id} artwork_master must be a nonempty path")
