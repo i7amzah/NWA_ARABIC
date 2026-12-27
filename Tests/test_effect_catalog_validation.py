@@ -48,6 +48,24 @@ class EffectCatalogValidationTests(unittest.TestCase):
             self.assertTrue(any("unique" in e for e in errors))
             self.assertTrue(any("non_graphic" in e for e in errors))
 
+    def test_rejects_duplicate_manifest_ids(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cp, mp, _ = self.inputs(Path(tmp))
+            manifest = json.loads(mp.read_text(encoding="utf-8"))
+            manifest["effects"][1]["id"] = manifest["effects"][0]["id"]
+            mp.write_text(json.dumps(manifest), encoding="utf-8")
+            errors = validate_effect_catalog(cp, mp)
+            self.assertTrue(any("manifest effect IDs must be unique" in e for e in errors))
+
+    def test_rejects_manifest_entries_without_ids(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cp, mp, _ = self.inputs(Path(tmp))
+            manifest = json.loads(mp.read_text(encoding="utf-8"))
+            manifest["effects"][0]["id"] = ""
+            mp.write_text(json.dumps(manifest), encoding="utf-8")
+            errors = validate_effect_catalog(cp, mp)
+            self.assertTrue(any("manifest effect must have a nonempty string ID" in e for e in errors))
+
     def test_rejects_malformed_entries(self):
         with tempfile.TemporaryDirectory() as tmp:
             cp, mp, catalog = self.inputs(Path(tmp))
