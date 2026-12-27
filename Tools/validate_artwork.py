@@ -313,8 +313,88 @@ def validate_outfit_catalog(catalog_path: Path | None = None, manifest_path: Pat
     return errors
 
 
+
+def validate_effect_catalog(catalog_path: Path | None = None, manifest_path: Path | None = None) -> list[str]:
+    """Keep the public effect catalog aligned with the manifest and role-neutral safeguards."""
+    catalog_path = catalog_path or (ROOT / "Cosmetics" / "Effects" / "effects.json")
+    manifest_path = manifest_path or (ROOT / "Artwork" / "asset-manifest.json")
+    try:
+        catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return [f"effect catalog: invalid or unreadable JSON ({exc})"]
+
+    errors = []
+    if not isinstance(catalog, dict):
+        return ["effect catalog: root must be a JSON object"]
+    if not isinstance(manifest, dict):
+        return ["effect catalog: artwork manifest root must be a JSON object"]
+
+    catalog_effects = catalog.get("effects")
+    manifest_effects = manifest.get("effects")
+    if not isinstance(catalog_effects, list):
+        errors.append("effect catalog: effects must be a JSON array")
+        catalog_effects = []
+    if not isinstance(manifest_effects, list):
+        errors.append("effect catalog: artwork manifest effects must be a JSON array")
+        manifest_effects = []
+
+    def valid_entries(entries: list, label: str) -> list[dict]:
+        valid = []
+        for index, item in enumerate(entries):
+            if not isinstance(item, dict):
+                errors.append(f"effect catalog: {label}[{index}] must be a JSON object")
+            else:
+                valid.append(item)
+        return valid
+
+    catalog_effects = valid_entries(catalog_effects, "effects")
+    manifest_effects = valid_entries(manifest_effects, "manifest effects")
+    expected_by_id = {
+        item.get("id"): item for item in manifest_effects
+        if isinstance(item.get("id"), str) and item.get("id")
+    }
+    catalog_ids = [
+        item.get("id") for item in catalog_effects
+        if isinstance(item.get("id"), str) and item.get("id")
+    ]
+
+    if len(catalog_effects) != 5:
+        errors.append(f"effect catalog: expected exactly 5 effects, found {len(catalog_effects)}")
+    if len(catalog_ids) != len(catalog_effects):
+        errors.append("effect catalog: every effect must have a nonempty string ID")
+    if len(catalog_ids) != len(set(catalog_ids)):
+        errors.append("effect catalog: effect IDs must be unique")
+    if set(catalog_ids) != set(expected_by_id):
+        errors.append("effect catalog: IDs must match Artwork/asset-manifest.json")
+
+    if catalog.get("non_graphic") is not True:
+        errors.append("effect catalog: all effects must be marked non_graphic")
+    if catalog.get("must_not_reveal_role") is not True:
+        errors.append("effect catalog: effects must not reveal a player's role")
+
+    for effect in catalog_effects:
+        asset_id = effect.get("id")
+        source = expected_by_id.get(asset_id) if isinstance(asset_id, str) else None
+        if source is None:
+            continue
+        if effect.get("name") != source.get("name"):
+            errors.append(f"effect catalog: {asset_id} name differs from artwork manifest")
+        if effect.get("status") != "concept_only":
+            errors.append(f"effect catalog: {asset_id} must remain concept_only until runtime integration is verified")
+        if effect.get("non_graphic") is not True:
+            errors.append(f"effect catalog: {asset_id} must be marked non_graphic")
+        if effect.get("must_not_reveal_role") is not True:
+            errors.append(f"effect catalog: {asset_id} must not reveal a player's role")
+        description = effect.get("description")
+        if not isinstance(description, str) or not description.strip():
+            errors.append(f"effect catalog: {asset_id} must have a nonempty description")
+
+    return errors
+
+
 def main() -> int:
-    errors = validate_manifest() + validate_outfit_catalog()
+    errors = validate_manifest() + validate_outfit_catalog() + validate_effect_catalog()
     checked = 0
     for folder, expected in EXPECTED.items():
         actual = {p.name for p in folder.glob("*.svg")}
