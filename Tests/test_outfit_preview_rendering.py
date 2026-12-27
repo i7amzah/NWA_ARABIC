@@ -124,7 +124,7 @@ class OutfitPreviewRenderingTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "invalid-filter.png"
             ihdr = struct.pack(">IIBBBBB", PREVIEW_SIZE, PREVIEW_SIZE, 8, 6, 0, 0, 0)
-            scanline = b"\\x05" + (b"\\x00" * PREVIEW_SIZE * 4)
+            scanline = b"\x05" + (b"\x00" * PREVIEW_SIZE * 4)
             path.write_bytes(
                 PNG_SIGNATURE
                 + png_chunk(b"IHDR", ihdr)
@@ -139,7 +139,7 @@ class OutfitPreviewRenderingTests(unittest.TestCase):
             path = Path(tmp) / "wrong-scanline-size.png"
             ihdr = struct.pack(">IIBBBBB", PREVIEW_SIZE, PREVIEW_SIZE, 8, 6, 0, 0, 0)
             # Valid zlib stream, but one byte shorter than the required RGBA row.
-            malformed = b"\\x00" + (b"\\x00" * (PREVIEW_SIZE * 4 - 1))
+            malformed = b"\x00" + (b"\x00" * (PREVIEW_SIZE * 4 - 1))
             path.write_bytes(
                 PNG_SIGNATURE
                 + png_chunk(b"IHDR", ihdr)
