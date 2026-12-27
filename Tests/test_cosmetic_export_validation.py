@@ -376,6 +376,53 @@ class CosmeticExportValidationTests(unittest.TestCase):
                     self.assertTrue(any("status must be" in error for error in errors))
 
 
+    def test_headwear_rejects_identical_png_content_for_distinct_views(self):
+        import copy
+        import hashlib
+        import json
+        from unittest.mock import patch
+
+        repository_root = Path(__file__).resolve().parents[1]
+        manifest_path = repository_root / "Artwork" / "Exports" / "export-manifest.json"
+        manifest = copy.deepcopy(json.loads(manifest_path.read_text(encoding="utf-8")))
+        duplicate_png = make_png(2, 2, 6)
+        digest = hashlib.sha256(duplicate_png).hexdigest()
+
+        with tempfile.TemporaryDirectory() as directory:
+            temporary_root = Path(directory)
+            temporary_manifest = temporary_root / "export-manifest.json"
+
+            for outfit in manifest["outfits"]:
+                source = temporary_root / outfit["source_svg"]
+                source.parent.mkdir(parents=True, exist_ok=True)
+                source.write_text("<svg/>", encoding="utf-8")
+
+            for hat in manifest["headwear"]:
+                source = temporary_root / hat["source_svg"]
+                source.parent.mkdir(parents=True, exist_ok=True)
+                source.write_text("<svg/>", encoding="utf-8")
+
+            hat = manifest["headwear"][0]
+            hat["status"] = "exported_pending_review"
+            for view in hat["views"][:2]:
+                view["status"] = "exported_pending_review"
+                view["file"] = view["planned_export_path"]
+                view["width"] = 2
+                view["height"] = 2
+                view["sha256"] = digest
+                output = temporary_root / view["file"]
+                output.parent.mkdir(parents=True, exist_ok=True)
+                output.write_bytes(duplicate_png)
+
+            temporary_manifest.write_text(json.dumps(manifest), encoding="utf-8")
+            with patch.object(VALIDATOR, "ROOT", temporary_root), patch.object(
+                VALIDATOR, "MANIFEST", temporary_manifest
+            ):
+                errors = VALIDATOR.validate()
+
+        self.assertTrue(any("PNG content duplicates" in error for error in errors))
+
+
     def test_fungleapi_hat_template_stays_blocked_until_runtime_assets_are_verified(self):
         from pathlib import Path
 
