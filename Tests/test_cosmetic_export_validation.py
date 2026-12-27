@@ -669,7 +669,7 @@ class CosmeticExportValidationTests(unittest.TestCase):
             manifest_path = temporary_root / "export-manifest.json"
             manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
 
-            with patch.object(VALIDATOR, "ROOT", temporary_root), \\
+            with patch.object(VALIDATOR, "ROOT", temporary_root), \
                  patch.object(VALIDATOR, "MANIFEST", manifest_path):
                 errors = VALIDATOR.validate()
 
@@ -719,7 +719,7 @@ class CosmeticExportValidationTests(unittest.TestCase):
             manifest_path.parent.mkdir(parents=True, exist_ok=True)
             manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
 
-            with patch.object(VALIDATOR, "ROOT", temporary_root), \\
+            with patch.object(VALIDATOR, "ROOT", temporary_root), \
                  patch.object(VALIDATOR, "MANIFEST", manifest_path):
                 errors = VALIDATOR.validate()
 
