@@ -102,7 +102,7 @@ def validate(path: Path = CATALOG) -> list[str]:
                 if not isinstance(component.get(field), str) or not component[field].strip():
                     errors.append(f"modular catalog: {design_id} component {field} must be nonempty")
             artwork_master = component.get("artwork_master")
-            if component_id not in {"NWA_001_CAP", "NWA_002_CAP"}:
+            if component_id != "NWA_001_CAP":
                 if artwork_master is not None:
                     errors.append(f"modular catalog: {component_id} must not point to a whole-outfit or unreviewed component master")
                 if component.get("artwork_status") != "not_created_component_artwork_pending":
