@@ -20,7 +20,7 @@ The new files are abstract arcade-style presentation assets only. They do not ad
 | Desert Eagle | `Artwork/Weapon-Effects/desert-eagle-orbit-pop.svg` | `Artwork/Weapon-Effects/Audio/desert-eagle-orbit-tone.wav` |
 | FAL | `Artwork/Weapon-Effects/fal-heavy-wave.svg` | `Artwork/Weapon-Effects/Audio/fal-low-wave.wav` |
 
-The four WAV files are original synthesized electronic tones (mono PCM, 16-bit, 22,050 Hz). They are deliberately arcade-like and are not realistic weapon recordings. The SVG files use abstract silver/gray geometric light effects and contain no injury or impact depiction.
+The four WAV files are original synthesized electronic tones (mono PCM, 16-bit, 22,050 Hz). They are deliberately arcade-like and are not realistic weapon recordings. The SVG files use abstract silver/gray geometric light effects and contain no injury or impact depiction. A browser preview page with independent animation and audio controls is available at `Artwork/Weapon-Effects/preview.html`.
 
 ## Integration status
 
