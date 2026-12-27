@@ -37,6 +37,30 @@ func _run_smoke_test() -> void:
 	print("PHOENIX_MAP_BOUNDS: ", map_root.get("map_bounds"))
 	print("PHOENIX_PLAYER_SPAWN: ", player.global_position)
 
+	var shell_bounds := AABB()
+	for node in map_root.find_children("*", "MeshInstance3D", true, false):
+		var mesh_node := node as MeshInstance3D
+		if mesh_node.name.to_lower().contains("shll"):
+			shell_bounds = mesh_node.global_transform * mesh_node.get_aabb()
+			break
+	print("PHOENIX_SHELL_BOUNDS: ", shell_bounds)
+	if shell_bounds.size.length() > 0.001:
+		var state := player.get_world_3d().direct_space_state
+		var top := shell_bounds.position.y + shell_bounds.size.y + 20.0
+		var bottom := shell_bounds.position.y - 20.0
+		for xi in range(5):
+			for zi in range(5):
+				var sample := Vector3(
+					lerpf(shell_bounds.position.x, shell_bounds.end.x, float(xi) / 4.0),
+					top,
+					lerpf(shell_bounds.position.z, shell_bounds.end.z, float(zi) / 4.0)
+				)
+				var ray := PhysicsRayQueryParameters3D.create(sample, Vector3(sample.x, bottom, sample.z))
+				ray.collision_mask = 1
+				var sample_hit := state.intersect_ray(ray)
+				if not sample_hit.is_empty():
+					print("PHOENIX_SHELL_SAMPLE: ", sample_hit.position, " | collider=", sample_hit.collider.name)
+
 	var collision_bodies := map_root.find_children("MapCollision_*", "StaticBody3D", true, false)
 	if collision_bodies.is_empty():
 		push_error("Phoenix map did not create any collision bodies.")
