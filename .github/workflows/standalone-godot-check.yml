@@ -49,6 +49,11 @@ jobs:
           if not mesh_nodes or not collision_nodes:
               raise SystemExit("Phoenix map is missing render or collision geometry")
           print(f"Phoenix GLB valid: {length:,} bytes; {len(mesh_nodes)} render mesh nodes; {len(collision_nodes)} collision mesh nodes")
+          print("PHOENIX_NODE_INVENTORY_BEGIN")
+          for index, node in enumerate(nodes):
+              if node.get("mesh") is not None:
+                  print(f"PHOENIX_MESH_NODE_{index}: {node.get('name', '<unnamed>')}")
+          print("PHOENIX_NODE_INVENTORY_END")
           PY
 
       - name: Download Godot 4.8
