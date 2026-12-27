@@ -1,15 +1,18 @@
 extends Node3D
 
 const MAP_SCENE_PATH := "res://Assets/phoenix-map.glb"
+const PLAYER_SCRIPT := preload("res://Scripts/map_player.gd")
 
 var status_label: Label
-var camera_3d: Camera3D
+var map_bounds := AABB()
+var map_instance: Node3D
+var collision_mesh_count := 0
 
 func _ready() -> void:
-	_build_view()
+	_build_interface()
 	_load_phoenix_map()
 
-func _build_view() -> void:
+func _build_interface() -> void:
 	var world_environment := WorldEnvironment.new()
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_COLOR
@@ -24,11 +27,6 @@ func _build_view() -> void:
 	key_light.rotation_degrees = Vector3(-55.0, -25.0, 0.0)
 	key_light.light_energy = 1.25
 	add_child(key_light)
-
-	camera_3d = Camera3D.new()
-	camera_3d.current = true
-	camera_3d.fov = 48.0
-	add_child(camera_3d)
 
 	var ui := CanvasLayer.new()
 	add_child(ui)
@@ -51,7 +49,7 @@ func _build_view() -> void:
 	row.add_child(back_button)
 
 	var title := Label.new()
-	title.text = "PHOENIX NWA — خريطة الحي"
+	title.text = "PHOENIX NWA — ساحة اللعب"
 	title.add_theme_font_size_override("font_size", 22)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(title)
@@ -61,9 +59,19 @@ func _build_view() -> void:
 	status_label.add_theme_font_size_override("font_size", 16)
 	row.add_child(status_label)
 
+	var help := Label.new()
+	help.text = "WASD / الأسهم للحركة  •  Space للقفز  •  عجلة الفأرة للتقريب"
+	help.anchor_left = 0.02
+	help.anchor_top = 0.91
+	help.anchor_right = 0.98
+	help.anchor_bottom = 0.98
+	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	help.add_theme_font_size_override("font_size", 17)
+	ui.add_child(help)
+
 func _load_phoenix_map() -> void:
 	if not ResourceLoader.exists(MAP_SCENE_PATH):
-		status_label.text = "ملف الخريطة غير موجود — شغّل فحص المشروع لتنزيله."
+		status_label.text = "ملف الخريطة غير موجود."
 		return
 
 	var packed_map := load(MAP_SCENE_PATH) as PackedScene
@@ -71,22 +79,75 @@ func _load_phoenix_map() -> void:
 		status_label.text = "تعذّر فتح ملف Phoenix GLB."
 		return
 
-	var map_instance := packed_map.instantiate()
+	map_instance = packed_map.instantiate()
 	add_child(map_instance)
 	await get_tree().process_frame
 
-	var bounds := _get_world_bounds(map_instance)
-	if bounds.size.length() <= 0.001:
-		status_label.text = "تم تحميل الملف، لكن لم أتمكن من تحديد أبعاد الخريطة."
+	map_bounds = _get_world_bounds(map_instance)
+	if map_bounds.size.length() <= 0.001:
+		status_label.text = "الخريطة لا تحتوي على مجسمات قابلة للعرض."
 		return
 
-	var center := bounds.get_center()
-	var largest_dimension := maxf(bounds.size.x, maxf(bounds.size.y, bounds.size.z))
-	largest_dimension = maxf(largest_dimension, 10.0)
-	camera_3d.global_position = center + Vector3(0.0, largest_dimension * 1.35, largest_dimension * 0.42)
-	camera_3d.far = largest_dimension * 8.0
-	camera_3d.look_at(center, Vector3(0.0, 0.0, -1.0))
-	status_label.text = "تم تحميل خريطة Phoenix NWA"
+	collision_mesh_count = _build_map_collisions(map_instance)
+	await get_tree().physics_frame
+
+	var spawn_position := _find_ground_spawn()
+	var player := CharacterBody3D.new()
+	player.name = "LocalPlayer"
+	player.set_script(PLAYER_SCRIPT)
+	add_child(player)
+	player.global_position = spawn_position
+	status_label.text = "الخريطة جاهزة — %d مجسم تصادم" % collision_mesh_count
+
+func _build_map_collisions(root: Node) -> int:
+	var created := 0
+	for node in root.find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := node as MeshInstance3D
+		if mesh_instance.mesh == null:
+			continue
+		var mesh_name := mesh_instance.name.to_lower()
+		var is_collision_mesh := mesh_name.contains(".col") or mesh_name.contains("_col") or mesh_name.contains("bound")
+		if not is_collision_mesh:
+			continue
+		var shape := mesh_instance.mesh.create_trimesh_shape()
+		if shape == null:
+			continue
+		var body := StaticBody3D.new()
+		body.name = "MapCollision_%d" % created
+		body.collision_layer = 1
+		body.collision_mask = 1
+		body.global_transform = mesh_instance.global_transform
+		var collision := CollisionShape3D.new()
+		collision.shape = shape
+		body.add_child(collision)
+		add_child(body)
+		created += 1
+	return created
+
+func _find_ground_spawn() -> Vector3:
+	var space_state := get_world_3d().direct_space_state
+	var lowest_hit: Dictionary = {}
+	var samples := 5
+	var ray_top := map_bounds.position.y + map_bounds.size.y + maxf(30.0, map_bounds.size.y)
+	var ray_bottom := map_bounds.position.y - maxf(30.0, map_bounds.size.y)
+	for x_index in range(samples):
+		for z_index in range(samples):
+			var x_weight := float(x_index) / float(samples - 1)
+			var z_weight := float(z_index) / float(samples - 1)
+			var origin := Vector3(
+				lerpf(map_bounds.position.x, map_bounds.end.x, x_weight),
+				ray_top,
+				lerpf(map_bounds.position.z, map_bounds.end.z, z_weight)
+			)
+			var query := PhysicsRayQueryParameters3D.create(origin, Vector3(origin.x, ray_bottom, origin.z))
+			query.collision_mask = 1
+			var hit := space_state.intersect_ray(query)
+			if not hit.is_empty():
+				if lowest_hit.is_empty() or hit.position.y < lowest_hit.position.y:
+					lowest_hit = hit
+	if not lowest_hit.is_empty():
+		return lowest_hit.position + Vector3.UP * 1.1
+	return map_bounds.get_center() + Vector3.UP * 2.0
 
 func _get_world_bounds(root: Node) -> AABB:
 	var result := AABB()
