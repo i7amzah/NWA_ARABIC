@@ -65,6 +65,14 @@ class ModularCatalogTests(unittest.TestCase):
         self.assertEqual(cap["artwork_master"], "Artwork/Masters/Modular/Headwear/nwa-cap-gray-jersey.svg")
         self.assertTrue((CATALOG.parents[2] / cap["artwork_master"]).is_file())
 
+    def test_4x5_layout_candidate_title_identifies_gray_jersey_cap(self):
+        import xml.etree.ElementTree as ET
+        candidate = CATALOG.parents[2] / "Artwork/Masters/Modular/Headwear/nwa-cap-4x5-layout-candidate.svg"
+        root = ET.parse(candidate).getroot()
+        title = root.find("{http://www.w3.org/2000/svg}title")
+        self.assertIsNotNone(title)
+        self.assertEqual((title.text or "").strip(), "NWA Gray Jersey Set Cap — 4:5 Layout Candidate")
+
     def test_cap_has_unverified_4x5_layout_candidate(self):
         data = json.loads(CATALOG.read_text(encoding="utf-8"))
         cap = data["designs"][0]["components"][0]
