@@ -387,6 +387,20 @@ class CosmeticExportValidationTests(unittest.TestCase):
         self.assertIn("private const float PixelsPerUnitToConfirm = 0f;", template)
         self.assertIn("TEMPLATE ONLY — not part of a build project and not installable.", template)
 
+    def test_both_hat_registrations_remain_visor_clear_and_role_neutral(self):
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[1]
+        template = (root / "Examples" / "FungleAPI" / "NWAHats.cs.template").read_text(encoding="utf-8")
+
+        self.assertIn("BlocksVisors = false", template)
+        self.assertEqual(template.count("BlocksVisors = false"), 2)
+        self.assertEqual(template.count("MatchPlayerColor = false"), 2)
+        self.assertIn("ConfigureGrayJerseyCap", template)
+        self.assertIn("ConfigureBlackStreetwearCap", template)
+        self.assertNotIn("IsImpostor", template)
+        self.assertNotIn("RoleType", template)
+
     def test_headwear_template_resource_names_match_manifest_views(self):
         import json
         import re
