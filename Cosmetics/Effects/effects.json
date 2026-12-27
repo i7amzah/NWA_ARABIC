@@ -4,31 +4,41 @@
       "id": "NWA_FX_METALLIC",
       "name": "Silver Flash",
       "description": "A brief, subtle silver flash.",
-      "status": "concept_only"
+      "status": "concept_only",
+      "non_graphic": true,
+      "must_not_reveal_role": true
     },
     {
       "id": "NWA_FX_ENERGY",
       "name": "Light Pulse",
       "description": "A soft silver-and-gray light pulse.",
-      "status": "concept_only"
+      "status": "concept_only",
+      "non_graphic": true,
+      "must_not_reveal_role": true
     },
     {
       "id": "NWA_FX_SMOKE",
       "name": "Gray Smoke",
       "description": "A light, cartoon-style gray cloud.",
-      "status": "concept_only"
+      "status": "concept_only",
+      "non_graphic": true,
+      "must_not_reveal_role": true
     },
     {
       "id": "NWA_FX_DIGITAL",
       "name": "Digital Dissolve",
       "description": "A brief digital dissolve made of gray squares.",
-      "status": "concept_only"
+      "status": "concept_only",
+      "non_graphic": true,
+      "must_not_reveal_role": true
     },
     {
       "id": "NWA_FX_CROWN",
       "name": "NWA Crown",
       "description": "A brief appearance of the NWA crown logo.",
-      "status": "concept_only"
+      "status": "concept_only",
+      "non_graphic": true,
+      "must_not_reveal_role": true
     }
   ],
   "non_graphic": true,
