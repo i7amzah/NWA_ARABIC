@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">NWA Black Face Covering — Isolated Concept</title>
+<desc id="desc">A separate black cloth face covering concept with charcoal folds and subtle NWA crown mark, isolated on transparent canvas. Designed to sit below and not replace the standard cyan Among Us visor.</desc>
+<defs><linearGradient id="cloth" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#30343a"/><stop offset=".55" stop-color="#15181d"/><stop offset="1" stop-color="#080a0d"/></linearGradient></defs>
+<path d="M120 178 C154 150 202 137 256 137 C310 137 358 150 392 178 L378 302 C350 342 306 367 256 371 C206 367 162 342 134 302Z" fill="url(#cloth)" stroke="#050607" stroke-width="12" stroke-linejoin="round"/>
+<path d="M132 190 C169 214 205 226 256 226 C307 226 343 214 380 190" fill="none" stroke="#555b64" stroke-width="7" opacity=".75"/>
+<path d="M148 265 C181 281 215 289 256 289 C297 289 331 281 364 265" fill="none" stroke="#3f454e" stroke-width="6"/>
+<path d="M171 315 C199 333 226 342 256 344 C286 342 313 333 341 315" fill="none" stroke="#555b64" stroke-width="5" opacity=".65"/>
+<path d="M108 190 C77 178 61 194 70 218 L116 266 M404 190 C435 178 451 194 442 218 L396 266" fill="none" stroke="#15181d" stroke-width="19" stroke-linecap="round"/>
+<path d="M232 250 L243 232 L256 243 L269 232 L280 250 L275 264 L237 264Z" fill="#bfc5cc" stroke="#090b0e" stroke-width="4" stroke-linejoin="round"/>
+<path d="M240 273 L272 273" stroke="#777f89" stroke-width="4" stroke-linecap="round"/>
+</svg>
