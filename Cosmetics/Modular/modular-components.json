@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "project": "NWA Arabic",
+  "catalog_status": "design_catalog_only",
+  "target": {
+    "steam_app_id": 945360,
+    "steam_build_id": 26576233,
+    "framework": "FungleAPI",
+    "independent_slots_verified": false
+  },
+  "rules": {
+    "independent_selection_required": true,
+    "independent_removal_required": true,
+    "role_neutral": true,
+    "palette": ["black", "charcoal", "gray", "white"],
+    "gold_allowed": false,
+    "standard_visor_is_not_an_accessory": true,
+    "source_references_must_remain_unchanged": true
+  },
+  "approved_references": [
+    {
+      "id": "NWA_REF_001",
+      "path": "Artwork/WhatsApp Image 2026-12-27 at 3.54.22 AM.jpeg",
+      "description": "Original gray short-sleeved jersey direction."
+    },
+    {
+      "id": "NWA_REF_002",
+      "path": "Artwork/صورة ChatGPT 27 ديسمبر 2026، 03_57_31 ص.png",
+      "description": "Black NWA streetwear reference, wide presentation."
+    },
+    {
+      "id": "NWA_REF_003",
+      "path": "Artwork/صورة ChatGPT 27 ديسمبر 2026، 03_57_50 ص.png",
+      "description": "Black NWA streetwear reference with labelled component sheet; same design direction as NWA_REF_002."
+    },
+    {
+      "id": "NWA_REF_004",
+      "path": "Artwork/صورة ChatGPT 27 ديسمبر 2026، 03_58_13 ص.png",
+      "description": "Light-gray NWA hoodie direction."
+    },
+    {
+      "id": "NWA_REF_005",
+      "path": "Artwork/صورة ChatGPT 27 ديسمبر 2026، 03_58_31 ص.png",
+      "description": "Black NWA hoodie direction."
+    }
+  ],
+  "designs": [
+    {
+      "id": "NWA_SET_001",
+      "name": "Gray Jersey",
+      "reference_ids": ["NWA_REF_001"],
+      "status": "approved_reference_pending_separate_artwork",
+      "components": [
+        {
+          "id": "NWA_001_CAP",
+          "slot": "headwear",
+          "name": "NWA Cap",
+          "description": "Black baseball cap with NWA wordmark and crown emblem."
+        },
+        {
+          "id": "NWA_001_FACE_COVER",
+          "slot": "face_accessory",
+          "name": "NWA Face Covering",
+          "description": "Black and gray scarf-style face covering."
+        },
+        {
+          "id": "NWA_001_JERSEY",
+          "slot": "upper_body",
+          "name": "NWA Gray Jersey",
+          "description": "Gray short-sleeved jersey with NWA/crown branding and diagonal side stripes."
+        },
+        {
+          "id": "NWA_001_TROUSERS",
+          "slot": "lower_body",
+          "name": "NWA Trousers",
+          "description": "Black/charcoal trousers with gray diagonal striping and cargo-style details."
+        },
+        {
+          "id": "NWA_001_BACKPACK",
+          "slot": "back_accessory",
+          "name": "NWA Gray Backpack",
+          "description": "Gray and black backpack."
+        }
+      ]
+    },
+    {
+      "id": "NWA_SET_002",
+      "name": "Black Streetwear",
+      "reference_ids": ["NWA_REF_002", "NWA_REF_003"],
+      "status": "approved_reference_pending_separate_artwork",
+      "components": [
+        {
+          "id": "NWA_002_CAP",
+          "slot": "headwear",
+          "name": "NWA Black Cap",
+          "description": "Black baseball cap with NWA wordmark and crown emblem."
+        },
+        {
+          "id": "NWA_002_FACE_COVER",
+          "slot": "face_accessory",
+          "name": "NWA Black Face Covering",
+          "description": "Black scarf-style face covering."
+        },
+        {
+          "id": "NWA_002_TSHIRT",
+          "slot": "upper_body",
+          "name": "NWA Black T-shirt",
+          "description": "Black short-sleeved NWA shirt with crown branding and light diagonal/side accents."
+        },
+        {
+          "id": "NWA_002_TROUSERS",
+          "slot": "lower_body",
+          "name": "NWA Black Cargo Trousers",
+          "description": "Black trousers with light stripe panels and pocket details."
+        },
+        {
+          "id": "NWA_002_BACKPACK",
+          "slot": "back_accessory",
+          "name": "NWA Black Backpack",
+          "description": "Black backpack with restrained gray edging."
+        }
+      ]
+    },
+    {
+      "id": "NWA_SET_003",
+      "name": "Light Gray Hoodie",
+      "reference_ids": ["NWA_REF_004"],
+      "status": "approved_reference_pending_separate_artwork",
+      "components": [
+        {
+          "id": "NWA_003_HOODIE",
+          "slot": "upper_body",
+          "name": "NWA Light Gray Hoodie",
+          "description": "Light-gray hooded sweatshirt with attached hood, front NWA/crown mark, drawstrings, front pocket, and dark panel details. The hood remains part of this garment."
+        },
+        {
+          "id": "NWA_003_TROUSERS",
+          "slot": "lower_body",
+          "name": "NWA Light Gray Trousers",
+          "description": "Light-gray/charcoal trousers with dark panel lines, pockets, and belt/strap details."
+        },
+        {
+          "id": "NWA_003_BACKPACK",
+          "slot": "back_accessory",
+          "name": "NWA Light Gray Backpack",
+          "description": "Light-gray backpack with dark trim and crown emblem."
+        }
+      ]
+    },
+    {
+      "id": "NWA_SET_004",
+      "name": "Black Hoodie",
+      "reference_ids": ["NWA_REF_005"],
+      "status": "approved_reference_pending_separate_artwork",
+      "components": [
+        {
+          "id": "NWA_004_HOODIE",
+          "slot": "upper_body",
+          "name": "NWA Black Hoodie",
+          "description": "Black hooded sweatshirt with attached hood, gray trim, NWA/crown mark, drawstrings, front pocket, and gray panel details. The hood remains part of this garment."
+        },
+        {
+          "id": "NWA_004_TROUSERS",
+          "slot": "lower_body",
+          "name": "NWA Black Trousers",
+          "description": "Black trousers with gray panel stripes and pocket details."
+        },
+        {
+          "id": "NWA_004_BACKPACK",
+          "slot": "back_accessory",
+          "name": "NWA Black Backpack",
+          "description": "Black backpack with gray trim and crown emblem."
+        }
+      ]
+    }
+  ],
+  "implementation_gate": [
+    "This catalog describes design intent only; it does not claim that FungleAPI supports these slots.",
+    "Verify each slot against the exact pinned FungleAPI source and target game build before writing runtime registration code.",
+    "Do not convert individual components into full-body skins to simulate modular selection.",
+    "Keep all components available and visually identical for every player role.",
+    "Do not mark artwork as exported or game-ready until separate transparent masters, dimensions, alpha, and framework asset requirements are validated."
+  ]
+}
