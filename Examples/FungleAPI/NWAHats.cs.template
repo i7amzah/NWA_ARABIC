@@ -103,6 +103,8 @@ namespace NWAArabic.Cosmetics
             view.BackImage = RequireSprite(MainImage, nameof(view.BackImage));
             view.LeftMainImage = RequireSprite(LeftBackImage, nameof(view.LeftMainImage));
             view.LeftBackImage = RequireSprite(LeftMainImage, nameof(view.LeftBackImage));
+            // These four gray-cap state sprites must also depict the cap worn backwards;
+            // unlike the front/back slots, their artwork carries the reversed-wear orientation.
             view.ClimbImage = RequireSprite(ClimbImage, nameof(view.ClimbImage));
             view.FloorImage = RequireSprite(FloorImage, nameof(view.FloorImage));
             view.LeftClimbImage = RequireSprite(LeftClimbImage, nameof(view.LeftClimbImage));
