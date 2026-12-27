@@ -102,6 +102,13 @@ def validate(path: Path = CATALOG) -> list[str]:
                 if not isinstance(component.get(field), str) or not component[field].strip():
                     errors.append(f"modular catalog: {design_id} component {field} must be nonempty")
             artwork_master = component.get("artwork_master")
+            if component_id not in {"NWA_001_CAP", "NWA_002_CAP"}:
+                if artwork_master is not None:
+                    errors.append(f"modular catalog: {component_id} must not point to a whole-outfit or unreviewed component master")
+                if component.get("artwork_status") != "not_created_component_artwork_pending":
+                    errors.append(f"modular catalog: {component_id} must remain explicitly pending individual artwork")
+                if component.get("runtime_export") is not None:
+                    errors.append(f"modular catalog: {component_id} must not claim a runtime export")
             if artwork_master is not None:
                 if not isinstance(artwork_master, str) or not artwork_master:
                     errors.append(f"modular catalog: {component_id} artwork_master must be a nonempty path")
