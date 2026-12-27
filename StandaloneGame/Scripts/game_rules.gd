@@ -128,6 +128,14 @@ func get_task_station_position(task_id: String) -> Vector3:
 func get_task_station_name(station_id: String) -> String:
 	return str(TASK_STATION_NAMES.get(station_id, "محطة مهمة"))
 
+func is_player_near_task_station(task_id: String, player_position: Vector3, max_distance: float = 4.5) -> bool:
+	var station_position := get_task_station_position(task_id)
+	if station_position == Vector3.ZERO:
+		return false
+	var player_xz := Vector2(player_position.x, player_position.z)
+	var station_xz := Vector2(station_position.x, station_position.z)
+	return player_xz.distance_to(station_xz) <= max_distance
+
 func complete_task(peer_id: int, task_id: String) -> bool:
 	if phase != Phase.PLAYING or not players.has(peer_id):
 		return false
