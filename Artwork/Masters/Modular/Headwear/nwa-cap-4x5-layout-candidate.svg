@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="300" height="375" viewBox="0 0 300 375" role="img" aria-labelledby="title desc">
-  <title id="title">NWA Black Baseball Cap — 4:5 Layout Candidate</title>
-  <desc id="desc">Proportional 4:5 layout study of the isolated cap from approved reference 001, on a transparent canvas. Not a verified game export.</desc>
+  <title id="title">NWA Gray Jersey Set Cap — 4:5 Layout Candidate</title>
+  <desc id="desc">Proportional 4:5 layout study of the Gray Jersey Set Cap visual master, on a transparent canvas. This is a layout candidate only, not a verified game export.</desc>
   <defs>
     <linearGradient id="crown" x1="0" y1="0" x2="0.85" y2="1">
       <stop offset="0" stop-color="#454950"/><stop offset="0.42" stop-color="#25292f"/><stop offset="1" stop-color="#0b0d10"/>
