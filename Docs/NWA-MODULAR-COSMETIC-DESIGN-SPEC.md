@@ -81,7 +81,8 @@ Therefore:
 
 - [x] All five approved reference images are present and visually inspected.
 - [x] Each reference has been catalogued without altering the uploaded source file.
-- [ ] Separate artwork masters are prepared for every approved component and color variant.
+- [x] First standalone NWA cap vector master created at `Artwork/Masters/Modular/Headwear/nwa-cap-gray-jersey.svg` (pending user visual approval and reference-match review).
+- [ ] Separate artwork masters are prepared for every remaining approved component and color variant.
 - [ ] Each master has a stable ID, display name, preview, and export-manifest entry.
 - [ ] Each component has transparent, correctly cropped artwork with no pixels belonging to another component.
 - [ ] The target-build framework is proven to support each required independent slot.
@@ -91,9 +92,22 @@ Therefore:
 
 ## Next implementation gates
 
-1. Verify `CustomHat` against target-build references and establish a correct hat sprite/view-data setup.
+1. Compile-probe the dedicated `CustomHat` category against the pinned FungleAPI source; then verify it against target-build references and establish a correct hat sprite/view-data setup.
 2. Research a compatible extension for independent upper-body, lower-body, and backpack slots without turning them into full-body skins.
 3. Decide whether the face covering can be represented without replacing or obscuring the standard visor.
 4. Prepare separate transparent source masters for the approved components and variants, keeping all uploaded references unchanged.
 5. Validate IDs, manifest entries, previews, transparency, dimensions, and component boundaries.
 6. Only after API proof and runtime testing, mark any component as selectable or game-ready.
+
+
+## First standalone component master (27 December 2026)
+
+A separate vector master has been added for the NWA cap:
+
+- `Artwork/Masters/Modular/Headwear/nwa-cap-gray-jersey.svg`
+- Linked component: `NWA_001_CAP` (and provisionally shared with `NWA_002_CAP`)
+- Canvas: 512×512 SVG with transparent background.
+- Status: visual master only; pending visual comparison with the uploaded reference, and not a runtime PNG.
+- The exact game sprite dimensions, pivot, PPU, and animation rules remain unverified.
+
+The BuildProbe now references the `CustomHat[] Hats` category in its compile-only source contract. This is intended to check that the pinned API surface compiles with a dedicated hat category; it does not establish target-build compatibility or a working in-game cosmetic.
