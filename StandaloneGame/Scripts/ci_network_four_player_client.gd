@@ -13,6 +13,7 @@ var received_three_player_roster := false
 var received_meeting_state := false
 var received_task_progress := false
 var completed_own_task := false
+var rejection_count := 0
 var resumed_after_meeting := false
 var assigned_role := -1
 var assigned_tasks: Array = []
@@ -58,6 +59,9 @@ func _all_players_voted(roster: Dictionary) -> bool:
 			return false
 	return true
 
+func _on_task_rejected(_reason: String) -> void:
+	rejection_count += 1
+
 func _on_task_completed(_task_id: String) -> void:
 	completed_own_task = true
 
@@ -74,6 +78,7 @@ func _run_test() -> void:
 	network_manager.round_state_received.connect(_on_round_state)
 	network_manager.player_position_received.connect(_on_position)
 	network_manager.task_completion_received.connect(_on_task_completed)
+	network_manager.task_completion_rejected.connect(_on_task_rejected)
 	var player_name := "CI Player %d" % (OS.get_process_id() % 10000)
 	var error: Error = network_manager.join_game("127.0.0.1", player_name, TEST_PORT)
 	if error != OK:
@@ -168,6 +173,26 @@ func _run_test() -> void:
 		var rules: Node = root.get_node("GameRules")
 		var task_id: String = assigned_tasks[0]
 		var station: Vector3 = rules.get_task_station_position(task_id) + Vector3.UP
+		# Reject a task at a different station while still at the central spawn.
+		var distant_task := ""
+		for candidate in assigned_tasks:
+			if not rules.is_player_near_task_station(str(candidate), TEST_POSITION):
+				distant_task = str(candidate)
+				break
+		if distant_task.is_empty():
+			push_error("FOUR PLAYER CLIENT: no distant assigned task found.")
+			network_manager.close_connection()
+			quit(1)
+			return
+		network_manager.complete_task(distant_task)
+		started = Time.get_ticks_msec()
+		while rejection_count < 1 and Time.get_ticks_msec() - started < TIMEOUT_MS:
+			await process_frame
+		if rejection_count != 1:
+			push_error("FOUR PLAYER CLIENT: distant task was not rejected.")
+			network_manager.close_connection()
+			quit(1)
+			return
 		var current := TEST_POSITION
 		# Move at a valid speed before requesting completion at the station.
 		while current.distance_to(station) > 0.01:
@@ -187,6 +212,16 @@ func _run_test() -> void:
 			network_manager.close_connection()
 			quit(1)
 			return
+		network_manager.complete_task(task_id)
+		started = Time.get_ticks_msec()
+		while rejection_count < 2 and Time.get_ticks_msec() - started < TIMEOUT_MS:
+			await process_frame
+		if rejection_count != 2:
+			push_error("FOUR PLAYER CLIENT: duplicate task was not rejected.")
+			network_manager.close_connection()
+			quit(1)
+			return
+		print("FOUR PLAYER CLIENT %d: distant and duplicate tasks rejected." % local_peer_id)
 	started = Time.get_ticks_msec()
 	while Time.get_ticks_msec() - started < TIMEOUT_MS:
 		await process_frame
