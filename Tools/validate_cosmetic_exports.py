@@ -305,6 +305,29 @@ def validate_headwear(manifest: dict, errors: list[str]) -> None:
         name, source_svg, stem = expected
         if hat.get("name") != name:
             errors.append(f"{hat_id}: name does not match the agreed headwear catalog")
+        orientation = hat.get("wear_orientation")
+        if not isinstance(orientation, dict):
+            errors.append(f"{hat_id}: wear_orientation must be a JSON object")
+        elif hat_id == "NWA_HAT_001":
+            if orientation.get("mode") != "worn_backwards":
+                errors.append("NWA_HAT_001: gray jersey cap must remain worn_backwards")
+            required_orientation_terms = {
+                "front_facing_pose": ("rear_opening_and_adjustment_strap_face_viewer", "brim_points_behind_crewmate"),
+                "rear_facing_pose": ("front_crown_panel_and_NWA_wordmark_face_away",),
+                "left_facing_views": ("without_horizontal_mirroring", "reversed_lettering"),
+                "climb_and_floor_states": ("independently_drawn", "worn_backwards"),
+            }
+            for field, terms in required_orientation_terms.items():
+                value = orientation.get(field)
+                if not isinstance(value, str) or any(term not in value for term in terms):
+                    errors.append(f"NWA_HAT_001: wear_orientation.{field} does not preserve the approved backwards-wear brief")
+        elif hat_id == "NWA_HAT_002":
+            if orientation.get("mode") != "worn_normally":
+                errors.append("NWA_HAT_002: black streetwear cap must remain worn_normally")
+            note = orientation.get("note")
+            if not isinstance(note, str) or "standard_forward_worn_direction" not in note:
+                errors.append("NWA_HAT_002: wear_orientation.note must preserve normal forward wear")
+
         if hat.get("source_svg") != source_svg:
             errors.append(f"{hat_id}: source_svg must be {source_svg}")
         else:
