@@ -245,6 +245,26 @@
       0.5
     ],
     "pixels_per_unit": "Caller-supplied; NWA value remains unverified.",
-    "scope_note": "This records the pinned loader source contract only. It does not verify target-build compatibility, source-image dimensions, placement, or the correct NWA pixels-per-unit value."
+    "scope_note": "This records the pinned loader source contract only. It does not verify target-build compatibility, source-image dimensions, placement, or the correct NWA pixels-per-unit value.",
+    "hat_data_contract": {
+      "source_file": "Cosmetics/CustomHat.cs",
+      "source_commit": "95402669e0d7068b195b8e6c882bc39100d7289f",
+      "behavior": {
+        "blocks_visors": "CustomHat.Initialize copies BlocksVisors to HatData.BlocksVisors.",
+        "in_front": "CustomHat.Initialize copies InFront to HatData.InFront.",
+        "preview": "CustomHat.Initialize passes HatViewData.MainImage to SetPreview."
+      },
+      "nwa_template_settings": {
+        "gray_jersey_cap": {
+          "blocks_visors": false,
+          "in_front": true
+        },
+        "black_streetwear_cap": {
+          "blocks_visors": false,
+          "in_front": true
+        }
+      },
+      "scope_note": "These are pinned framework source behaviors and current template settings only; they do not verify target-game rendering, visor overlap, or cosmetic registration in the target build."
+    }
   }
 }
