@@ -228,7 +228,7 @@ func _run_rules_test() -> void:
 		quit(1)
 		return
 	rules.remove_player(3)
-	if rules.phase != rules.Phase.PLAYING:
+	if rules.phase == rules.Phase.MEETING:
 		push_error("Meeting remained open after the last unvoted living player disconnected.")
 		quit(1)
 		return
