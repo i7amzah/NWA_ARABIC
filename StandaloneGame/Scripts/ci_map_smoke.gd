@@ -12,6 +12,12 @@ func _run_smoke_test() -> void:
 
 	var map_root := packed_scene.instantiate()
 	root.add_child(map_root)
+	await process_frame
+	for node in map_root.find_children("*", "MeshInstance3D", true, false):
+		var mesh_node := node as MeshInstance3D
+		var landmark_name := mesh_node.name.to_lower()
+		if landmark_name.contains("bar") or landmark_name.contains("building") or landmark_name.contains("garage") or landmark_name.contains("toilet") or landmark_name.contains("shll") or landmark_name.contains("wall") or landmark_name.contains("ladder"):
+			print("PHOENIX_LANDMARK: ", mesh_node.name, " | world_position=", mesh_node.global_position, " | world_bounds=", mesh_node.global_transform * mesh_node.get_aabb())
 
 	var player: CharacterBody3D = null
 	for _frame in range(240):
