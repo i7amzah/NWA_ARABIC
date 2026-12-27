@@ -79,3 +79,8 @@ The inspected `SupportedLangs` enum lists English, Latam, Brazilian, Portuguese,
 ### Next verification boundary
 
 Use these discovered member names to add compile-time member checks against the restored package, then investigate sprite creation/import conventions from trustworthy 2D Among Us examples. Do not choose final canvas dimensions, pivots, offsets, or PPU from community convention alone. Runtime and exact target Build ID validation remain pending.
+
+
+### Follow-up compile-only member check — completed
+
+Workflow run [52036803845](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52036803845) completed successfully. The `HatApiCompileProbe.cs` source compiled getters and setters for all eight `HatViewData` sprite properties, `MatchPlayerColor`, and the checked `HatData` properties (`ViewDataRef`, `InFront`, `NoBounce`, `BlocksVisors`, and `StoreName`) against the restored `AmongUs.GameLibs.Steam` 2026.9.29 package. This confirms the member names and compile-time types in that package snapshot. It does not prove the package exactly matches Steam Build ID 26576233, nor does it test sprite creation, offsets, pivots, pixels-per-unit, registration, or runtime rendering. The next investigation must establish those asset conventions from verified game-specific evidence before finalizing the cap export.
