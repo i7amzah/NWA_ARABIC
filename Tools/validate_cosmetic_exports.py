@@ -313,8 +313,11 @@ def validate_headwear(manifest: dict, errors: list[str]) -> None:
                 errors.append(f"{hat_id}: source SVG is missing or escapes repository")
         if hat.get("status") not in ("not_exported", "exported_pending_review"):
             errors.append(f"{hat_id}: unsupported headwear status {hat.get('status')!r}")
-        if hat.get("file") is not None:
-            errors.append(f"{hat_id}: top-level file must remain null; each view exports independently")
+        for key in ("file", "width", "height", "sha256"):
+            if hat.get(key) is not None:
+                errors.append(
+                    f"{hat_id}: top-level {key} must remain null; each view exports independently"
+                )
         views = hat.get("views")
         if not isinstance(views, list):
             errors.append(f"{hat_id}: views must be a JSON array")
