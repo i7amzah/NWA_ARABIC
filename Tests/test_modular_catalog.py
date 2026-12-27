@@ -72,6 +72,17 @@ class ModularCatalogTests(unittest.TestCase):
         title = root.find("{http://www.w3.org/2000/svg}title")
         self.assertIsNotNone(title)
         self.assertEqual((title.text or "").strip(), "NWA Gray Jersey Set Cap — 4:5 Layout Candidate")
+        description = root.find("{http://www.w3.org/2000/svg}desc")
+        self.assertIsNotNone(description)
+        self.assertIn("layout candidate only", (description.text or "").lower())
+        self.assertEqual((root.get("width"), root.get("height"), root.get("viewBox")), ("300", "375", "0 0 300 375"))
+        self.assertFalse(any(node.tag == "{http://www.w3.org/2000/svg}image" for node in root.iter()))
+        self.assertFalse(any(
+            node.tag == "{http://www.w3.org/2000/svg}rect"
+            and node.get("width") == "300" and node.get("height") == "375"
+            and node.get("fill", "black") not in ("none", "transparent")
+            for node in root.iter()
+        ))
 
     def test_cap_has_unverified_4x5_layout_candidate(self):
         data = json.loads(CATALOG.read_text(encoding="utf-8"))
