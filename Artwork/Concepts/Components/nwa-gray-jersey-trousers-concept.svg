@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
+<title id="t">NWA Gray Jersey Set Trousers — Isolated Concept</title>
+<desc id="d">Reference-specific black and charcoal trousers with broad light gray diagonal side stripes and a subtle cargo pocket, coordinated with the gray NWA short-sleeved jersey. Transparent background. Artwork concept only.</desc>
+<defs><linearGradient id="p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#424850"/><stop offset=".55" stop-color="#20252b"/><stop offset="1" stop-color="#0c0f13"/></linearGradient></defs>
+<path d="M163 83 L349 83 L365 204 L346 430 L267 430 L255 236 L243 430 L164 430 L147 204Z" fill="url(#p)" stroke="#090c0f" stroke-width="12" stroke-linejoin="round"/>
+<path d="M163 83 L349 83 L355 139 L157 139Z" fill="#606872" stroke="#15191e" stroke-width="8"/>
+<path d="M154 180 L219 203 L208 232 L148 211Z M358 180 L293 203 L304 232 L364 211Z" fill="#b9c0c8"/>
+<path d="M147 239 L205 259 L194 291 L140 272Z M365 239 L307 259 L318 291 L372 272Z" fill="#737c87"/>
+<path d="M153 305 L210 323 L202 370 L147 354Z M359 305 L302 323 L310 370 L365 354Z" fill="#252b32" stroke="#7c858f" stroke-width="5"/>
+<path d="M180 392 L224 404 M332 392 L288 404" stroke="#aeb6bf" stroke-width="6" stroke-linecap="round"/>
+<path d="M256 140 L256 230" stroke="#0b0e12" stroke-width="7"/>
+</svg>
