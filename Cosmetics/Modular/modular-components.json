@@ -280,5 +280,5 @@
       }
     }
   },
-  "art_stage_note": "Four full-outfit SVGs and their PNG previews are presentation mockups only. They are not isolated component artwork and are not game exports. Components with null artwork_master still need separate transparent masters."
+  "art_stage_note": "All five approved references now have their listed components represented by separate vector artwork: 14 isolated component concepts plus two distinct cap vector masters. The caps still need visual review and verified directional/state sprite exports. The component SVGs are presentation concepts only, not game exports. Independent clothing, face-covering, and backpack slots remain unverified; do not imply in-game selection or removal until a compatible API and target-build runtime test prove them."
 }
