@@ -1,6 +1,6 @@
 # NWA Arabic — Project Readiness
 
-**Recorded:** 2026-12-27 (refreshed after cosmetic catalog safeguards and CI trigger update)  
+**Recorded:** 2026-12-27 (refreshed after latest PNG fixture correction and successful CI validation)  
 **Target:** Among Us Steam App ID `945360`, Build ID `26576233`  
 **Repository:** `i7amzah/NWA_ARABIC`
 
@@ -19,18 +19,19 @@ The current project decision is to keep the game in **English** for this phase. 
 - The effect catalog validator and its negative test cases passed in [52029625084](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52029625084). The localization workflow for the preceding test change passed in [52029613672](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52029613672).
 - The localization workflow now also watches `Cosmetics/**` on push and pull request. Its verification run [52029674262](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52029674262) completed successfully. This confirms the workflow run, not in-game compatibility.
 - The effect validator now rejects duplicate or missing IDs in the artwork manifest, with two dedicated negative tests. Both artwork and localization workflows passed on commit `6e2541b` in [52029867272](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52029867272) and [52029867377](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52029867377). The preceding validator implementation also passed both workflows in [52029863316](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52029863316) and [52029863378](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52029863378). These checks validate repository data only, not runtime integration.
+- Latest test correction: PNG test fixtures now use actual byte escapes for their binary payloads rather than literal backslash sequences. The correction changed tests only; it did not change runtime code or game assets. Both workflows passed on commit [`c585fb7`](https://github.com/i7amzah/NWA_ARABIC/commit/c585fb729a7879524c725e80c85a6fcc71699136): artwork [52031063154](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52031063154) and localization/RTL [52031063058](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52031063058). The localization/RTL workflow completed adapter contract compilation/tests, localization and Unicode checks, SVG validation, presentation-only preview rendering/upload, export-manifest validation, FungleAPI template checks, and supporting tests. These are CI checks, not in-game verification.
 
 ## Current verified progress
 
 | Area | Result | Evidence / boundary |
 |---|---|---|
-| Localization, artwork, and FungleAPI template validation | Passed | [Workflow 52025437785](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52025437785) covers the broader source/template checks. The expanded artwork workflow [52027117738](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52027117738) also passed all nine steps, including SVG/master validation, preview references, export manifest, PNG tests, transparency tests, and outfit-catalog/role-neutral tests. Repository/source checks only. |
+| Localization, artwork, and FungleAPI template validation | Passed | Latest artwork [52031063154](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52031063154) and localization/RTL [52031063058](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52031063058) passed on commit `c585fb7`. Repository/source checks only; no game runtime load test. |
 | Pinned FungleAPI source build | Passed | [Workflow 51998193625](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51998193625). Upstream source restored and built. |
 | NWA FungleAPI registration/API contract | Passed | [Run 52022197285](https://github.com/i7amzah/NWA_ARABIC/actions/runs/52022197285), commit `4a6d0b4570503dcfdb413ed08b5fb8e3ce338a4e`. Compile-only contract; it is not loaded by Among Us. The pinned source registration lifecycle is traced in `Docs/FUNGLEAPI-CUSTOM-SKIN-REFERENCE-AUDIT.md`. |
 | Steam package and metadata probe | Passed | [Workflow 51986223638](https://github.com/i7amzah/NWA_ARABIC/actions/runs/51986223638). Metadata/package evidence only. |
 | Outfit/effect visual masters | Present | Four outfit masters and five effect concepts in SVG. They are not game-ready sprites. |
 | Localization source catalog | Present | 86 bilingual keys; mapping statuses remain split into verified, candidate, and unverified. |
-| RTL source/fixture validation | Passed (contract only) | Workflow 52025437785 compiled/tests the adapter contract; actual in-game Arabic shaping/layout remains unverified and Arabic is deferred. |
+| RTL source/fixture validation | Passed (contract only) | Latest workflow 52031063058 compiled/tests the adapter contract; actual in-game Arabic shaping/layout remains unverified and Arabic is deferred. |
 
 ## Work that can proceed only with new evidence or a target game environment
 
