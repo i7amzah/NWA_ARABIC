@@ -8,7 +8,7 @@ Status: concept studies only. Neither cap is a game-ready export.
 - Black streetwear cap: `Artwork/Masters/Modular/Headwear/nwa-cap-black-streetwear.svg`
 - Direction study: `Artwork/Concepts/Headwear/nwa-cap-direction-studies.svg`
 
-The original reference images must remain unchanged. The study sheet is schematic and is not an atlas; do not crop it into sprites. Compare each proposed view against the approved references before exporting.
+The original reference images must remain unchanged. The study sheet is schematic and is not an atlas; do not crop it into sprites. The Gray Jersey Cap master has been recolored to a lighter gray. Requested orientation reversal is recorded for the gray cap only: the former back view is assigned to the front slot and the former front view to the back slot, including the corresponding left-facing pair. The black streetwear cap remains unchanged. Compare each proposed view against the approved references before exporting.
 
 ## Review checklist for each cap
 
@@ -40,7 +40,7 @@ When the target-build settings are confirmed, export these 16 independent transp
 | left-climb | `gray-jersey-cap.left-climb.png` | `black-streetwear-cap.left-climb.png` |
 | left-floor | `gray-jersey-cap.left-floor.png` | `black-streetwear-cap.left-floor.png` |
 
-These names are a planned manifest, not evidence that the PNGs exist. Keep each view as its own file; do not duplicate the front view to fill missing states. The export validator also rejects byte-identical PNG content across any of the 16 slots, so each directional/state export must be independently authored and reviewed. Do not set canvas dimensions, pivot, or PPU from guesswork.
+These names are a planned manifest, not evidence that the PNGs exist. Keep each view as its own file; do not duplicate the front view to fill missing states. The export validator also rejects byte-identical PNG content across any of the 16 slots, so each directional/state export must be independently authored and reviewed. Do not set canvas dimensions, pivot, or PPU from guesswork. The gray-cap front/back reversal above is a requested slot mapping, not proof that the final directional PNGs have been exported.
 
 ## Before exporting
 
