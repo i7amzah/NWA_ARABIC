@@ -130,8 +130,8 @@
           "slot": "face_accessory",
           "name": "NWA Black Face Covering",
           "description": "Black scarf-style face covering.",
-          "artwork_master": null,
-          "artwork_status": "not_created_component_artwork_pending",
+          "artwork_master": "Artwork/Concepts/Components/nwa-gray-face-covering-concept.svg",
+          "artwork_status": "isolated_vector_concept_created_not_runtime_export",
           "runtime_export": null
         },
         {
@@ -222,8 +222,8 @@
           "slot": "lower_body",
           "name": "NWA Black Trousers",
           "description": "Black trousers with gray panel stripes and pocket details.",
-          "artwork_master": null,
-          "artwork_status": "not_created_component_artwork_pending",
+          "artwork_master": "Artwork/Concepts/Components/nwa-black-hoodie-trousers-concept.svg",
+          "artwork_status": "isolated_vector_concept_created_not_runtime_export",
           "runtime_export": null
         },
         {
@@ -231,8 +231,8 @@
           "slot": "back_accessory",
           "name": "NWA Black Backpack",
           "description": "Black backpack with gray trim and crown emblem.",
-          "artwork_master": null,
-          "artwork_status": "not_created_component_artwork_pending",
+          "artwork_master": "Artwork/Concepts/Components/nwa-black-hoodie-backpack-concept.svg",
+          "artwork_status": "isolated_vector_concept_created_not_runtime_export",
           "runtime_export": null
         }
       ]
