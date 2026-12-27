@@ -73,6 +73,8 @@ func remove_player(peer_id: int) -> void:
 		return
 	players.erase(peer_id)
 	roster_changed.emit(get_public_roster())
+	if phase == Phase.MEETING and _all_alive_players_voted():
+		_resolve_vote()
 	if phase == Phase.PLAYING or phase == Phase.MEETING:
 		_check_victory()
 
