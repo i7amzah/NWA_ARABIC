@@ -408,30 +408,39 @@ class CosmeticExportValidationTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         template = (root / "Examples" / "FungleAPI" / "NWAHats.cs.template").read_text(encoding="utf-8")
         expected_slots = (
-            "MainImage", "BackImage", "LeftMainImage", "LeftBackImage",
-            "ClimbImage", "FloorImage", "LeftClimbImage", "LeftFloorImage",
+            ("MainImage", "main"), ("BackImage", "back"),
+            ("LeftMainImage", "left-main"), ("LeftBackImage", "left-back"),
+            ("ClimbImage", "climb"), ("FloorImage", "floor"),
+            ("LeftClimbImage", "left-climb"), ("LeftFloorImage", "left-floor"),
         )
 
-        for method_name, prefix in (
-            ("ConfigureGrayJerseyCap", ""),
-            ("ConfigureBlackStreetwearCap", "Black"),
+        for method_name, variable_prefix, file_prefix in (
+            ("ConfigureGrayJerseyCap", "", "gray-jersey-cap"),
+            ("ConfigureBlackStreetwearCap", "Black", "black-streetwear-cap"),
         ):
             match = re.search(
-                rf"private static void {method_name}\(HatViewData view\)\s*\{{(.*?)\n        \}}",
+                rf"private static void {method_name}\\(HatViewData view\\)\\s*\\{{(.*?)\\n        \\}}",
                 template,
                 re.DOTALL,
             )
             self.assertIsNotNone(match, method_name)
             body = match.group(1)
-            for slot in expected_slots:
-                source = f"{prefix}{slot}"
+            for slot, view_name in expected_slots:
+                source = f"{variable_prefix}{slot}"
                 assignment = (
-                    rf"view\.{slot}\s*=\s*RequireSprite\({source}, "
-                    rf"nameof\(view\.{slot}\)\);"
+                    rf"view\\.{slot}\\s*=\\s*RequireSprite\\({source}, "
+                    rf"nameof\\(view\\.{slot}\\)\\);"
                 )
                 self.assertRegex(body, assignment, f"{method_name} must map {slot}")
 
-        resource_names = re.findall(r'new LateSprite\("([^"]+)"', template)
+                resource = f"NWAArabic.Assets.Hats.{file_prefix}.{view_name}.png"
+                declaration = (
+                    rf"LateSprite {source}\\s*=\\s*"
+                    rf'new LateSprite\\("{re.escape(resource)}", PixelsPerUnitToConfirm\\);'
+                )
+                self.assertRegex(template, declaration, f"{source} must load its matching {view_name} file")
+
+        resource_names = re.findall(r'new LateSprite\\("([^"]+)"', template)
         self.assertEqual(len(resource_names), 16)
         self.assertEqual(len(resource_names), len(set(resource_names)))
 
