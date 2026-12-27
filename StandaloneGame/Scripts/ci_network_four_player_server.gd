@@ -127,6 +127,33 @@ func _run_test() -> void:
 			quit(1)
 			return
 	print("FOUR PLAYER SERVER: meeting and unanimous abstain synchronized.")
+	# Complete one host task if the host is on the crew.
+	if game_rules.get_role(1) == 0:
+		var host_tasks: Array = game_rules.get_assigned_tasks(1)
+		var task_id: String = host_tasks[0]
+		var station: Vector3 = game_rules.get_task_station_position(task_id)
+		network_manager.submit_player_position(station + Vector3.UP, 0.0)
+		network_manager.complete_task(task_id)
+	started = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - started < TIMEOUT_MS:
+		await process_frame
+		if game_rules.completed_tasks == 3:
+			break
+	if game_rules.completed_tasks != 3 or game_rules.total_tasks != 15:
+		push_error("FOUR PLAYER SERVER: expected three completed tasks out of fifteen.")
+		network_manager.close_connection()
+		quit(1)
+		return
+	var public_roster: Dictionary = game_rules.get_public_roster()
+	var done := 0
+	for player_id in public_roster:
+		done += int(public_roster[player_id].tasks_done)
+	if done != 3:
+		push_error("FOUR PLAYER SERVER: public task progress mismatch.")
+		network_manager.close_connection()
+		quit(1)
+		return
+	print("FOUR PLAYER SERVER: network task completion and public progress verified.")
 	started = Time.get_ticks_msec()
 	while Time.get_ticks_msec() - started < TIMEOUT_MS:
 		await process_frame
