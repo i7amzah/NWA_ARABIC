@@ -102,7 +102,7 @@ class ModularCatalogTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "catalog.json"
             path.write_text(json.dumps(data), encoding="utf-8")
-            self.assertTrue(any("must not point to a whole-outfit or unreviewed component master" in error for error in validate(path)))
+            self.assertTrue(any("must use its own approved-reference artwork master" in error for error in validate(path)))
 
 
 if __name__ == "__main__":
