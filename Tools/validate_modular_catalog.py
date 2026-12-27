@@ -215,6 +215,9 @@ def validate(path: Path = CATALOG) -> list[str]:
                             errors.append(f"modular catalog: {component_id} artwork master is invalid SVG")
     if set(set_ids) != EXPECTED_SET_IDS or len(set_ids) != len(EXPECTED_SET_IDS):
         errors.append("modular catalog: exactly four unique approved design sets are required")
+    for required_cap_id in EXPECTED_COMPONENT_MASTERS:
+        if component_ids.count(required_cap_id) != 1:
+            errors.append(f"modular catalog: required independent cap component {required_cap_id} must appear exactly once")
     if len(component_ids) != len(set(component_ids)):
         errors.append("modular catalog: component IDs must be unique")
 
