@@ -40,12 +40,12 @@ When the target-build settings are confirmed, export these 16 independent transp
 | left-climb | `gray-jersey-cap.left-climb.png` | `black-streetwear-cap.left-climb.png` |
 | left-floor | `gray-jersey-cap.left-floor.png` | `black-streetwear-cap.left-floor.png` |
 
-These names are a planned manifest, not evidence that the PNGs exist. Keep each view as its own file; do not duplicate the front view to fill missing states. The export validator also rejects byte-identical PNG content across any of the 16 slots, so each directional/state export must be independently authored and reviewed. Do not set canvas dimensions, pivot, or PPU from guesswork. The gray-cap front/back reversal above is a requested slot mapping, not proof that the final directional PNGs have been exported.
+These names are a planned manifest, not evidence that the PNGs exist. Keep each view as its own file; do not duplicate the front view to fill missing states. The export validator also rejects byte-identical PNG content across any of the 16 slots, so each directional/state export must be independently authored and reviewed. The pinned FungleAPI `AssetLoader.LoadSprite` source creates sprites over the full texture rectangle with a normalized center pivot of `(0.5, 0.5)`; this loader behavior is recorded in `Artwork/Exports/export-manifest.json`. The caller-supplied PPU and target-build compatibility remain unverified, and this source finding does not establish canvas dimensions or in-game placement. The gray-cap front/back reversal above is a requested slot mapping, not proof that the final directional PNGs have been exported.
 
 ## Before exporting
 
 1. Obtain evidence from a working custom hat for the target build (Steam 945360, Build 26576233). Confirm the actual mapping of views and states.
-2. Record canvas size, transparent padding, pivot, pixels per unit and placement for each required image. The 300 x 375 layout is only a candidate, not a verified requirement.
+2. Record canvas size, transparent padding, pixels per unit and placement for each required image. Use the pinned loader's centered `(0.5, 0.5)` pivot; do not infer a different pivot from the visual master. The 300 x 375 layout is only a candidate, not a verified requirement.
 3. Prepare separate transparent PNGs using the verified settings. Inspect each on light and dark backgrounds and in a character placement preview.
 4. Check embedded resource names against the template and verify every sprite loads. Test in the target game before declaring compatibility.
 
