@@ -276,5 +276,60 @@ class CosmeticExportValidationTests(unittest.TestCase):
                     self.assertTrue(all(isinstance(error, str) for error in errors))
 
 
+    def test_headwear_manifest_declares_both_caps_and_eight_independent_views(self):
+        import json
+        manifest_path = Path(__file__).resolve().parents[1] / "Artwork" / "Exports" / "export-manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        self.assertEqual(len(manifest["headwear"]), 2)
+        for hat in manifest["headwear"]:
+            self.assertEqual(hat["status"], "not_exported")
+            self.assertEqual(len(hat["views"]), 8)
+            self.assertEqual([view["view"] for view in hat["views"]], list(VALIDATOR.EXPECTED_HAT_VIEWS))
+            self.assertTrue(all(view["status"] == "not_exported" for view in hat["views"]))
+            self.assertEqual(len({view["planned_export_path"] for view in hat["views"]}), 8)
+
+    def test_headwear_rejects_missing_or_duplicate_directional_views(self):
+        import copy
+        import json
+        from unittest.mock import patch
+        manifest_path = Path(__file__).resolve().parents[1] / "Artwork" / "Exports" / "export-manifest.json"
+        manifest = copy.deepcopy(json.loads(manifest_path.read_text(encoding="utf-8")))
+        manifest["headwear"][0]["views"].pop()
+        manifest["headwear"][1]["views"][1]["view"] = "main"
+        with tempfile.TemporaryDirectory() as directory:
+            temporary_manifest = Path(directory) / "export-manifest.json"
+            temporary_manifest.write_text(json.dumps(manifest), encoding="utf-8")
+            with patch.object(VALIDATOR, "MANIFEST", temporary_manifest):
+                errors = VALIDATOR.validate()
+        self.assertTrue(any("eight agreed views" in error for error in errors))
+
+    def test_unexported_headwear_must_not_claim_png_metadata(self):
+        import copy
+        import json
+        from unittest.mock import patch
+        manifest_path = Path(__file__).resolve().parents[1] / "Artwork" / "Exports" / "export-manifest.json"
+        manifest = copy.deepcopy(json.loads(manifest_path.read_text(encoding="utf-8")))
+        manifest["headwear"][0]["views"][0]["file"] = "Artwork/Exports/Headwear/fake.png"
+        with tempfile.TemporaryDirectory() as directory:
+            temporary_manifest = Path(directory) / "export-manifest.json"
+            temporary_manifest.write_text(json.dumps(manifest), encoding="utf-8")
+            with patch.object(VALIDATOR, "MANIFEST", temporary_manifest):
+                errors = VALIDATOR.validate()
+        self.assertTrue(any("must be null while not_exported" in error for error in errors))
+
+    def test_headwear_source_paths_and_ids_are_fixed(self):
+        import copy
+        import json
+        from unittest.mock import patch
+        manifest_path = Path(__file__).resolve().parents[1] / "Artwork" / "Exports" / "export-manifest.json"
+        manifest = copy.deepcopy(json.loads(manifest_path.read_text(encoding="utf-8")))
+        manifest["headwear"][0]["source_svg"] = "../outside.svg"
+        with tempfile.TemporaryDirectory() as directory:
+            temporary_manifest = Path(directory) / "export-manifest.json"
+            temporary_manifest.write_text(json.dumps(manifest), encoding="utf-8")
+            with patch.object(VALIDATOR, "MANIFEST", temporary_manifest):
+                errors = VALIDATOR.validate()
+        self.assertTrue(any("source_svg must be" in error for error in errors))
+
 if __name__ == "__main__":
     unittest.main()
