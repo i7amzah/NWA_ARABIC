@@ -40,7 +40,7 @@ When the target-build settings are confirmed, export these 16 independent transp
 | left-climb | `gray-jersey-cap.left-climb.png` | `black-streetwear-cap.left-climb.png` |
 | left-floor | `gray-jersey-cap.left-floor.png` | `black-streetwear-cap.left-floor.png` |
 
-These names are a planned manifest, not evidence that the PNGs exist. Keep each view as its own file; do not duplicate the front view to fill missing states. Do not set canvas dimensions, pivot, or PPU from guesswork.
+These names are a planned manifest, not evidence that the PNGs exist. Keep each view as its own file; do not duplicate the front view to fill missing states. The export validator also rejects byte-identical PNG content across any of the 16 slots, so each directional/state export must be independently authored and reviewed. Do not set canvas dimensions, pivot, or PPU from guesswork.
 
 ## Before exporting
 
