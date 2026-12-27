@@ -20,6 +20,7 @@ EXPECTED_COMPONENT_MASTERS = {
 }
 EXPECTED_CONCEPT_ART = {
     "NWA_001_FACE_COVER": "Artwork/Concepts/Components/nwa-face-covering-concept.svg",
+    "NWA_002_FACE_COVER": "Artwork/Concepts/Components/nwa-gray-face-covering-concept.svg",
     "NWA_001_JERSEY": "Artwork/Concepts/Components/nwa-gray-jersey-concept.svg",
     "NWA_001_TROUSERS": "Artwork/Concepts/Components/nwa-gray-jersey-trousers-concept.svg",
     "NWA_001_BACKPACK": "Artwork/Concepts/Components/nwa-gray-jersey-backpack-concept.svg",
@@ -30,6 +31,8 @@ EXPECTED_CONCEPT_ART = {
     "NWA_003_TROUSERS": "Artwork/Concepts/Components/nwa-light-gray-hoodie-trousers-concept.svg",
     "NWA_003_BACKPACK": "Artwork/Concepts/Components/nwa-light-gray-hoodie-backpack-concept.svg",
     "NWA_004_HOODIE": "Artwork/Concepts/Components/nwa-black-hoodie-concept.svg",
+    "NWA_004_TROUSERS": "Artwork/Concepts/Components/nwa-black-hoodie-trousers-concept.svg",
+    "NWA_004_BACKPACK": "Artwork/Concepts/Components/nwa-black-hoodie-backpack-concept.svg",
 }
 
 
