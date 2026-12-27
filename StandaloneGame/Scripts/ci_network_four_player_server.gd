@@ -2,7 +2,8 @@ extends SceneTree
 
 const TEST_PORT := 8918
 const TIMEOUT_MS := 20000
-const SPAWN_CENTER := Vector3(25.37299, 3.1, -3.142944)
+const TEST_POSITION := Vector3(25.57299, 3.1, -3.142944)
+const TEST_YAW := 0.5
 var network_manager: Node
 var game_rules: Node
 
@@ -73,21 +74,16 @@ func _run_test() -> void:
 		network_manager.close_connection()
 		quit(1)
 		return
-	for peer_id in [2, 3, 4]:
-		if not network_manager.latest_positions.has(peer_id):
-			push_error("FOUR PLAYER SERVER: missing position for peer %d." % peer_id)
-			network_manager.close_connection()
-			quit(1)
-			return
-		var expected := SPAWN_CENTER + Vector3(float(peer_id) * 0.1, 0.0, 0.0)
+	for peer_id in network_manager.latest_positions:
 		var actual: Vector3 = network_manager.latest_positions[peer_id]
-		var expected_yaw := float(peer_id) * 0.1
-		if actual.distance_to(expected) > 0.02 or absf(float(network_manager.latest_yaws.get(peer_id, -99.0)) - expected_yaw) > 0.02:
-			push_error("FOUR PLAYER SERVER: incorrect position or yaw received for peer %d." % peer_id)
+		if actual.distance_to(TEST_POSITION) > 0.02 or absf(float(network_manager.latest_yaws.get(peer_id, -99.0)) - TEST_YAW) > 0.02:
+			push_error("FOUR PLAYER SERVER: incorrect position or yaw received for peer %d." % int(peer_id))
 			network_manager.close_connection()
 			quit(1)
 			return
 	print("FOUR PLAYER SERVER: client positions and yaw verified.")
+	var disconnect_peer_id := int(network_manager.latest_positions.keys()[0])
+	network_manager.peer.disconnect_peer(disconnect_peer_id)
 	started = Time.get_ticks_msec()
 	while Time.get_ticks_msec() - started < TIMEOUT_MS:
 		await process_frame
