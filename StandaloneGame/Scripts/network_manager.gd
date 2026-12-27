@@ -8,6 +8,7 @@ signal private_tasks_received(tasks: Array)
 signal player_position_received(peer_id: int, position: Vector3, yaw: float)
 signal task_completion_received(task_id: String)
 signal task_completion_rejected(reason: String)
+signal game_finished_received(winner: String, reason: String)
 
 var latest_roster: Dictionary = {}
 var latest_positions: Dictionary = {}
@@ -237,7 +238,7 @@ func request_join(player_name: String) -> void:
 
 @rpc("any_peer", "reliable")
 func request_start_round() -> void:
-	if not multiplayer.is_server():
+	if not multiplayer.is_server() or multiplayer.get_remote_sender_id() != 0:
 		return
 	_start_round_on_server()
 
@@ -264,7 +265,7 @@ func _broadcast_round_state() -> void:
 		return
 	var roster := GameRules.get_public_roster()
 	receive_roster.rpc(roster)
-	receive_round_state.rpc(int(GameRules.phase), roster)
+	receive_round_state.rpc(int(GameRules.phase), roster, GameRules.round_winner, GameRules.round_end_reason)
 
 @rpc("authority", "call_local", "reliable")
 func receive_roster(roster: Dictionary) -> void:
@@ -272,9 +273,11 @@ func receive_roster(roster: Dictionary) -> void:
 	lobby_roster_received.emit(roster)
 
 @rpc("authority", "call_local", "reliable")
-func receive_round_state(phase: int, roster: Dictionary) -> void:
+func receive_round_state(phase: int, roster: Dictionary, winner: String, reason: String) -> void:
 	latest_phase = phase
 	round_state_received.emit(phase, roster)
+	if phase == GameRules.Phase.ENDED and not winner.is_empty():
+		game_finished_received.emit(winner, reason)
 
 @rpc("authority", "call_local", "reliable")
 func receive_private_role(role: int) -> void:
