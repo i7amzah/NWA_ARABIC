@@ -6,6 +6,7 @@ This validates repository metadata only. It does not claim game API support.
 from __future__ import annotations
 
 import json
+import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -165,6 +166,23 @@ def validate(path: Path = CATALOG) -> list[str]:
                                 errors.append(f"modular catalog: {component_id} 4:5 candidate dimensions must be 300x375")
                             if any(node.tag == "{http://www.w3.org/2000/svg}image" for node in svg_root.iter()):
                                 errors.append(f"modular catalog: {component_id} artwork master must remain vector-only")
+                            element_ids = [node.get("id") for node in svg_root.iter() if node.get("id")]
+                            if len(element_ids) != len(set(element_ids)):
+                                errors.append(f"modular catalog: {component_id} SVG element IDs must be unique")
+                            known_ids = set(element_ids)
+                            local_refs = set()
+                            for node in svg_root.iter():
+                                for attribute, value in node.attrib.items():
+                                    if not isinstance(value, str):
+                                        continue
+                                    local_refs.update(match.group(1) for match in re.finditer(r"url\\(#([^)]+)\\)", value))
+                                    if attribute in ("href", "{http://www.w3.org/1999/xlink}href") and value.startswith("#"):
+                                        local_refs.add(value[1:])
+                                    if attribute == "aria-labelledby":
+                                        local_refs.update(value.split())
+                            missing_refs = sorted(local_refs - known_ids)
+                            if missing_refs:
+                                errors.append(f"modular catalog: {component_id} SVG contains unresolved local references: {', '.join(missing_refs)}")
                             if any(node.tag == "{http://www.w3.org/2000/svg}rect" and node.get("width") in ("512", "300") and node.get("height") in ("512", "375") and node.get("fill", "black") not in ("none", "transparent") for node in svg_root.iter()):
                                 errors.append(f"modular catalog: {component_id} artwork master must retain transparent canvas")
                         except (ET.ParseError, OSError):
