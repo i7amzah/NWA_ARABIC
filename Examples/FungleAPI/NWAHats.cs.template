@@ -97,10 +97,12 @@ namespace NWAArabic.Cosmetics
         private static void ConfigureGrayJerseyCap(HatViewData view)
         {
             // MainImage is also used by CustomHat.Initialize() for the preview.
-            view.MainImage = RequireSprite(MainImage, nameof(view.MainImage));
-            view.BackImage = RequireSprite(BackImage, nameof(view.BackImage));
-            view.LeftMainImage = RequireSprite(LeftMainImage, nameof(view.LeftMainImage));
-            view.LeftBackImage = RequireSprite(LeftBackImage, nameof(view.LeftBackImage));
+            // Requested gray-cap orientation reversal: former back art is shown from the front,
+            // and former front art is shown from behind. Apply the same swap to left-facing views.
+            view.MainImage = RequireSprite(BackImage, nameof(view.MainImage));
+            view.BackImage = RequireSprite(MainImage, nameof(view.BackImage));
+            view.LeftMainImage = RequireSprite(LeftBackImage, nameof(view.LeftMainImage));
+            view.LeftBackImage = RequireSprite(LeftMainImage, nameof(view.LeftBackImage));
             view.ClimbImage = RequireSprite(ClimbImage, nameof(view.ClimbImage));
             view.FloorImage = RequireSprite(FloorImage, nameof(view.FloorImage));
             view.LeftClimbImage = RequireSprite(LeftClimbImage, nameof(view.LeftClimbImage));
