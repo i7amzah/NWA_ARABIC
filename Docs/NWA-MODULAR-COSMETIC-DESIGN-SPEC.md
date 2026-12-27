@@ -90,6 +90,10 @@ Therefore:
 - [ ] Each item is role-neutral and visible consistently to host and clients.
 - [ ] In-game scale, placement, clipping, and multiplayer visibility are tested before marking the items game-ready.
 
+## Independent-slot research update (27 December 2026)
+
+A comparison of public Among Us cosmetic projects is recorded in `Docs/INDEPENDENT-COSMETIC-SLOT-RESEARCH.md`. The reviewed 2D-oriented examples document hats, visors, nameplates, and in some cases bundles, but do not establish independent shirt, trouser, or backpack slots for Steam Build 26576233. A backpack registry found in a project targeting Among Us 3D/VR is not evidence of compatibility with this 2D target. No external framework has been adopted.
+
 ## Next implementation gates
 
 1. [x] Compile-probe the dedicated `CustomHat` category against the pinned FungleAPI source. Next: verify target-build references and establish a correct hat sprite/view-data setup.
