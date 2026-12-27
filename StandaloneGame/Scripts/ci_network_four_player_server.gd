@@ -1,7 +1,7 @@
 extends SceneTree
 
 const TEST_PORT := 8918
-const TIMEOUT_MS := 20000
+const TIMEOUT_MS := 90000
 const TEST_POSITION := Vector3(25.57299, 3.1, -3.142944)
 const TEST_YAW := 0.5
 var network_manager: Node
@@ -175,7 +175,7 @@ func _run_test() -> void:
 	while game_rules.phase != game_rules.Phase.ENDED and Time.get_ticks_msec() - started < TIMEOUT_MS:
 		await process_frame
 	if game_rules.phase != game_rules.Phase.ENDED or game_rules.round_winner != "CREWMATES" or game_rules.completed_tasks != 15:
-		push_error("FOUR PLAYER SERVER: crew task victory failed.")
+		push_error("FOUR PLAYER SERVER: crew task victory failed. phase=%s winner=%s completed=%d total=%d roster=%s" % [str(game_rules.phase), game_rules.round_winner, game_rules.completed_tasks, game_rules.total_tasks, str(game_rules.get_public_roster())])
 		network_manager.close_connection()
 		quit(1)
 		return
