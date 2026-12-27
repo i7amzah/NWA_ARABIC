@@ -49,6 +49,13 @@ class ModularCatalogTests(unittest.TestCase):
         self.assertEqual(cap["artwork_master"], "Artwork/Masters/Modular/Headwear/nwa-cap-gray-jersey.svg")
         self.assertTrue((CATALOG.parents[2] / cap["artwork_master"]).is_file())
 
+    def test_cap_has_unverified_4x5_layout_candidate(self):
+        data = json.loads(CATALOG.read_text(encoding="utf-8"))
+        cap = data["designs"][0]["components"][0]
+        self.assertEqual(cap["artwork_layout_candidate"], "Artwork/Masters/Modular/Headwear/nwa-cap-4x5-layout-candidate.svg")
+        self.assertEqual(cap["layout_candidate_status"], "community_convention_candidate_pending_target_build_verification")
+        self.assertTrue((CATALOG.parents[2] / cap["artwork_layout_candidate"]).is_file())
+
     def test_rejects_missing_modular_artwork_master(self):
         data = json.loads(CATALOG.read_text(encoding="utf-8"))
         data["designs"][0]["components"][0]["artwork_master"] = "Artwork/Masters/Modular/missing.svg"
