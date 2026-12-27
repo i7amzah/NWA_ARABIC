@@ -417,7 +417,7 @@ class CosmeticExportValidationTests(unittest.TestCase):
             ("ConfigureBlackStreetwearCap", "Black"),
         ):
             match = re.search(
-                rf"private static void {method_name}\\(HatViewData view\\)\\s*\\{{(.*?)\\n        \\}}",
+                rf"private static void {method_name}\(HatViewData view\)\s*\{{(.*?)\n        \}}",
                 template,
                 re.DOTALL,
             )
@@ -426,12 +426,12 @@ class CosmeticExportValidationTests(unittest.TestCase):
             for slot in expected_slots:
                 source = f"{prefix}{slot}"
                 assignment = (
-                    rf"view\\.{slot}\\s*=\\s*RequireSprite\\({source}, "
-                    rf"nameof\\(view\\.{slot}\\)\\);"
+                    rf"view\.{slot}\s*=\s*RequireSprite\({source}, "
+                    rf"nameof\(view\.{slot}\)\);"
                 )
                 self.assertRegex(body, assignment, f"{method_name} must map {slot}")
 
-        resource_names = re.findall(r'new LateSprite\\("([^"]+)"', template)
+        resource_names = re.findall(r'new LateSprite\("([^"]+)"', template)
         self.assertEqual(len(resource_names), 16)
         self.assertEqual(len(resource_names), len(set(resource_names)))
 
