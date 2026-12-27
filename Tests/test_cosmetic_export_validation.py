@@ -617,5 +617,34 @@ class CosmeticExportValidationTests(unittest.TestCase):
         self.assertIn("standard_forward_worn_direction", black["wear_orientation"]["note"])
 
 
+    def test_validator_rejects_wrong_cap_wear_orientation_metadata(self):
+        import copy
+        import json
+        from unittest.mock import patch
+
+        source_manifest = Path(__file__).resolve().parents[1] / "Artwork" / "Exports" / "export-manifest.json"
+        baseline = json.loads(source_manifest.read_text(encoding="utf-8"))
+        cases = (
+            ("gray cap", "NWA_HAT_001", "mode", "worn_normally", "must remain worn_backwards"),
+            ("black cap", "NWA_HAT_002", "mode", "worn_backwards", "must remain worn_normally"),
+            ("gray strap direction", "NWA_HAT_001", "front_facing_pose", "brim_points_toward_viewer", "does not preserve the approved backwards-wear brief"),
+        )
+
+        with tempfile.TemporaryDirectory() as directory:
+            temporary_manifest = Path(directory) / "export-manifest.json"
+            for label, hat_id, field, bad_value, expected_error in cases:
+                with self.subTest(case=label):
+                    manifest = copy.deepcopy(baseline)
+                    hat = next(item for item in manifest["headwear"] if item["id"] == hat_id)
+                    if field == "front_facing_pose":
+                        hat["wear_orientation"][field] = bad_value
+                    else:
+                        hat["wear_orientation"][field] = bad_value
+                    temporary_manifest.write_text(json.dumps(manifest), encoding="utf-8")
+                    with patch.object(VALIDATOR, "MANIFEST", temporary_manifest):
+                        errors = VALIDATOR.validate()
+                    self.assertTrue(any(expected_error in error for error in errors), errors)
+
+
 if __name__ == "__main__":
     unittest.main()
