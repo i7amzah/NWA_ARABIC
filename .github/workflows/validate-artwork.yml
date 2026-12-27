@@ -6,6 +6,7 @@ on:
     paths:
       - "Artwork/**"
       - "Cosmetics/Outfits/outfits.json"
+      - "Cosmetics/Effects/effects.json"
       - "Tools/validate_artwork.py"
       - "Tools/validate_artwork_preview.py"
       - "Tools/validate_cosmetic_exports.py"
@@ -13,6 +14,7 @@ on:
       - "Tests/test_master_transparency.py"
       - "Tests/test_artwork_catalog_validation.py"
       - "Tests/test_artwork_preview_language.py"
+      - "Tests/test_cosmetic_catalog_language.py"
       - ".github/workflows/validate-artwork.yml"
   pull_request:
     paths:
@@ -64,3 +66,6 @@ jobs:
 
       - name: Test English-first artwork preview language and direction
         run: python -m unittest discover -s Tests -p "test_artwork_preview_language.py" -v
+
+      - name: Test English cosmetic catalog descriptions
+        run: python -m unittest discover -s Tests -p "test_cosmetic_catalog_language.py" -v
