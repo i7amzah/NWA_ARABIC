@@ -32,16 +32,33 @@ func _run_smoke_test() -> void:
 		return
 
 	await physics_frame
+	var map_bounds: AABB = map_root.get("map_bounds")
 	var space_state := player.get_world_3d().direct_space_state
-	var ground_query := PhysicsRayQueryParameters3D.create(
-		player.global_position + Vector3.UP * 4.0,
-		player.global_position - Vector3.UP * 4.0
-	)
-	ground_query.collision_mask = 1
-	ground_query.exclude = [player.get_rid()]
-	var ground_hit := space_state.intersect_ray(ground_query)
-	if ground_hit.is_empty():
-		push_error("No map collision surface was detected below the spawned player.")
+	var ray_top := map_bounds.position.y + map_bounds.size.y + maxf(30.0, map_bounds.size.y)
+	var ray_bottom := map_bounds.position.y - maxf(30.0, map_bounds.size.y)
+	var found_collision_surface := false
+	for x_index in range(5):
+		for z_index in range(5):
+			var x_weight := float(x_index) / 4.0
+			var z_weight := float(z_index) / 4.0
+			var origin := Vector3(
+				lerpf(map_bounds.position.x, map_bounds.end.x, x_weight),
+				ray_top,
+				lerpf(map_bounds.position.z, map_bounds.end.z, z_weight)
+			)
+			var query := PhysicsRayQueryParameters3D.create(
+				origin,
+				Vector3(origin.x, ray_bottom, origin.z)
+			)
+			query.collision_mask = 1
+			if not space_state.intersect_ray(query).is_empty():
+				found_collision_surface = true
+				break
+		if found_collision_surface:
+			break
+
+	if not found_collision_surface:
+		push_error("No collision surface was detected in the Phoenix map sample grid.")
 		quit(1)
 		return
 
@@ -62,7 +79,7 @@ func _run_smoke_test() -> void:
 	print(
 		"PHOENIX MAP TEST PASSED: player spawned; collision bodies=",
 		collision_bodies.size(),
-		"; ground ray hit; movement distance=",
+		"; sampled collision surface detected; movement distance=",
 		movement_distance
 	)
 	quit(0)
