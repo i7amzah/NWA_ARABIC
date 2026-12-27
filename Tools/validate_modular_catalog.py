@@ -114,11 +114,14 @@ def validate(path: Path = CATALOG) -> list[str]:
                             svg_root = ET.parse(master_path).getroot()
                             if svg_root.tag != "{http://www.w3.org/2000/svg}svg":
                                 errors.append(f"modular catalog: {component_id} artwork master must be SVG")
-                            if svg_root.get("viewBox") != "0 0 512 512":
-                                errors.append(f"modular catalog: {component_id} artwork master must use 512 viewBox")
+                            allowed_viewboxes = {"0 0 512 512", "0 0 300 375"}
+                            if svg_root.get("viewBox") not in allowed_viewboxes:
+                                errors.append(f"modular catalog: {component_id} artwork master must use an approved 512 square or 300x375 layout viewBox")
+                            if svg_root.get("viewBox") == "0 0 300 375" and (svg_root.get("width"), svg_root.get("height")) != ("300", "375"):
+                                errors.append(f"modular catalog: {component_id} 4:5 candidate dimensions must be 300x375")
                             if any(node.tag == "{http://www.w3.org/2000/svg}image" for node in svg_root.iter()):
                                 errors.append(f"modular catalog: {component_id} artwork master must remain vector-only")
-                            if any(node.tag == "{http://www.w3.org/2000/svg}rect" and node.get("width") == "512" and node.get("height") == "512" and node.get("fill", "black") not in ("none", "transparent") for node in svg_root.iter()):
+                            if any(node.tag == "{http://www.w3.org/2000/svg}rect" and node.get("width") in ("512", "300") and node.get("height") in ("512", "375") and node.get("fill", "black") not in ("none", "transparent") for node in svg_root.iter()):
                                 errors.append(f"modular catalog: {component_id} artwork master must retain transparent canvas")
                         except (ET.ParseError, OSError):
                             errors.append(f"modular catalog: {component_id} artwork master is invalid SVG")
