@@ -75,6 +75,19 @@ class OutfitPreviewRenderingTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "checksum"):
                 validate_preview_png(path)
 
+    def test_rejects_corrupt_compressed_image_data_with_valid_chunk_checksum(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "invalid-image-data.png"
+            ihdr = struct.pack(">IIBBBBB", PREVIEW_SIZE, PREVIEW_SIZE, 8, 6, 0, 0, 0)
+            path.write_bytes(
+                PNG_SIGNATURE
+                + png_chunk(b"IHDR", ihdr)
+                + png_chunk(b"IDAT", b"not-zlib-data")
+                + png_chunk(b"IEND", b"")
+            )
+            with self.assertRaisesRegex(RuntimeError, "cannot be decompressed"):
+                validate_preview_png(path)
+
     def test_rejects_wrong_preview_dimensions(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "wrong-size.png"
