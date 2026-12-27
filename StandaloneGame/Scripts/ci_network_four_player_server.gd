@@ -26,7 +26,7 @@ func _run_test() -> void:
 		network_manager.close_connection()
 		quit(1)
 		return
-	var roster := GameRules.get_public_roster()
+	var roster: Dictionary = game_rules.get_public_roster()
 	if roster.size() != 4:
 		push_error("FOUR PLAYER SERVER: public roster did not contain all four players.")
 		network_manager.close_connection()
@@ -42,7 +42,7 @@ func _run_test() -> void:
 	var crew := 0
 	for player_id in game_rules.players:
 		var player: Dictionary = game_rules.players[player_id]
-		if int(player.role) == game_rules.Role.IMPOSTOR:
+		if int(player.role) == 1:
 			impostors += 1
 			if not player.assigned_tasks.is_empty():
 				push_error("FOUR PLAYER SERVER: impostor received tasks.")
