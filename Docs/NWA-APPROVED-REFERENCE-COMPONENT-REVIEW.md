@@ -55,3 +55,9 @@ The hoodie includes its attached hood as one garment. The concepts must remain s
 - `Artwork/Concepts/Components/nwa-light-gray-hoodie-backpack-concept.svg`
 
 These two additional assets are coordinated with the light-gray hoodie reference and remain presentation-only concepts, not confirmed game cosmetic exports.
+
+- `Artwork/Concepts/Components/nwa-black-streetwear-shirt-concept.svg`
+- `Artwork/Concepts/Components/nwa-black-streetwear-trousers-concept.svg`
+- `Artwork/Concepts/Components/nwa-black-streetwear-backpack-concept.svg`
+
+These are independent black streetwear component concepts for references 002–003. They are not runtime exports and do not establish independent clothing slots in the game.
