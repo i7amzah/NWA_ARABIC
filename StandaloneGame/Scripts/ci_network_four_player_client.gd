@@ -101,7 +101,8 @@ func _run_test() -> void:
 		quit(1)
 		return
 	var own_state: Dictionary = synced_positions[local_peer_id]
-	if (own_state.position as Vector3).distance_to(test_position) > 0.02 or absf(float(own_state.yaw) - test_yaw) > 0.02:
+	var echoed_position: Vector3 = own_state["position"]
+	if echoed_position.distance_to(test_position) > 0.02 or absf(float(own_state["yaw"]) - test_yaw) > 0.02:
 		push_error("FOUR PLAYER CLIENT: echoed position or yaw did not match.")
 		network_manager.close_connection()
 		quit(1)
