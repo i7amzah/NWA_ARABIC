@@ -26,7 +26,7 @@ func _initialize() -> void:
 	call_deferred("_run_test")
 
 func _on_victory(winner: String, _reason: String) -> void:
-	victory_received = winner == "CREWMATES"
+	victory_received = winner == "CREWMATES" and _reason == "أكمل الطاقم جميع المهام."
 
 func _on_role(role: int) -> void:
 	assigned_role = role
