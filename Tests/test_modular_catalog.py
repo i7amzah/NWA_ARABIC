@@ -196,6 +196,26 @@ class ModularCatalogTests(unittest.TestCase):
                 errors = validate()
         self.assertTrue(any("must not load external resources" in error for error in errors))
 
+    def test_validator_rejects_svg_event_handlers_and_css_imports(self):
+        from unittest.mock import patch
+        import xml.etree.ElementTree as ET
+        root = CATALOG.parents[2]
+        cap_path = root / "Artwork/Masters/Modular/Headwear/nwa-cap-gray-jersey.svg"
+        original_parse = ET.parse
+        with tempfile.TemporaryDirectory() as directory:
+            altered_path = Path(directory) / "active-content.svg"
+            source = cap_path.read_text(encoding="utf-8")
+            injected = """<path d='M0 0' onload='alert(1)'/><style>@import url(https://example.com/theme.css);</style>"""
+            altered_path.write_text(source.replace("</svg>", injected + "\\n</svg>"), encoding="utf-8")
+            def parse_with_active_content(path):
+                if Path(path) == cap_path:
+                    return original_parse(altered_path)
+                return original_parse(path)
+            with patch("Tools.validate_modular_catalog.ET.parse", side_effect=parse_with_active_content):
+                errors = validate()
+        self.assertTrue(any("event-handler attributes" in error for error in errors))
+        self.assertTrue(any("import external stylesheets" in error for error in errors))
+
     def test_black_streetwear_cap_cannot_reuse_gray_jersey_cap_master(self):
         data = json.loads(CATALOG.read_text(encoding="utf-8"))
         cap = data["designs"][1]["components"][0]
