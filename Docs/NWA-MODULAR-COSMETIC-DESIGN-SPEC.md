@@ -65,11 +65,13 @@ Keep all five uploaded references unchanged. References 2 and 3 depict the same 
 
 ## Implementation boundary
 
-The pinned FungleAPI source contract currently verified in this repository demonstrates registration through `ModCosmetics.Skins` and `CustomSkin`. That is a full-skin registration surface; the inspected contract does **not** establish independent hat, face-covering, shirt, pants, or backpack accessory slots.
+The pinned FungleAPI source exposes `CustomHat`/`ModCosmetics.Hats`, `CustomVisor`/`ModCosmetics.Visors`, and full `CustomSkin` registration. The cap therefore has a plausible dedicated category. However, a visor is not a safe substitute for the scarf because the approved reference retains the standard visor. The inspected `ModCosmetics` contract exposes no independent shirt/upper-body, trousers/lower-body, or backpack category.
 
 Therefore:
 
-- Do not represent these pieces as independently selectable in-game items until a version-matched API or working example proves the required accessory types and registration path.
+- Treat the cap as the only currently evidenced matching independent category, pending build-matched sprite/view-data and runtime verification.
+- Do not implement the scarf as a visor replacement unless it is proven to preserve the standard visor exactly.
+- Do not represent shirts, hoodies, trousers, or backpacks as independent in-game items using the current pinned `ModCosmetics` categories; those slots are not exposed by the inspected API.
 - Do not disguise the components as multiple full-body skins; that would not meet the user's request.
 - The hoodie hood is not assumed to be an independent accessory slot.
 - Keep runtime exports and installation status unverified until the exact target-build asset contract, supported cosmetic slots, and runtime behavior are demonstrated.
@@ -89,7 +91,9 @@ Therefore:
 
 ## Next implementation gates
 
-1. Inspect the exact target-build/framework API for independently registered hats, face coverings, tops, bottoms, and backpacks.
-2. Prepare separate transparent source masters for the approved components and variants, keeping all uploaded references unchanged.
-3. Validate IDs, manifest entries, previews, transparency, dimensions, and component boundaries.
-4. Only after API proof and runtime testing, mark any component as selectable or game-ready.
+1. Verify `CustomHat` against target-build references and establish a correct hat sprite/view-data setup.
+2. Research a compatible extension for independent upper-body, lower-body, and backpack slots without turning them into full-body skins.
+3. Decide whether the face covering can be represented without replacing or obscuring the standard visor.
+4. Prepare separate transparent source masters for the approved components and variants, keeping all uploaded references unchanged.
+5. Validate IDs, manifest entries, previews, transparency, dimensions, and component boundaries.
+6. Only after API proof and runtime testing, mark any component as selectable or game-ready.
