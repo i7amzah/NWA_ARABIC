@@ -42,7 +42,8 @@ class CosmeticCatalogLanguageTests(unittest.TestCase):
                 self.assertIsInstance(description, str)
                 self.assertTrue(description.strip())
                 self.assertIsNone(ARABIC_CHARACTERS.search(description))
-                self.assertTrue(effect.get("must_not_reveal_role") is not False)
+                self.assertIs(effect.get("non_graphic"), True)
+                self.assertIs(effect.get("must_not_reveal_role"), True)
 
         self.assertIs(catalog.get("non_graphic"), True)
         self.assertIs(catalog.get("must_not_reveal_role"), True)
