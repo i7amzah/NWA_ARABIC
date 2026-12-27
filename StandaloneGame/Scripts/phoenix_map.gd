@@ -166,7 +166,9 @@ func _build_map_collisions(root: Node) -> int:
 
 func _find_ground_spawn() -> Vector3:
 	var space_state := get_world_3d().direct_space_state
-	var lowest_hit: Dictionary = {}
+	var best_hit: Dictionary = {}
+	var best_distance_squared := INF
+	var target := map_bounds.get_center()
 	var samples := 5
 	var ray_top := map_bounds.position.y + map_bounds.size.y + maxf(30.0, map_bounds.size.y)
 	var ray_bottom := map_bounds.position.y - maxf(30.0, map_bounds.size.y)
@@ -183,13 +185,24 @@ func _find_ground_spawn() -> Vector3:
 			query.collision_mask = 1
 			var hit := space_state.intersect_ray(query)
 			if not hit.is_empty():
-				if lowest_hit.is_empty() or hit.position.y < lowest_hit.position.y:
-					lowest_hit = hit
-	if not lowest_hit.is_empty():
-		return lowest_hit.position + Vector3.UP * 1.1
+				var horizontal_hit := Vector2(hit.position.x, hit.position.z)
+				var horizontal_target := Vector2(target.x, target.z)
+				var distance_squared := horizontal_hit.distance_squared_to(horizontal_target)
+				if distance_squared < best_distance_squared:
+					best_distance_squared = distance_squared
+					best_hit = hit
+	if not best_hit.is_empty():
+		return best_hit.position + Vector3.UP * 1.1
 	return map_bounds.get_center() + Vector3.UP * 2.0
 
 func _get_world_bounds(root: Node) -> AABB:
+	for node in root.find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := node as MeshInstance3D
+		if mesh_instance.mesh == null:
+			continue
+		if mesh_instance.name.to_lower().contains("shll"):
+			return mesh_instance.global_transform * mesh_instance.get_aabb()
+
 	var result := AABB()
 	var found_mesh := false
 	for node in root.find_children("*", "MeshInstance3D", true, false):
