@@ -47,7 +47,6 @@ jobs:
               n = nodes[index]
               name = n.get("name", f"node_{index}")
               tr = n.get("translation", [0,0,0])
-              rot = n.get("rotation", [0,0,0,1])
               scale = n.get("scale", [1,1,1])
               mesh_id = n.get("mesh")
               suffix = ""
@@ -75,6 +74,10 @@ jobs:
           unzip -q godot.zip
           chmod +x Godot_v4.8-stable_linux.x86_64
 
-      - name: Import and parse project
+      - name: Import project and assets
         run: |
           ./Godot_v4.8-stable_linux.x86_64 --headless --editor --path StandaloneGame --quit
+
+      - name: Smoke test Phoenix map scene
+        run: |
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path StandaloneGame --script res://Scripts/ci_map_smoke.gd
