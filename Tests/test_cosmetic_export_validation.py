@@ -550,6 +550,16 @@ class CosmeticExportValidationTests(unittest.TestCase):
         self.assertEqual(len(resource_names), 16)
         self.assertEqual(len(resource_names), len(set(resource_names)))
 
+    def test_gray_cap_backwards_wear_is_explicitly_documented(self):
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[1]
+        review_doc = (root / "Docs" / "NWA-CAP-SPRITE-REVIEW.md").read_text(encoding="utf-8")
+        self.assertIn("rear opening/adjustment strap must face the viewer", review_doc)
+        self.assertIn("brim must point away behind the crewmate", review_doc)
+        self.assertIn("brim and front NWA crown panel must face away", review_doc)
+        self.assertIn("not a mirrored drawing", review_doc)
+
     def test_headwear_template_resource_names_match_manifest_views(self):
         import json
         import re
