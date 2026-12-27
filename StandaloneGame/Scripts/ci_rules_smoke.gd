@@ -130,6 +130,81 @@ func _run_rules_test() -> void:
 		quit(1)
 		return
 
-	print("GAME RULES TEST PASSED: round start; private roles; task victory; meeting; abstain; duplicate vote rejection; vote resolution.")
+
+
+	# A dead player cannot call a meeting or cast a vote.
+	rules.reset_lobby()
+	for index in range(4):
+		rules.register_player(index + 1, "Safety Tester %d" % (index + 1))
+	if not rules.begin_round(1, 0):
+		push_error("Safety test round failed to start.")
+		quit(1)
+		return
+	rules.players[4].alive = false
+	if rules.call_meeting(4):
+		push_error("A dead player was allowed to call a meeting.")
+		quit(1)
+		return
+	if not rules.call_meeting(1):
+		push_error("Living player could not call the safety test meeting.")
+		quit(1)
+		return
+	if rules.cast_vote(4, 1):
+		push_error("A dead player was allowed to vote.")
+		quit(1)
+		return
+	if rules.cast_vote(1, 999):
+		push_error("Vote for a nonexistent player was accepted.")
+		quit(1)
+		return
+
+	# A tied vote must not eject either candidate.
+	rules.reset_lobby()
+	for index in range(4):
+		rules.register_player(index + 1, "Tie Tester %d" % (index + 1))
+	if not rules.begin_round(1, 0):
+		push_error("Tie test round failed to start.")
+		quit(1)
+		return
+	var tie_impostor := 0
+	for peer_id in rules.players:
+		if rules.get_role(int(peer_id)) == rules.Role.IMPOSTOR:
+			tie_impostor = int(peer_id)
+	if not rules.call_meeting(1):
+		push_error("Tie test meeting failed to start.")
+		quit(1)
+		return
+	var tie_crew_id := 0
+	for peer_id in rules.players:
+		if int(peer_id) != tie_impostor:
+			tie_crew_id = int(peer_id)
+			break
+	var tie_votes := {1: tie_impostor, 2: tie_impostor, 3: tie_crew_id, 4: tie_crew_id}
+		for voter_id in tie_votes:
+			if not rules.cast_vote(int(voter_id), int(tie_votes[voter_id])):
+				push_error("A valid tie-test vote was rejected.")
+				quit(1)
+				return
+	if rules.ejected_player_id != 0 or rules.phase != rules.Phase.PLAYING:
+		push_error("A tied vote incorrectly ejected a player.")
+		quit(1)
+		return
+
+	# A meeting in which everyone abstains must finish without ejection.
+	if not rules.call_meeting(1):
+		push_error("Abstain-only meeting failed to start.")
+		quit(1)
+		return
+	for voter_id in [1, 2, 3, 4]:
+		if not rules.cast_vote(voter_id, 0):
+			push_error("An abstain-only vote was rejected.")
+			quit(1)
+			return
+	if rules.ejected_player_id != 0 or rules.phase != rules.Phase.PLAYING:
+		push_error("An all-abstain vote incorrectly ejected a player.")
+		quit(1)
+		return
+
+	print("GAME RULES TEST PASSED: round start; private roles; task victory; meeting; abstain; duplicate vote rejection; vote resolution; dead-player restrictions; invalid target; tie; all-abstain resolution.")
 	rules.queue_free()
 	quit(0)
