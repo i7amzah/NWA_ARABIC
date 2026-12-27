@@ -8,6 +8,7 @@ var camera_pivot: Node3D
 var camera_3d: Camera3D
 var camera_distance: float = 9.0
 var camera_height: float = 5.0
+var network_sync_timer: float = 0.0
 
 func _ready() -> void:
 	_build_player()
@@ -87,6 +88,10 @@ func _physics_process(delta: float) -> void:
 	velocity.z = move_toward(velocity.z, target_velocity.z, acceleration * delta)
 	move_and_slide()
 	camera_pivot.global_position = global_position
+	network_sync_timer += delta
+	if network_sync_timer >= 0.08:
+		network_sync_timer = 0.0
+		NetworkManager.submit_player_position(global_position, rotation.y)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
