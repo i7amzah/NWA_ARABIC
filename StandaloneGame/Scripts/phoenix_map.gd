@@ -98,6 +98,7 @@ func _build_interface() -> void:
 	ui.add_child(task_prompt_label)
 
 	task_panel = PanelContainer.new()
+	task_panel.name = "TaskPanel"
 	task_panel.anchor_left = 0.28
 	task_panel.anchor_top = 0.28
 	task_panel.anchor_right = 0.72
