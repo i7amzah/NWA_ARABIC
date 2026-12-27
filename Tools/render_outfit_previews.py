@@ -37,6 +37,8 @@ def validate_preview_png(path: Path) -> None:
     seen_idat = False
     seen_iend = False
     dimensions = None
+    bit_depth = color_type = compression = filter_method = interlace = None
+    image_data = bytearray()
 
     while offset < len(data):
         if len(data) - offset < 12:
@@ -58,12 +60,14 @@ def validate_preview_png(path: Path) -> None:
             if chunk_type != b"IHDR" or length != 13:
                 raise RuntimeError(f"PNG is missing a valid IHDR chunk: {path}")
             dimensions = struct.unpack(">II", chunk_data[:8])
+            bit_depth, color_type, compression, filter_method, interlace = chunk_data[8:13]
             seen_ihdr = True
         elif chunk_type == b"IHDR":
             raise RuntimeError(f"PNG contains multiple IHDR chunks: {path}")
 
         if chunk_type == b"IDAT":
             seen_idat = True
+            image_data.extend(chunk_data)
         if chunk_type == b"IEND":
             if length != 0:
                 raise RuntimeError(f"PNG IEND chunk is invalid: {path}")
@@ -75,6 +79,20 @@ def validate_preview_png(path: Path) -> None:
 
     if not (seen_ihdr and seen_idat and seen_iend) or offset != len(data):
         raise RuntimeError(f"PNG is incomplete or contains trailing data: {path}")
+
+    if (bit_depth, color_type, compression, filter_method, interlace) != (8, 6, 0, 0, 0):
+        raise RuntimeError(f"Preview PNG must use non-interlaced 8-bit RGBA encoding: {path}")
+
+    width, height = dimensions
+    try:
+        decoded = zlib.decompress(bytes(image_data))
+    except zlib.error as exc:
+        raise RuntimeError(f"Preview PNG image data cannot be decompressed: {path}") from exc
+    expected_size = height * (1 + width * 4)
+    if len(decoded) != expected_size:
+        raise RuntimeError(f"Preview PNG image data has an unexpected decoded size: {path}")
+    if any(decoded[row * (1 + width * 4)] > 4 for row in range(height)):
+        raise RuntimeError(f"Preview PNG contains an invalid scanline filter: {path}")
 
     if dimensions != (PREVIEW_SIZE, PREVIEW_SIZE):
         width, height = dimensions
