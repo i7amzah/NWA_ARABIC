@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
   <title id="title">NWA Gray Jersey Set Cap — Reference 001</title>
-  <desc id="desc">Isolated three-quarter black and charcoal baseball cap, large light NWA wordmark on the front crown, small crown emblem on the side panel, curved dark brim, transparent background.</desc>
+  <desc id="desc">Isolated three-quarter medium-gray baseball cap, large light NWA wordmark on the front crown, small crown emblem on the side panel, curved dark brim, transparent background.</desc>
   <defs>
     <linearGradient id="crown" x1="0" y1="0" x2="0.85" y2="1">
-      <stop offset="0" stop-color="#454950"/>
-      <stop offset="0.42" stop-color="#25292f"/>
-      <stop offset="1" stop-color="#0b0d10"/>
+      <stop offset="0" stop-color="#d2d5da"/>
+      <stop offset="0.42" stop-color="#969ca5"/>
+      <stop offset="1" stop-color="#555c66"/>
     </linearGradient>
     <linearGradient id="side" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#30343a"/>
-      <stop offset="1" stop-color="#111418"/>
+      <stop offset="0" stop-color="#b4bac3"/>
+      <stop offset="1" stop-color="#626a75"/>
     </linearGradient>
     <linearGradient id="brim" x1="0" y1="0" x2="0.7" y2="1">
-      <stop offset="0" stop-color="#343941"/>
-      <stop offset="1" stop-color="#080a0d"/>
+      <stop offset="0" stop-color="#8b929c"/>
+      <stop offset="1" stop-color="#353b44"/>
     </linearGradient>
   </defs>
 
@@ -24,10 +24,10 @@
   <!-- Side panel, seam and crown construction -->
   <path d="M181 113 C163 167 153 233 155 318 C128 316 102 310 82 302 C83 214 119 145 181 113Z"
         fill="url(#side)" stroke="#080a0d" stroke-width="7"/>
-  <path d="M181 113 C202 171 220 245 223 327" fill="none" stroke="#596069" stroke-width="5" opacity=".8"/>
-  <path d="M281 99 C285 163 300 235 330 314" fill="none" stroke="#555b63" stroke-width="4" opacity=".58"/>
-  <path d="M360 133 C344 183 345 238 366 303" fill="none" stroke="#444a52" stroke-width="4" opacity=".55"/>
-  <path d="M243 96 C246 80 266 76 278 88 C284 94 285 101 284 109" fill="#30343a" stroke="#080a0c" stroke-width="7"/>
+  <path d="M181 113 C202 171 220 245 223 327" fill="none" stroke="#737b86" stroke-width="5" opacity=".8"/>
+  <path d="M281 99 C285 163 300 235 330 314" fill="none" stroke="#7d8590" stroke-width="4" opacity=".58"/>
+  <path d="M360 133 C344 183 345 238 366 303" fill="none" stroke="#68717d" stroke-width="4" opacity=".55"/>
+  <path d="M243 96 C246 80 266 76 278 88 C284 94 285 101 284 109" fill="#aeb4bd" stroke="#353b44" stroke-width="7"/>
   <!-- Large front NWA wordmark -->
   <g fill="#e1e4e8" stroke="#090b0e" stroke-width="5" stroke-linejoin="round">
     <path d="M220 180 L240 180 L263 224 L263 180 L282 180 L282 251 L262 251 L239 208 L239 251 L220 251Z"/>
