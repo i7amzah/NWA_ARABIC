@@ -161,13 +161,8 @@ func _complete_task_on_server(player_id: int, task_id: String) -> void:
 	if now - float(last_position_times.get(player_id, 0.0)) > 1.0:
 		receive_task_rejected.rpc_id(player_id, "حدّث موقعك بالقرب من المحطة ثم حاول مجدداً.")
 		return
-	var station_position := GameRules.get_task_station_position(task_id)
-	if station_position == Vector3.ZERO:
-		receive_task_rejected.rpc_id(player_id, "هذه المهمة غير مرتبطة بمحطة معروفة.")
-		return
 	var player_position: Vector3 = latest_positions[player_id]
-	var distance := Vector2(player_position.x, player_position.z).distance_to(Vector2(station_position.x, station_position.z))
-	if distance > TASK_STATION_INTERACTION_DISTANCE:
+	if not GameRules.is_player_near_task_station(task_id, player_position, TASK_STATION_INTERACTION_DISTANCE):
 		receive_task_rejected.rpc_id(player_id, "اقترب من محطة المهمة أولاً.")
 		return
 	if GameRules.complete_task(player_id, task_id):
