@@ -29,6 +29,16 @@ func _run_rules_test() -> void:
 		quit(1)
 		return
 
+	var central_task_position: Vector3 = rules.get_task_station_position("task_01")
+	if not rules.is_player_near_task_station("task_01", central_task_position):
+		push_error("A player standing at a task station was rejected.")
+		quit(1)
+		return
+	if rules.is_player_near_task_station("task_01", central_task_position + Vector3(10.0, 0.0, 0.0)):
+		push_error("A distant player was allowed to use a task station.")
+		quit(1)
+		return
+
 	rules.reset_lobby()
 	for index in range(4):
 		rules.register_player(index + 1, "Tester %d" % (index + 1))
