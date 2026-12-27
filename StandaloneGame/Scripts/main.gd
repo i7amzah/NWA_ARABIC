@@ -221,6 +221,11 @@ func _show_private_tasks(tasks: Array) -> void:
 		tasks_label.text = "مهامك: لا توجد مهام مسندة إليك."
 		return
 	var task_names: PackedStringArray = []
-	for task_id in tasks:
-		task_names.append("المهمة %s" % str(task_id).trim_prefix("task_"))
-	tasks_label.text = "قائمة مهامك الخاصة:\n%s" % "، ".join(task_names)
+	for task_id_variant in tasks:
+		var task_id := str(task_id_variant)
+		var station_id := GameRules.get_task_station_id(task_id)
+		task_names.append("• %s — %s" % [
+			GameRules.get_task_title(task_id),
+			GameRules.get_task_station_name(station_id)
+		])
+	tasks_label.text = "قائمة مهامك الخاصة:\n%s" % "\n".join(task_names)
