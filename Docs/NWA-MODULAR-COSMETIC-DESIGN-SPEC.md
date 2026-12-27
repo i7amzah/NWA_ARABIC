@@ -78,7 +78,6 @@ Therefore:
 ## Acceptance checklist
 
 - [x] All five approved reference image files are present.
-- [ ] Visually inspect each source image against its component descriptions before final artwork approval.
 - [x] Each reference has been catalogued without altering the uploaded source file.
 - [ ] Verify each source image visually against its component descriptions before final artwork approval.
 - [x] First standalone NWA cap vector master created at `Artwork/Masters/Modular/Headwear/nwa-cap-gray-jersey.svg` (pending user visual approval and reference-match review).
@@ -104,14 +103,14 @@ A comparison of public Among Us cosmetic projects is recorded in `Docs/INDEPENDE
 6. Only after API proof and runtime testing, mark any component as selectable or game-ready.
 
 
-## First standalone component master (27 December 2026)
+## Separate cap component masters (27 December 2026)
 
-A separate vector master has been added for the NWA cap:
+Two separate vector masters have been added, one for each cap component:
 
-- `Artwork/Masters/Modular/Headwear/nwa-cap-gray-jersey.svg`
-- Linked component: `NWA_001_CAP` (and provisionally shared with `NWA_002_CAP`)
-- Canvas: 512×512 SVG with transparent background.
-- Status: visual master only; pending visual comparison with the uploaded reference, and not a runtime PNG.
+- `Artwork/Masters/Modular/Headwear/nwa-cap-gray-jersey.svg` — `NWA_001_CAP`.
+- `Artwork/Masters/Modular/Headwear/nwa-cap-black-streetwear.svg` — `NWA_002_CAP`.
+- Both are separate 512×512 SVG masters with transparent backgrounds.
+- Status: visual masters only; pending visual comparison with their respective uploaded references, and neither is a runtime PNG.
 - The exact game sprite dimensions, pivot, PPU, and animation rules remain unverified.
 
 The BuildProbe now references the `CustomHat[] Hats` category in its compile-only source contract. This is intended to check that the pinned API surface compiles with a dedicated hat category; it does not establish target-build compatibility or a working in-game cosmetic.
