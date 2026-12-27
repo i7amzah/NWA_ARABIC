@@ -120,7 +120,7 @@ class CosmeticExportValidationTests(unittest.TestCase):
                 path = Path(directory) / f"filter-{filter_type}.png"
                 path.write_bytes(content)
                 with self.subTest(filter_type=filter_type):
-                    self.assertEqual(VALIDATOR.png_info(path), (2, 2, 1, 1))
+                    self.assertEqual(VALIDATOR.png_info(path), (2, 2, 1, 1, 1))
 
     def test_fully_transparent_rgba_png_is_not_a_visible_export(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -138,7 +138,7 @@ class CosmeticExportValidationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "unused-palette-alpha.png"
             path.write_bytes(make_png(2, 2, 3, palette_alpha=b"\xff\x80"))
-            self.assertEqual(VALIDATOR.png_info(path), (2, 2, 1, 0))
+            self.assertEqual(VALIDATOR.png_info(path), (2, 2, 1, 0, 1))
 
     def test_truncated_header_and_missing_iend_are_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
