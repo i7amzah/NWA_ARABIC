@@ -23,7 +23,7 @@ The original reference images must remain unchanged. The study sheet is schemati
 | left-climb | Pending | Pending |
 | left-floor | Pending | Pending |
 
-For each slot, review silhouette, brim direction, crown emblem placement, readable NWA lettering, transparency and alignment. A mirrored image may reverse lettering; do not assume mirroring is correct for every state. Keep the normal cyan visor visible and all designs role-neutral.
+For each slot, review silhouette, brim direction, crown emblem placement, readable NWA lettering, transparency and alignment. A mirrored image may reverse lettering; do not assume mirroring is correct for every state. Keep the normal cyan visor visible and all designs role-neutral. The pinned FungleAPI `CustomHat.Initialize` source copies the `BlocksVisors` setting to `HatData`; the NWA template explicitly sets `BlocksVisors = false` for both caps. It also sets `InFront = true`, and `CustomHat.Initialize` uses `HatViewData.MainImage` for the cosmetic preview. These are source-level configuration facts, not proof of final in-game appearance; the cyan-visor check remains part of runtime review.
 
 ## Exact export manifest
 
