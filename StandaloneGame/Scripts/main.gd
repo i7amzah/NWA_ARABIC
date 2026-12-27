@@ -146,6 +146,30 @@ func _on_call_meeting_pressed() -> void:
 func _set_status(message: String) -> void:
 	if is_instance_valid(status_label):
 		status_label.text = message
+	var connection_ended := (
+		message.contains("انقطع اتصال المضيف")
+		or message.contains("فشل الاتصال بالغرفة")
+		or message.contains("بدأت الجولة بالفعل")
+		or message.contains("الغرفة مكتملة")
+		or message.contains("تعذّر تسجيلك في الغرفة")
+	)
+	if connection_ended:
+		if is_instance_valid(start_round_button):
+			start_round_button.visible = false
+			start_round_button.disabled = true
+		if is_instance_valid(meeting_button):
+			meeting_button.visible = false
+			meeting_button.disabled = true
+		if is_instance_valid(vote_box):
+			vote_box.visible = false
+		if is_instance_valid(phase_label):
+			phase_label.text = "الحالة: غير متصل"
+		if is_instance_valid(role_label):
+			role_label.text = "الدور: لم تبدأ الجولة"
+		if is_instance_valid(tasks_label):
+			tasks_label.text = "مهامك: ستظهر بعد الانضمام وبدء الجولة."
+		if is_instance_valid(roster_label):
+			roster_label.text = "اللاعبون: —"
 
 func _show_roster(roster: Dictionary) -> void:
 	var names: PackedStringArray = []
