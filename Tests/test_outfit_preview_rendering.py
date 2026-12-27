@@ -120,6 +120,35 @@ class OutfitPreviewRenderingTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "trailing zlib stream"):
                 validate_preview_png(path)
 
+    def test_rejects_invalid_scanline_filter_byte(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "invalid-filter.png"
+            ihdr = struct.pack(">IIBBBBB", PREVIEW_SIZE, PREVIEW_SIZE, 8, 6, 0, 0, 0)
+            scanline = b"\\x05" + (b"\\x00" * PREVIEW_SIZE * 4)
+            path.write_bytes(
+                PNG_SIGNATURE
+                + png_chunk(b"IHDR", ihdr)
+                + png_chunk(b"IDAT", zlib.compress(scanline * PREVIEW_SIZE))
+                + png_chunk(b"IEND", b"")
+            )
+            with self.assertRaisesRegex(RuntimeError, "invalid scanline filter"):
+                validate_preview_png(path)
+
+    def test_rejects_decoded_image_with_wrong_scanline_length(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "wrong-scanline-size.png"
+            ihdr = struct.pack(">IIBBBBB", PREVIEW_SIZE, PREVIEW_SIZE, 8, 6, 0, 0, 0)
+            # Valid zlib stream, but one byte shorter than the required RGBA row.
+            malformed = b"\\x00" + (b"\\x00" * (PREVIEW_SIZE * 4 - 1))
+            path.write_bytes(
+                PNG_SIGNATURE
+                + png_chunk(b"IHDR", ihdr)
+                + png_chunk(b"IDAT", zlib.compress(malformed * PREVIEW_SIZE))
+                + png_chunk(b"IEND", b"")
+            )
+            with self.assertRaisesRegex(RuntimeError, "unexpected decoded size"):
+                validate_preview_png(path)
+
     def test_rejects_wrong_preview_dimensions(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "wrong-size.png"
