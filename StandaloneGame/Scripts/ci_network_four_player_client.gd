@@ -170,5 +170,6 @@ func _run_test() -> void:
 		quit(1)
 		return
 	print("FOUR PLAYER CLIENT %d PASSED: observed roster update after peer disconnect." % local_peer_id)
+	await create_timer(1.5).timeout
 	network_manager.close_connection()
 	quit(0)
