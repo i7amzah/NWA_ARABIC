@@ -41,6 +41,27 @@ EXPECTED_CONCEPT_ART = {
 }
 
 
+def validate_gray_cap_layout_candidate() -> list[str]:
+    errors: list[str] = []
+    candidate = ROOT / "Artwork/Masters/Modular/Headwear/nwa-cap-4x5-layout-candidate.svg"
+    try:
+        svg_root = ET.parse(candidate).getroot()
+    except (ET.ParseError, OSError):
+        return ["modular catalog: Gray Jersey 4:5 layout candidate is missing or invalid SVG"]
+    title = svg_root.find("{http://www.w3.org/2000/svg}title")
+    description = svg_root.find("{http://www.w3.org/2000/svg}desc")
+    if title is None or (title.text or "").strip() != "NWA Gray Jersey Set Cap — 4:5 Layout Candidate":
+        errors.append("modular catalog: 4:5 layout candidate title must identify the Gray Jersey cap")
+    if description is None or "layout candidate only" not in (description.text or "").lower():
+        errors.append("modular catalog: 4:5 layout candidate must be explicitly marked concept-only")
+    if (svg_root.get("width"), svg_root.get("height"), svg_root.get("viewBox")) != ("300", "375", "0 0 300 375"):
+        errors.append("modular catalog: 4:5 layout candidate must retain its declared 300x375 canvas")
+    if any(node.tag == "{http://www.w3.org/2000/svg}image" for node in svg_root.iter()):
+        errors.append("modular catalog: 4:5 layout candidate must remain vector-only")
+    if any(node.tag == "{http://www.w3.org/2000/svg}rect" and node.get("width") == "300" and node.get("height") == "375" and node.get("fill", "black") not in ("none", "transparent") for node in svg_root.iter()):
+        errors.append("modular catalog: 4:5 layout candidate must retain a transparent canvas")
+    return errors
+
 def validate(path: Path = CATALOG) -> list[str]:
     errors: list[str] = []
     try:
@@ -243,6 +264,7 @@ def validate(path: Path = CATALOG) -> list[str]:
     gates = data.get("implementation_gate")
     if not isinstance(gates, list) or not gates:
         errors.append("modular catalog: implementation_gate must explain pending runtime verification")
+    errors.extend(validate_gray_cap_layout_candidate())
     return errors
 
 
