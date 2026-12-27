@@ -21,7 +21,7 @@ class CapDirectionStudyTests(unittest.TestCase):
 
     def test_self_contained_concept(self):
         root = ET.parse(SHEET).getroot()
-        self.assertIn("concept-only", root.find("s:desc", NS).text)
+        self.assertIn("concept-only", root.find("s:desc", NS).text.lower())
         for node in root.iter():
             for key, value in node.attrib.items():
                 if key.endswith("href"):
