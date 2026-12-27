@@ -143,7 +143,10 @@ func _on_roster_updated(roster: Dictionary) -> void:
 			remote_avatars.erase(existing_id)
 	for peer_id in roster:
 		var id := int(peer_id)
-		if id == local_player_id or remote_avatars.has(id):
+		if id == local_player_id:
+			continue
+		if remote_avatars.has(id):
+			remote_avatars[id].set_player_name(str(roster[peer_id].get("name", "Player")))
 			continue
 		var avatar := Node3D.new()
 		avatar.name = "RemotePlayer_%d" % id
@@ -152,7 +155,10 @@ func _on_roster_updated(roster: Dictionary) -> void:
 		avatar.set_player_name(str(roster[peer_id].get("name", "Player")))
 		remote_avatars[id] = avatar
 		if NetworkManager.latest_positions.has(id):
-			avatar.apply_network_state(NetworkManager.latest_positions[id], 0.0)
+			avatar.apply_network_state(
+				NetworkManager.latest_positions[id],
+				float(NetworkManager.latest_yaws.get(id, 0.0))
+			)
 
 func _on_player_position_received(peer_id: int, position: Vector3, yaw: float) -> void:
 	if peer_id == local_player_id:
