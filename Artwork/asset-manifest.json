@@ -142,5 +142,43 @@
     "Export original artwork only; do not include proprietary Among Us assets.",
     "Record exported dimensions, format, pivots, animation frames, and SHA-256 checksums.",
     "Test rendering and role-neutral visibility in a private session."
+  ],
+  "weapon_artwork": [
+    {
+      "id": "NWA_WEAPON_ART_M4",
+      "name": "M4",
+      "source": "Artwork/Weapons/nwa-m4.jpg",
+      "source_format": "JPEG",
+      "status": "artwork_reference_only",
+      "runtime_asset": null,
+      "visual_only": true
+    },
+    {
+      "id": "NWA_WEAPON_ART_M16",
+      "name": "M16",
+      "source": "Artwork/Weapons/nwa-m16.jpg",
+      "source_format": "JPEG",
+      "status": "artwork_reference_only",
+      "runtime_asset": null,
+      "visual_only": true
+    },
+    {
+      "id": "NWA_WEAPON_ART_DESERT_EAGLE",
+      "name": "Desert Eagle",
+      "source": "Artwork/Weapons/nwa-desert-eagle.jpg",
+      "source_format": "JPEG",
+      "status": "artwork_reference_only",
+      "runtime_asset": null,
+      "visual_only": true
+    },
+    {
+      "id": "NWA_WEAPON_ART_FAL",
+      "name": "FAL",
+      "source": "Artwork/Weapons/nwa-fal.jpg",
+      "source_format": "JPEG",
+      "status": "artwork_reference_only",
+      "runtime_asset": null,
+      "visual_only": true
+    }
   ]
 }
