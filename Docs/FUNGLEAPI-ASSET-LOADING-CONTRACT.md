@@ -107,3 +107,18 @@ The pinned `Assets/AssetLoader.cs` implementation of `LoadSprite()` confirms thr
 Therefore, the pinned helper does not expose a per-sprite pivot parameter: all sprites created through this helper are centered. The PPU is configurable, but the correct NWA value is still unknown and must not be guessed. The helper also does not resize or crop the image; it uses the loaded texture's full width and height. This is direct evidence about the pinned FungleAPI helper, not proof that its behavior matches the target game's exact build or that a particular source-image dimension is correct.
 
 `LateAsset<T>.Asset` returns the default value while `Helpers.GameIsRunning` is false, and otherwise loads once on first access. The NWA template therefore treats a null sprite as a hard failure rather than allowing an invalid preview or view-data registration to proceed. The exact queue-drain timing remains subject to the lifecycle evidence in the existing late-asset timing notes.
+
+
+### LateSprite timing — pinned lifecycle traced
+
+The pinned source lifecycle was traced through `FungleApiPlugin.Load()`, `SceneManager.sceneLoaded`, `FirstSceneLoadEvent`, `CosmeticManager.SetCosmetics()`, `CustomHat.Initialize()`, and `FungleApiPlugin.CoLoadAssets()`.
+
+- Plugin `Load()` registers the NWA plugin and hooks the first scene-loaded callback.
+- On the first scene load, FungleAPI sets `Helpers.GameIsRunning = true`, calls `FirstSceneLoadEvent`, and only after that calls `FungleAssets.LoadAll()`.
+- `CosmeticManager.SetCosmetics(FirstSceneLoadEvent)` iterates registered cosmetics and calls each cosmetic's `Initialize()`.
+- `CustomHat.Initialize()` invokes the supplied `HatViewData` configuration callback. At this point `LateSprite.Asset` is permitted to load because `GameIsRunning` is already true; if not loaded yet, the getter loads and caches the sprite synchronously.
+- `LateAsset` also queues a deferred getter. During the later loading coroutine, `CoLoadAssets()` invokes queued getters one by one and then clears the queue. If a sprite was already loaded during cosmetic initialization, the queued getter simply returns its cached asset.
+
+Conclusion for the current NWA template: resolving `LateSprite.Asset` inside the `CustomHat` view-data callback is consistent with this pinned source's first-scene lifecycle; it does not depend on the later coroutine running first. This is source-level lifecycle evidence only. The template remains blocked until the actual directional/state image set, PPU, target build, and in-game appearance are verified.
+
+Failure-handling caveat: `CoLoadAssets()` catches and suppresses exceptions from queued getter invocation, and `LateSprite.LoadAsset()` catches loading exceptions and returns null. The NWA template's explicit null check is therefore important: it converts a swallowed late-load failure into a visible initialization failure rather than silently registering missing artwork.
