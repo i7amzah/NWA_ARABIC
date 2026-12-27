@@ -107,7 +107,7 @@ def render_previews(output_dir: Path, renderer=None) -> list[Path]:
             import cairosvg
         except ImportError as exc:
             raise RuntimeError(
-                "CairoSVG is required. Install the pinned preview dependency first."
+                "CairoSVG is required. Install it in the Python environment before rendering previews."
             ) from exc
         renderer = cairosvg.svg2png
 
