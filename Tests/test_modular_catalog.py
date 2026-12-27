@@ -42,6 +42,22 @@ class ModularCatalogTests(unittest.TestCase):
             path.write_text(json.dumps(data), encoding="utf-8")
             self.assertTrue(any("upper_body" in error for error in validate(path)))
 
+    def test_validator_requires_both_independent_cap_components(self):
+        for design_index, component_index, missing_id in (
+            (0, 0, "NWA_001_CAP"),
+            (1, 0, "NWA_002_CAP"),
+        ):
+            data = json.loads(CATALOG.read_text(encoding="utf-8"))
+            removed = data["designs"][design_index]["components"].pop(component_index)
+            self.assertEqual(removed["id"], missing_id)
+            with tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "catalog.json"
+                path.write_text(json.dumps(data), encoding="utf-8")
+                errors = validate(path)
+            self.assertTrue(
+                any(f"required independent cap component {missing_id}" in error for error in errors)
+            )
+
     def test_cap_component_references_existing_vector_master(self):
         data = json.loads(CATALOG.read_text(encoding="utf-8"))
         cap = data["designs"][0]["components"][0]
