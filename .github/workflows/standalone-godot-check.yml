@@ -76,6 +76,24 @@ jobs:
         run: |
           ./Godot_v4.8-stable_linux.x86_64 --headless --path StandaloneGame --script res://Scripts/ci_rules_smoke.gd
 
+      - name: Smoke test ENet multiplayer between two processes
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          SERVER_LOG="$(mktemp)"
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path StandaloneGame --script res://Scripts/ci_network_server.gd >"$SERVER_LOG" 2>&1 &
+          SERVER_PID=$!
+          cleanup() {
+            if kill -0 "$SERVER_PID" 2>/dev/null; then
+              kill "$SERVER_PID" || true
+            fi
+          }
+          trap cleanup EXIT
+          sleep 2
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path StandaloneGame --script res://Scripts/ci_network_client.gd
+          wait "$SERVER_PID"
+          cat "$SERVER_LOG"
+
       - name: Package standalone project with Phoenix map
         run: |
           test -s StandaloneGame/Assets/phoenix-map.glb
