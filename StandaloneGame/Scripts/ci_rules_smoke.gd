@@ -44,7 +44,23 @@ func _run_rules_test() -> void:
 
 	for peer_id in rules.players:
 		if rules.get_role(int(peer_id)) == rules.Role.CREWMATE:
-			rules.complete_task(int(peer_id))
+			var assigned: Array = rules.get_assigned_tasks(int(peer_id))
+			if assigned.size() != 1:
+				push_error("Crewmate did not receive exactly one assigned task.")
+				quit(1)
+				return
+			if not rules.complete_task(int(peer_id), str(assigned[0])):
+				push_error("A valid assigned task was rejected.")
+				quit(1)
+				return
+			if rules.complete_task(int(peer_id), str(assigned[0])):
+				push_error("Duplicate task completion was accepted.")
+				quit(1)
+				return
+			if rules.complete_task(int(peer_id), "not_assigned"):
+				push_error("An unassigned task completion was accepted.")
+				quit(1)
+				return
 	if rules.phase != rules.Phase.ENDED:
 		push_error("Completing all crew tasks did not end the test round.")
 		quit(1)
