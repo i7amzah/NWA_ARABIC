@@ -30,7 +30,7 @@ class HatExportCheckerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "hat.png"
             path.write_bytes(png_header(color=2))
-            with self.assertRaisesRegex(ValueError, "alpha or RGBA"):
+            with self.assertRaisesRegex(ValueError, "expected grayscale-alpha"):
                 inspect_png(path)
 
     def test_rejects_invalid_bit_depth_and_encoding(self):
