@@ -27,6 +27,30 @@ jobs:
             -o StandaloneGame/Assets/phoenix-map.glb
           test -s StandaloneGame/Assets/phoenix-map.glb
 
+      - name: Inspect GLB structure
+        run: |
+          python3 - <<'PY'
+          import json, struct
+          path = "StandaloneGame/Assets/phoenix-map.glb"
+          with open(path, "rb") as f:
+              header = f.read(12)
+              magic, version, length = struct.unpack("<4sII", header)
+              if magic != b"glTF" or version != 2 or length <= 20:
+                  raise SystemExit(f"Invalid GLB header: {magic!r}, version={version}, bytes={length}")
+              chunk_len, chunk_type = struct.unpack("<II", f.read(8))
+              if chunk_type != 0x4E4F534A:
+                  raise SystemExit("GLB JSON chunk missing")
+              doc = json.loads(f.read(chunk_len).decode("utf-8"))
+          nodes = doc.get("nodes", [])
+          meshes = doc.get("meshes", [])
+          accessors = doc.get("accessors", [])
+          print(f"Phoenix GLB: {length:,} bytes; nodes={len(nodes)}; meshes={len(meshes)}; accessors={len(accessors)}")
+          print("Scene roots:", [nodes[i].get("name", f"node_{i}") for i in doc.get("scenes", [{}])[doc.get("scene", 0)].get("nodes", [])])
+          for i, node in enumerate(nodes):
+              if node.get("mesh") is not None:
+                  print(f"mesh-node[{i}] {node.get('name', '(unnamed)')}: mesh={node['mesh']}")
+          PY
+
       - name: Download Godot 4.8
         run: |
           curl -L --fail --retry 3 \
