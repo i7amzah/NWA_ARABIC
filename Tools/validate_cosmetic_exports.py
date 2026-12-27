@@ -319,6 +319,16 @@ def validate_headwear(manifest: dict, errors: list[str]) -> None:
         if not isinstance(views, list):
             errors.append(f"{hat_id}: views must be a JSON array")
             continue
+        view_statuses = [view.get("status") for view in views if isinstance(view, dict)]
+        expected_hat_status = (
+            "exported_pending_review"
+            if "exported_pending_review" in view_statuses
+            else "not_exported"
+        )
+        if hat.get("status") != expected_hat_status:
+            errors.append(
+                f"{hat_id}: status must be {expected_hat_status} to match its directional exports"
+            )
         names = [v.get("view") for v in views if isinstance(v, dict)]
         if len(views) != len(EXPECTED_HAT_VIEWS) or tuple(names) != EXPECTED_HAT_VIEWS:
             errors.append(f"{hat_id}: views must contain the eight agreed views in order")
