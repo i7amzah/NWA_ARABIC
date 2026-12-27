@@ -82,6 +82,7 @@ func _run_test() -> void:
 			quit(1)
 			return
 	print("FOUR PLAYER SERVER: client positions and yaw verified.")
+	await create_timer(1.5).timeout
 	var disconnect_peer_id := int(network_manager.latest_positions.keys()[0])
 	network_manager.peer.disconnect_peer(disconnect_peer_id)
 	started = Time.get_ticks_msec()
