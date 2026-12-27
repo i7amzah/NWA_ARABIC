@@ -12,10 +12,10 @@ from check_hat_exports import CAPS, VIEWS, inspect_png, main
 
 def png_header(width=300, height=375, depth=8, color=6,
                compression=0, filtering=0, interlace=0):
-    return (b"\\x89PNG\\r\\n\\x1a\\n" + struct.pack(
+    return (b"\x89PNG\\r\\n\x1a\\n" + struct.pack(
         ">I", 13) + b"IHDR" + struct.pack(
         ">IIBBBBB", width, height, depth, color,
-        compression, filtering, interlace) + b"\\x00\\x00\\x00\\x00")
+        compression, filtering, interlace) + b"\x00\x00\x00\x00")
 
 
 class HatExportCheckerTests(unittest.TestCase):
