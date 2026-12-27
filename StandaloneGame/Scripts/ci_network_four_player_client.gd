@@ -109,7 +109,7 @@ func _run_test() -> void:
 		quit(1)
 		return
 	print("FOUR PLAYER CLIENT %d: role, tasks, position, and yaw sync verified." % local_peer_id)
-		started = Time.get_ticks_msec()
+	started = Time.get_ticks_msec()
 	while Time.get_ticks_msec() - started < TIMEOUT_MS:
 		await process_frame
 		if received_three_player_roster:
