@@ -64,6 +64,16 @@ jobs:
           unzip -q godot.zip
           chmod +x Godot_v4.8-stable_linux.x86_64
 
+      - name: Download and install Godot export templates
+        run: |
+          curl -L --fail --retry 3 \\
+            https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz \\
+            -o godot_export_templates.tpz
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.8.stable"
+          unzip -q godot_export_templates.tpz -d godot_export_templates
+          cp godot_export_templates/templates/* "$HOME/.local/share/godot/export_templates/4.8.stable/"
+          test -s "$HOME/.local/share/godot/export_templates/4.8.stable/windows_release_x86_64.exe"
+
       - name: Import project and assets
         run: |
           ./Godot_v4.8-stable_linux.x86_64 --headless --editor --path StandaloneGame --quit
@@ -167,6 +177,33 @@ jobs:
           if [ "$CLIENT_STATUS" -ne 0 ] || [ "$SERVER_STATUS" -ne 0 ]; then
             exit 1
           fi
+
+      - name: Export Windows standalone executable
+        run: |
+          mkdir -p dist/windows
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path StandaloneGame --export-release "Windows Desktop" dist/windows/NWA-IMPOSTOR.exe
+          python3 - <<'PY'
+          from pathlib import Path
+          exe = Path("dist/windows/NWA-IMPOSTOR.exe")
+          data = exe.read_bytes()
+          if len(data) < 1_000_000 or data[:2] != b"MZ":
+              raise SystemExit("Windows export is missing, too small, or not a valid PE executable")
+          print(f"Windows executable export verified: {exe} ({len(data):,} bytes)")
+          PY
+
+      - name: Package Windows executable
+        run: |
+          cp StandaloneGame/README.md dist/windows/README.txt
+          cd dist/windows
+          zip -q NWA-IMPOSTOR-Windows.zip NWA-IMPOSTOR.exe README.txt
+
+      - name: Upload Windows executable package
+        uses: actions/upload-artifact@v4
+        with:
+          name: NWA-IMPOSTOR-Windows
+          path: dist/windows/NWA-IMPOSTOR-Windows.zip
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Package standalone project with Phoenix map
         run: |
