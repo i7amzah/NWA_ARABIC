@@ -114,10 +114,10 @@ def main() -> int:
             "Unverified NWA hat template must remain compile-blocked.")
     require("class NWAHats : ModCosmetics" in hats,
             "Dedicated hat template must derive from ModCosmetics.")
-    require(hats.count("new CustomHat(") == 1,
-            "The first approved cap template must register exactly one hat.")
-    require(hats.count("new LateSprite(") == 8,
-            "The hat template must declare separate resources for all eight directional/state images.")
+    require(hats.count("new CustomHat(") == 2,
+            "The two approved cap templates must register exactly two hats.")
+    require(hats.count("new LateSprite(") == 16,
+            "The two-cap template must declare separate resources for all eight directional/state images per cap.")
     require("PixelsPerUnitToConfirm = 0f" in hats,
             "Unverified hat PPU must remain a zero sentinel.")
     require("private CustomHat[] RegisteredHats" in hats and "get => RegisteredHats;" in hats,
@@ -132,6 +132,13 @@ def main() -> int:
             "Hat template must fail explicitly when a lazy sprite is missing.")
     require("BlocksVisors = false" in hats and "view.MatchPlayerColor = false" in hats,
             "Hat must preserve the standard visor and avoid player-color tinting.")
+    require("BlackStreetwearCapName" in hats and "ConfigureBlackStreetwearCap" in hats,
+            "Both approved cap designs must have separate named registrations and configuration callbacks.")
+    for token in ("black-streetwear-cap.main.png", "black-streetwear-cap.back.png",
+                  "black-streetwear-cap.left-main.png", "black-streetwear-cap.left-back.png",
+                  "black-streetwear-cap.climb.png", "black-streetwear-cap.floor.png",
+                  "black-streetwear-cap.left-climb.png", "black-streetwear-cap.left-floor.png"):
+        require(token in hats, f"Black streetwear cap is missing a dedicated sprite resource: {token}")
     for token in ("IsImpostor", "RoleType", "RoleId", "Impostor", "Crewmate"):
         require(token not in hats,
                 f"Hat template must remain role-neutral: {token}")
