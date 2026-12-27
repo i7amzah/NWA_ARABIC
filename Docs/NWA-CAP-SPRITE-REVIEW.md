@@ -25,6 +25,23 @@ The original reference images must remain unchanged. The study sheet is schemati
 
 For each slot, review silhouette, brim direction, crown emblem placement, readable NWA lettering, transparency and alignment. A mirrored image may reverse lettering; do not assume mirroring is correct for every state. Keep the normal cyan visor visible and all designs role-neutral.
 
+## Exact export manifest
+
+When the target-build settings are confirmed, export these 16 independent transparent PNG files under `Assets/Hats/` (filenames must match the embedded resource names in `Examples/FungleAPI/NWAHats.cs.template`):
+
+| View/state | Gray jersey cap | Black streetwear cap |
+| --- | --- | --- |
+| main | `gray-jersey-cap.main.png` | `black-streetwear-cap.main.png` |
+| back | `gray-jersey-cap.back.png` | `black-streetwear-cap.back.png` |
+| left-main | `gray-jersey-cap.left-main.png` | `black-streetwear-cap.left-main.png` |
+| left-back | `gray-jersey-cap.left-back.png` | `black-streetwear-cap.left-back.png` |
+| climb | `gray-jersey-cap.climb.png` | `black-streetwear-cap.climb.png` |
+| floor | `gray-jersey-cap.floor.png` | `black-streetwear-cap.floor.png` |
+| left-climb | `gray-jersey-cap.left-climb.png` | `black-streetwear-cap.left-climb.png` |
+| left-floor | `gray-jersey-cap.left-floor.png` | `black-streetwear-cap.left-floor.png` |
+
+These names are a planned manifest, not evidence that the PNGs exist. Keep each view as its own file; do not duplicate the front view to fill missing states. Do not set canvas dimensions, pivot, or PPU from guesswork.
+
 ## Before exporting
 
 1. Obtain evidence from a working custom hat for the target build (Steam 945360, Build 26576233). Confirm the actual mapping of views and states.
