@@ -16,13 +16,13 @@ This review records the five approved artwork references as they appear in the r
 - Black short-sleeved shirt with NWA/crown branding and pale side accents.
 - Black trousers with stripe and cargo details.
 - Black backpack with restrained gray edging.
-- The two references show the same overall direction. A dedicated black streetwear cap master exists and is distinct from the gray-jersey cap master. A separate black shirt, trousers and backpack concept set is being developed; the face-covering concept remains independent.
+- The two references show the same overall direction. A dedicated black streetwear cap master exists and is distinct from the gray-jersey cap master. Separate black shirt, trousers and backpack concepts now exist, along with an independent gray face-covering concept.
 
 ## Reference 004 — light-gray hoodie set
 - Light-gray hoodie with attached hood, drawstrings, front pocket and NWA/crown branding.
 - Light-gray/dark-panel trousers.
 - Light-gray backpack with dark trim.
-- Hood is part of the hoodie garment in the reference, not a separately approved slot. A standalone black hoodie concept now exists, including the attached hood, gray trim, drawstrings and front pocket. A standalone light-gray hoodie concept now exists, including the attached hood, drawstrings and front pocket.
+- Hood is part of the hoodie garment in the reference, not a separately approved slot. A standalone light-gray hoodie concept now exists, including the attached hood, drawstrings and front pocket, with separate matching trousers and backpack concepts.
 
 ## Reference 005 — black hoodie set
 - Black hoodie with attached hood, gray trim, drawstrings, front pocket and NWA/crown branding.
@@ -78,9 +78,10 @@ These are dedicated artwork concepts for the first gray-jersey reference, distin
 
 These are separate black/gray accessory and lower-body concepts coordinated with reference 005. They remain artwork-only and do not imply that the game exposes independent clothing or backpack slots.
 
-## Reference 005 — black hoodie component artwork
 
-- `Artwork/Concepts/Components/nwa-black-hoodie-trousers-concept.svg`
-- `Artwork/Concepts/Components/nwa-black-hoodie-backpack-concept.svg`
+## Headwear masters — pending visual review
 
-These coordinate with the black hoodie and keep the trousers and backpack as separate artwork files. All remain concept-only; runtime export and independent in-game slots are unverified.
+- `Artwork/Masters/Modular/Headwear/nwa-cap-gray-jersey.svg`
+- `Artwork/Masters/Modular/Headwear/nwa-cap-black-streetwear.svg`
+
+Both caps have distinct transparent vector masters. Their shape and branding still require visual approval against the original references, and neither has verified directional/state PNG exports or target-build runtime validation.
