@@ -216,6 +216,24 @@ class ModularCatalogTests(unittest.TestCase):
         self.assertTrue(any("event-handler attributes" in error for error in errors))
         self.assertTrue(any("import external stylesheets" in error for error in errors))
 
+    def test_validator_rejects_svg_source_and_external_base_attributes(self):
+        from unittest.mock import patch
+        import xml.etree.ElementTree as ET
+        cap_path = CATALOG.parents[2] / "Artwork/Masters/Modular/Headwear/nwa-cap-gray-jersey.svg"
+        original_parse = ET.parse
+        with tempfile.TemporaryDirectory() as directory:
+            altered_path = Path(directory) / "source-base-attributes.svg"
+            source = cap_path.read_text(encoding="utf-8")
+            injected = """<path d='M0 0' src='https://example.com/asset.svg'/><g xml:base='https://example.com/'><path d='M0 0'/></g>"""
+            altered_path.write_text(source.replace("</svg>", injected + "\\n</svg>"), encoding="utf-8")
+            def parse_with_source_base(path):
+                if Path(path) == cap_path:
+                    return original_parse(altered_path)
+                return original_parse(path)
+            with patch("Tools.validate_modular_catalog.ET.parse", side_effect=parse_with_source_base):
+                errors = validate()
+        self.assertTrue(any("source/base attributes" in error for error in errors))
+
     def test_black_streetwear_cap_cannot_reuse_gray_jersey_cap_master(self):
         data = json.loads(CATALOG.read_text(encoding="utf-8"))
         cap = data["designs"][1]["components"][0]
