@@ -128,6 +128,36 @@ func get_task_station_position(task_id: String) -> Vector3:
 func get_task_station_name(station_id: String) -> String:
 	return str(TASK_STATION_NAMES.get(station_id, "محطة مهمة"))
 
+const TASK_TITLES := {
+	"task_01": "فحص لوحة الطاقة", "task_02": "معايرة الإضاءة", "task_03": "اختبار الإشارة", "task_04": "مراجعة المؤشرات",
+	"task_05": "فحص تجهيزات البار", "task_06": "ضبط لوحة التحكم", "task_07": "معايرة الضغط", "task_08": "اختبار التنبيه",
+	"task_09": "فحص تدفق المياه", "task_10": "مراجعة الأنابيب", "task_11": "تشغيل المضخة", "task_12": "اختبار المستشعرات",
+	"task_13": "معايرة المصعد", "task_14": "ضبط جهاز الإرسال", "task_15": "فحص مسار الحركة"
+}
+const TASK_INSTRUCTIONS := {
+	"task_01": "تحقق من مؤشر الطاقة ثم أكد أن القراءة مستقرة.",
+	"task_02": "راجع إضاءة اللوحة وتأكد من ظهور المؤشرات بوضوح.",
+	"task_03": "افحص اتصال الإشارة وسجل نجاح الاختبار.",
+	"task_04": "راجع المؤشرات الثلاثة ثم أكد اكتمال الفحص.",
+	"task_05": "تحقق من تجهيزات المحطة وسجل نتيجة المراجعة.",
+	"task_06": "راجع عناصر لوحة التحكم وتأكد من جاهزيتها.",
+	"task_07": "تأكد من ثبات قراءة الضغط ضمن النطاق المحدد.",
+	"task_08": "اختبر مؤشر التنبيه وتأكد من استجابته.",
+	"task_09": "تحقق من تدفق المياه وأكد سلامة القراءة.",
+	"task_10": "راجع حالة الأنابيب وسجل نتيجة الفحص.",
+	"task_11": "تحقق من جاهزية المضخة وأكد نجاح الاختبار.",
+	"task_12": "راجع المستشعرات وتأكد من ظهور قراءاتها.",
+	"task_13": "افحص لوحة المصعد وتأكد من استقرارها.",
+	"task_14": "راجع جهاز الإرسال وأكد وصول الإشارة.",
+	"task_15": "تحقق من خلو المسار وأكد إتمام المراجعة."
+}
+
+func get_task_title(task_id: String) -> String:
+	return str(TASK_TITLES.get(task_id, "مهمة المحطة"))
+
+func get_task_instruction(task_id: String) -> String:
+	return str(TASK_INSTRUCTIONS.get(task_id, "أكمل الفحص المطلوب في هذه المحطة."))
+
 func is_player_near_task_station(task_id: String, player_position: Vector3, max_distance: float = 4.5) -> bool:
 	var station_position := get_task_station_position(task_id)
 	if station_position == Vector3.ZERO:
